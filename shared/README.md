@@ -2,8 +2,8 @@
 
 Used by both sides, so agree with the team before changing it.
 
-- `project.ts`: the project data format
-- `api.ts`: what the front end sends and what the back end returns
-- `sample/`: the invented bakery project
+- `types.ts`: the project data format
+- `schemas.ts`: checks on data sent to the server
+- `engine/`: the rules. `fallback.ts` is the simulated agent and `validate.ts` checks every proposal.
 
 This code reaches the browser, so never put secrets here.

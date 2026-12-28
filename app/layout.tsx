@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Exactly What You Asked For | Team Clarion",
-  description: "Turns a vague client request into a clear project brief.",
+  title: "Clarion | Know what your client means",
+  description: "Clarion reads a vague website request, asks about what it leaves out, and writes a brief you both approve.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

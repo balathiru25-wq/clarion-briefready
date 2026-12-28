@@ -364,3 +364,13 @@ export const MAX_MESSAGE_LENGTH = 4000;
 export const MAX_QUESTIONS = 12;
 export const MAX_SUGGESTIONS = 3;
 export const MAX_CONSECUTIVE_REJECTIONS = 3;
+
+/** What the landing page shows for one sample request. */
+export interface SampleRead {
+  label: string;
+  text: string;
+  found: { title: string; quote: string; status: 'confirmed' | 'unclear' }[];
+  missing: string[];
+  question: string;
+  risk: string;
+}

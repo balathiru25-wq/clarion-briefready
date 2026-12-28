@@ -135,7 +135,7 @@ export function LiveBriefPanel({
           <div className="break-words text-[14px] font-medium leading-snug text-[var(--text)]">
             {req.title}
           </div>
-          {req.value && req.value.toLowerCase() !== req.source.quote?.toLowerCase() && (
+          {req.value && !(req.source.kind === 'client_quote' && req.value.toLowerCase() === req.source.quote?.toLowerCase()) && (
             <div className="mt-0.5 break-words text-[14px] leading-relaxed text-[var(--muted)]">
               {req.value}
             </div>
