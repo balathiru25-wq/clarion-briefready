@@ -18,12 +18,6 @@ const eslintConfig = defineConfig([
     files: ["backend/**"],
     rules: keepOut(["@/frontend/*", "**/frontend/*"], "The back end must not import screens."),
   },
-  // The workspace came from the AI Studio prototype and resets some local state inside effects.
-  // These rules only flag extra renders there.
-  {
-    files: ["frontend/store/**", "frontend/workspace/**"],
-    rules: { "react-hooks/set-state-in-effect": "off", "react-hooks/exhaustive-deps": "off" },
-  },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
 

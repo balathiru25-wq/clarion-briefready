@@ -1,11 +1,10 @@
 # Back end
 
-Everything that runs on the server.
+- `agent/runStep.ts`: one agent step. May read the evidence a second time if the agent asks to.
+- `agent/prompt.ts`: what the agent is told
+- `agent/gemini.ts`: the Gemini call. Uses a second model once if the first is full.
+- `agent/errors.ts`: turns failures into clear messages without leaking keys
+- `agent/redact.ts`: removes emails and phone numbers
+- `integrations/types.ts`: shapes for later features
 
-- `agent/proposer.ts`: where the AI model plugs in. It is simulated for now.
-- `agent/runTurn.ts`: one agent turn, from reading the project to a checked reply
-- `agent/redact.ts`: removes phone numbers and emails before a model sees the text
-- `agent/prompts/`: prompts ready for the real model
-- `samples.ts`: reads the sample requests on the landing page
-
-API keys are used only here. Never put one in `frontend/` or `shared/`.
+The key is read only in `gemini.ts`. Never put one in `frontend/` or `shared/`.

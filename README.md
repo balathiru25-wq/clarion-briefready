@@ -1,51 +1,67 @@
-# Clarion
+# Brief Ready
 
-**Team Clarion** · Chennai Institute of Technology · HackTheFuture, BriefReady
+By **Team Clarion**, Chennai Institute of Technology, for HackTheFuture.
 
-Reads a vague client request, asks about what it leaves out, and writes a brief both sides approve.
-
-> **Status:** working prototype. The AI is simulated with built-in rules, and projects are saved in the browser. There are no API keys, outside services or database yet. The deliberately bad website preview is not built.
+Brief Ready helps freelancers and engineers turn a vague client request into a brief backed by the client's own words. It compares what the client said with what the freelancer understood, and settles the differences before building starts.
 
 ## Run it
 
-You need Node.js 22 or newer.
+You need Node.js 22 or newer and a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
 ```bash
 npm install
+```
+
+Copy `.env.example` to `.env.local` and put your key after `GEMINI_API_KEY=`. Then:
+
+```bash
 npm run dev
 ```
 
-- http://localhost:3000 is the landing page
-- http://localhost:3000/brief is the workspace
-- http://localhost:3000/?tune shows the temporary hero artwork controls
+Open http://localhost:3000. Restart the app whenever you change `.env.local`.
+
+To check the real AI with four unrelated requests, keep the app running and open a second terminal:
+
+```bash
+npm run check:ai
+```
+
+## How it works
+
+1. **Request.** Paste the client's message. Every point is Confirmed, Unclear or Missing, and links to the exact words.
+2. **Understanding.** Describe your plan. See matches, differences and assumptions side by side.
+3. **Clarify.** Answer what you can, copy one message for the client, paste the reply.
+4. **Brief.** Edit, copy, download and approve.
+
+After each step the agent picks one next action: read again, ask you, ask the client, suggest showing something, reopen a decision, leave it open, or finish the brief.
+
+## What the code does not let the AI do
+
+`shared/checkAnalysis.ts` checks every answer before it reaches the project.
+
+- No client quote, not Confirmed. The quote must really be in a client message.
+- Your ideas stay Suggested until the client says them.
+- Deliverables must link to a requirement. Exclusions and contradictions need real quotes.
+- Questions are never repeated, and parked decisions are left alone.
+- If Gemini fails, the app says so. It never fills in a made-up answer.
 
 ## Folders
 
 | Folder | What goes in it |
 |---|---|
-| `frontend/landing/` | Landing page, hero artwork and 3D story |
-| `frontend/workspace/` | Chat, brief, history and approval screens |
-| `frontend/store/` | Project state, saved in the browser |
-| `backend/agent/` | One agent turn: propose, check, repair, log |
-| `shared/` | Data types and the rules engine, used by both sides |
-| `app/` | Page addresses and API routes only. Keep these files short. |
-| `tests/` | Automatic tests |
-| `docs/` | Product rules, hero artwork notes and open decisions |
+| `frontend/` | Screens and browser storage |
+| `backend/agent/` | Gemini call, prompt, one agent step |
+| `backend/integrations/` | Where later features plug in. Not built yet. |
+| `shared/` | The project shape, evidence checks, hand edits, brief text |
+| `app/` | Page and API addresses only |
+| `tests/` | Automatic tests. They need no key. |
 
-How an answer travels:
+## Good to know
 
-```
-frontend/store → frontend/lib/api.ts → app/api/agent/turn → backend/agent/runTurn.ts → shared/engine/validate.ts
-```
-
-## Connect a real AI model
-
-1. Write a `Proposer` in `backend/agent/proposer.ts`. The prompts are ready in `backend/agent/prompts/`.
-2. Return it from `getProposer()` and make `isAiConnected()` true.
-3. Put the key in `.env.local`. It is read only on the server.
-4. Add a rate limit to `app/api/agent/*` before going public.
-
-The checks in `shared/engine/validate.ts` run on whatever the model says. If the model fails, the built-in rules take over and the app says so.
+- Projects are saved in this browser only. There is no sign-in or database yet.
+- Emails and phone numbers are removed before text goes to Gemini. Names and everything else are sent. On Gemini's free tier, Google may use that text to improve its products, so do not paste confidential client messages with a free key.
+- `/api/agent` has no sign-in or usage limit. Add both before putting this online, or strangers can use up your key.
+- Before this version, the app was simulated. That copy is on the branch `feature/clarion-prototype`.
 
 ## Check your work
 

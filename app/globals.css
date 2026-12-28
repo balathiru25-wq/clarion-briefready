@@ -4,138 +4,127 @@
 
 @theme inline {
   --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 /*
-  Clarion's palette carries meaning.
-  Orange is ambiguity, petrol green is clarity, crimson is a contradiction.
-  Status is also drawn as a line: wavy = unclear, dashed = missing, straight = confirmed.
+  Colour says who and how sure, the way highlighter pens do.
+  Green: the client said it. Yellow: they said it, but it could mean two things.
+  Blue: it came from you, or it is the agent's next step. Red: two people disagree.
 */
-:root,
-.theme-light {
+:root {
   color-scheme: light;
-  --page: #fafcfb;
-  --panel: #f0f4f2;
+  --page: #f3f4f7;
+  --panel: #e9ebf0;
   --raised: #ffffff;
-  --border: #d5deda;
-  --text: #12211e;
-  --muted: #52625d;
-  --accent: #14342e;
-  --accent-hover: #0f5f55;
+  --border: #d6d9e1;
+  --text: #14161c;
+  --muted: #565c6b;
+  --bar: #14161c;
+  --on-bar: #ffffff;
+  --on-bar-muted: #b3b8c5;
+  --accent: #2545d3;
+  --accent-hover: #1a35ad;
   --on-accent: #ffffff;
-  --accent-tint: #e0ece8;
-  --link: #0f5f55;
-  --confirmed: #0f6652;
-  --unclear: #ad4710;
-  --conflict: #a01f3c;
-  --confirmed-tint: #e3f0eb;
-  --unclear-tint: #fbece1;
-  --conflict-tint: #f9e7ea;
-  --shadow-card: 0 1px 2px rgb(18 33 30 / 0.05), 0 10px 28px -8px rgb(18 33 30 / 0.12);
-  --shadow-overlay: 0 24px 64px -12px rgb(18 33 30 / 0.32);
+  --accent-tint: #e4e9ff;
+  --link: #2545d3;
+  --confirmed: #14663a;
+  --unclear: #7a4d00;
+  --conflict: #ad2318;
+  --mark-confirmed: #b8efc6;
+  --mark-unclear: #ffe189;
+  --mark-you: #cfdaff;
+  --mark-conflict: #ffcfc8;
+  --conflict-tint: #fdebe8;
+  --shadow-overlay: 0 24px 60px -16px rgb(20 22 28 / 0.35);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
   color-scheme: dark;
-  --page: #0e1614;
-  --panel: #131d1a;
-  --raised: #1a2623;
-  --border: #2c3a36;
-  --text: #eaf1ee;
-  --muted: #9fb0aa;
-  --accent: #c4e3d9;
-  --accent-hover: #e0f2ec;
-  --on-accent: #0f211c;
-  --accent-tint: #20352f;
-  --link: #93d1c1;
-  --confirmed: #83cfb3;
-  --unclear: #f2a677;
-  --conflict: #ff9dad;
-  --confirmed-tint: #162a23;
-  --unclear-tint: #2f2119;
-  --conflict-tint: #331c22;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -8px rgb(0 0 0 / 0.5);
-  --shadow-overlay: 0 24px 64px -12px rgb(0 0 0 / 0.7);
+  --page: #14161c;
+  --panel: #1b1e26;
+  --raised: #20242d;
+  --border: #353a47;
+  --text: #eff1f6;
+  --muted: #a9b0c0;
+  --bar: #0b0c10;
+  --accent: #9db1ff;
+  --accent-hover: #bccaff;
+  --on-accent: #10142a;
+  --accent-tint: #252d4f;
+  --link: #a9baff;
+  --confirmed: #8fdfab;
+  --unclear: #f3c766;
+  --conflict: #ff9f94;
+  --mark-confirmed: #1f5535;
+  --mark-unclear: #644900;
+  --mark-you: #2d3c7d;
+  --mark-conflict: #72281f;
+  --conflict-tint: #3a201d;
+  --shadow-overlay: 0 24px 60px -16px rgb(0 0 0 / 0.7);
 }
 
 @layer base {
+  html, body { height: 100%; }
   body {
     background: var(--page);
     color: var(--text);
     font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4 {
-    text-wrap: balance;
-  }
-  ::selection {
-    background: var(--unclear-tint);
-    color: var(--text);
-  }
-  button {
-    cursor: pointer;
-  }
-  button:disabled {
-    cursor: not-allowed;
-  }
-  :focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 2px;
-  }
+  h1, h2, h3 { text-wrap: balance; }
+  button { cursor: pointer; }
+  button:disabled, fieldset:disabled button { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 }
 
-/* Status as a line under the words it belongs to. */
-.mark {
-  background: none;
-  color: inherit;
-  text-decoration-line: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.22em;
-  text-decoration-skip-ink: none;
+@layer components {
+  .field {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--raised);
+    padding: 12px 14px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .field::placeholder { color: var(--muted); }
+  .field:focus-visible { outline: 2px solid var(--link); outline-offset: 0; border-color: transparent; }
+  .field:disabled { opacity: 0.65; }
+  .title { font-size: 20px; font-weight: 640; line-height: 1.25; letter-spacing: -0.012em; }
+  .textlink { font-weight: 560; color: var(--link); text-underline-offset: 4px; }
+  .quiet { font-weight: 520; color: var(--muted); text-underline-offset: 4px; }
+  .quiet:enabled:hover { color: var(--text); text-decoration: underline; }
+  .textlink:hover { text-decoration: underline; }
+  .textlink:disabled { opacity: 0.5; text-decoration: none; }
 }
-.mark-confirmed { text-decoration-color: var(--confirmed); }
-.mark-unclear { text-decoration-color: var(--unclear); text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
-.mark-missing { text-decoration-color: var(--muted); text-decoration-style: dashed; }
 
-.br-card-shadow { box-shadow: var(--shadow-card); }
-.br-overlay-shadow { box-shadow: var(--shadow-overlay); }
-.br-safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+.hl { border-radius: 3px; padding: 0.06em 0.22em; margin: 0 -0.08em; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: box-shadow 200ms var(--ease); }
+.hl-confirmed { background: var(--mark-confirmed); }
+.hl-unclear { background: var(--mark-unclear); }
+.hl-you { background: var(--mark-you); }
+.hl-conflict { background: var(--mark-conflict); }
+.hl-on { box-shadow: 0 0 0 2px var(--text); }
 
-/* A brief line that just changed settles from orange to rest. */
-@keyframes settle {
-  from { background-color: var(--unclear-tint); }
-  to { background-color: transparent; }
-}
-.brief-line-flash { animation: settle 1.8s var(--ease) both; }
+/* A point the last AI step changed is swept once, like a highlighter. */
+@keyframes sweep { from { background-size: 100% 100%; } to { background-size: 0% 100%; } }
+.just-changed { background: linear-gradient(var(--mark-you), var(--mark-you)) right / 0% 100% no-repeat; animation: sweep 1.4s 250ms var(--ease) backwards; }
 
-@keyframes thinking {
-  to { stroke-dashoffset: -28; }
-}
-.thinking-line { animation: thinking 0.9s linear infinite; }
+/* A marker reading along a line while the AI works. */
+@keyframes read { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
+.reading { position: relative; height: 4px; overflow: hidden; background: var(--mark-you); }
+.reading::after { content: ""; position: absolute; inset: 0; width: 30%; background: var(--accent); animation: read 1.5s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .reading::after { width: 100%; transform: none; animation: none; opacity: 0.6; }
 }
 
 @media print {
-  html, body { background: #fff !important; }
-  body * { visibility: hidden; }
-  .br-print-sheet, .br-print-sheet * { visibility: visible; }
-  .br-print-sheet {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: auto !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    background: #fff !important;
-  }
-  .br-print-hide { display: none !important; }
+  html, body, .app, .app * { height: auto !important; overflow: visible !important; }
+  body { background: #fff; color: #000; }
+  .no-print { display: none !important; }
 }
