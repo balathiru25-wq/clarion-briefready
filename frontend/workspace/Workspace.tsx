@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   PanelLeft,
@@ -30,6 +31,10 @@ import { ThemeToggle } from './ui/ThemeToggle';
 import { Toast } from './ui/Toast';
 import { Button } from './ui/Button';
 import { Dialog } from './ui/Dialog';
+import { ProgressLine, Wordmark } from '@/frontend/brand/StatusLine';
+import { checkHealth } from '@/frontend/lib/api';
+import { takeStartRequest } from '@/frontend/lib/startRequest';
+import { computeProgress } from '@/shared/engine/progress';
 
 type MobileTab = 'chat' | 'brief';
 
@@ -47,6 +52,27 @@ function WorkspaceScreen() {
     text: string;
   } | null>(null);
   const copyTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const [aiConnected, setAiConnected] = useState(false);
+  const [startText, setStartText] = useState('');
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    checkHealth()
+      .then((h) => setAiConnected(h.aiConfigured))
+      .catch(() => setAiConnected(false));
+  }, []);
+
+  // Pick up a request or example chosen on the landing page.
+  useEffect(() => {
+    if (!store.hydrated || startedRef.current) return;
+    startedRef.current = true;
+    const start = takeStartRequest();
+    if (start?.example) store.openExampleProject();
+    if (start?.text) {
+      setStartText(start.text);
+      if (store.activeProject && store.activeProject.messages.length > 0) store.createNewProject();
+    }
+  }, [store.hydrated]);
 
   useEffect(() => {
     if (copyFallback && copyTextareaRef.current) {
@@ -164,15 +190,17 @@ function WorkspaceScreen() {
       <div
         role="status"
         aria-live="polite"
-        className="flex h-dvh w-full items-center justify-center bg-[var(--br-page)] text-[14px] text-[var(--br-muted)]"
+        className="flex h-dvh w-full items-center justify-center bg-[var(--page)] text-[14px] text-[var(--muted)]"
       >
-        Loading BriefReady...
+        Opening your workspace
       </div>
     );
   }
 
+  const progress = activeProject ? computeProgress(activeProject) : null;
+
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-[var(--br-page)] text-[var(--br-text)]">
+    <div className="flex h-dvh w-full overflow-hidden bg-[var(--page)] text-[var(--text)]">
       {/* Polite live region announcing new questions and turn updates */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {store.announcement}
@@ -199,7 +227,7 @@ function WorkspaceScreen() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header: wordmark, editable project title, mode label, Agent activity, theme toggle, Review brief */}
-        <header className="flex h-14 shrink-0 items-center justify-between gap-1 border-b border-[var(--br-border)] bg-[var(--br-page)] px-2 sm:gap-3 sm:px-4">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-1 border-b border-[var(--border)] bg-[var(--page)] px-2 sm:gap-3 sm:px-4">
           <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2.5">
             <button
               type="button"
@@ -211,27 +239,24 @@ function WorkspaceScreen() {
                 }
               }}
               aria-label="Toggle project history"
-              className="inline-flex h-11 w-11 shrink-0 sm:h-8 sm:w-8 items-center justify-center rounded-[8px] text-[var(--br-muted)] transition-colors hover:bg-[var(--br-panel)] hover:text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+              className="inline-flex h-11 w-11 shrink-0 sm:h-8 sm:w-8 items-center justify-center rounded-[8px] text-[var(--muted)] transition-colors hover:bg-[var(--panel)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <PanelLeft className="h-4 w-4" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                store.createNewProject();
-                setReviewOpen(false);
-              }}
-              className="shrink-0 whitespace-nowrap rounded-[8px] font-display text-[15px] font-semibold tracking-[-0.01em] text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+            <Link
+              href="/"
+              aria-label="Clarion home"
+              className="shrink-0 whitespace-nowrap rounded-[8px] font-display text-[15px] font-semibold tracking-[-0.01em] text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
-              BriefReady
-            </button>
+              <Wordmark />
+            </Link>
 
             {activeProject && (
               <>
                 <span
                   aria-hidden="true"
-                  className="hidden text-[var(--br-border)] sm:inline"
+                  className="hidden text-[var(--border)] sm:inline"
                 >
                   /
                 </span>
@@ -253,7 +278,7 @@ function WorkspaceScreen() {
                           setEditingTitle(false);
                         }
                       }}
-                      className="w-full rounded-[8px] border border-[var(--br-violet-fill)] bg-[var(--br-raised)] px-2.5 py-1 text-[14px] font-medium text-[var(--br-text)] focus:outline-none"
+                      className="w-full rounded-[8px] border border-[var(--accent)] bg-[var(--raised)] px-2.5 py-1 text-[14px] font-medium text-[var(--text)] focus:outline-none"
                     />
                   </form>
                 ) : (
@@ -264,22 +289,18 @@ function WorkspaceScreen() {
                       setEditingTitle(true);
                     }}
                     title="Click to rename project"
-                    className="hidden min-w-0 truncate rounded-[8px] px-1.5 py-1 text-left text-[14px] font-medium text-[var(--br-muted)] transition-colors hover:bg-[var(--br-panel)] hover:text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)] sm:inline-block"
+                    className="hidden min-w-0 truncate rounded-[8px] px-1.5 py-1 text-left text-[14px] font-medium text-[var(--muted)] transition-colors hover:bg-[var(--panel)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:inline-block"
                   >
                     {activeProject.title}
                   </button>
                 )}
 
-                <span
-                  className="hidden shrink-0 whitespace-nowrap text-[13px] text-[var(--br-muted)] md:inline"
-                  title={
-                    activeProject.mode === 'basic'
-                      ? 'Built-in rules mode'
-                      : 'AI mode'
-                  }
-                >
-                  · {activeProject.mode === 'basic' ? 'Basic' : 'AI'}
-                </span>
+                {progress && progress.total > 0 && (
+                  <span className="ml-2 hidden shrink-0 items-center gap-2.5 text-[13px] text-[var(--muted)] tabular-nums xl:flex">
+                    <ProgressLine settled={progress.settled} total={progress.total} width={112} className="w-28" />
+                    {progress.settled} of {progress.total} settled
+                  </span>
+                )}
               </>
             )}
           </div>
@@ -291,11 +312,16 @@ function WorkspaceScreen() {
                 onClick={() => setActivityOpen(true)}
                 aria-label="Agent activity"
                 title="Agent activity"
-                className="inline-flex h-11 min-w-[44px] shrink-0 sm:h-8 sm:min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 text-[13px] font-medium text-[var(--br-muted)] transition-colors hover:bg-[var(--br-panel)] hover:text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+                className="inline-flex h-11 min-w-[44px] shrink-0 sm:h-8 sm:min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 text-[13px] font-medium text-[var(--muted)] transition-colors hover:bg-[var(--panel)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="hidden lg:inline">Agent activity</span>
+                <span className="hidden lg:inline">Activity</span>
               </button>
+            )}
+            {activeProject && !aiConnected && (
+              <span className="hidden whitespace-nowrap rounded-[4px] bg-[var(--unclear-tint)] px-2 py-1 text-[12.5px] font-medium text-[var(--unclear)] lg:inline" title="No AI model is connected. Built-in rules choose the questions.">
+                Simulated AI
+              </span>
             )}
             <ThemeToggle theme={store.theme} onToggle={store.toggleTheme} />
             {activeProject && (
@@ -304,7 +330,7 @@ function WorkspaceScreen() {
                 size="sm"
                 onClick={handleOpenReview}
                 disabled={!hasActiveConversation}
-                className="px-2.5 sm:px-3"
+                className="px-2.5 sm:px-3 lg:hidden"
               >
                 Review brief
               </Button>
@@ -316,7 +342,7 @@ function WorkspaceScreen() {
         {store.storageFull && (
           <div
             role="alert"
-            className="flex shrink-0 items-center gap-2 border-b border-[var(--br-border)] bg-[var(--br-conflict-tint)] px-4 py-2 text-[13px] text-[var(--br-conflict)]"
+            className="flex shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--conflict-tint)] px-4 py-2 text-[13px] text-[var(--conflict)]"
           >
             <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
@@ -328,7 +354,7 @@ function WorkspaceScreen() {
         {store.storageConflict && (
           <div
             role="alert"
-            className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--br-border)] bg-[var(--br-unclear-tint)] px-4 py-2 text-[13px] text-[var(--br-unclear)]"
+            className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--unclear-tint)] px-4 py-2 text-[13px] text-[var(--unclear)]"
           >
             <span className="inline-flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -356,17 +382,17 @@ function WorkspaceScreen() {
         {store.recoveredCorrupt && (
           <div
             role="status"
-            className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--br-border)] bg-[var(--br-unclear-tint)] px-4 py-2 text-[13px] text-[var(--br-unclear)]"
+            className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--unclear-tint)] px-4 py-2 text-[13px] text-[var(--unclear)]"
           >
             <span className="inline-flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              A damaged saved project was moved aside so BriefReady could load cleanly.
+              A damaged saved project was moved aside so Clarion could open.
             </span>
             <button
               type="button"
               onClick={store.dismissRecoveredCorrupt}
               aria-label="Dismiss recovery notice"
-              className="rounded-[8px] p-1 hover:bg-[var(--br-panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+              className="rounded-[8px] p-1 hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -378,17 +404,17 @@ function WorkspaceScreen() {
           <div
             role="tablist"
             aria-label="Workspace view"
-            className="flex shrink-0 border-b border-[var(--br-border)] bg-[var(--br-page)] lg:hidden"
+            className="flex shrink-0 border-b border-[var(--border)] bg-[var(--page)] lg:hidden"
           >
             <button
               type="button"
               role="tab"
               aria-selected={mobileTab === 'chat'}
               onClick={() => setMobileTab('chat')}
-              className={`min-h-[44px] flex-1 whitespace-nowrap py-2 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--br-violet-fill)] ${
+              className={`min-h-[44px] flex-1 whitespace-nowrap py-2 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
                 mobileTab === 'chat'
-                  ? 'border-b-2 border-[var(--br-violet-fill)] text-[var(--br-violet-text)]'
-                  : 'text-[var(--br-muted)] hover:text-[var(--br-text)]'
+                  ? 'border-b-2 border-[var(--accent)] text-[var(--link)]'
+                  : 'text-[var(--muted)] hover:text-[var(--text)]'
               }`}
             >
               Chat
@@ -398,10 +424,10 @@ function WorkspaceScreen() {
               role="tab"
               aria-selected={mobileTab === 'brief'}
               onClick={() => setMobileTab('brief')}
-              className={`min-h-[44px] flex-1 whitespace-nowrap py-2 text-[14px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--br-violet-fill)] ${
+              className={`min-h-[44px] flex-1 whitespace-nowrap py-2 text-[14px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
                 mobileTab === 'brief'
-                  ? 'border-b-2 border-[var(--br-violet-fill)] text-[var(--br-violet-text)]'
-                  : 'text-[var(--br-muted)] hover:text-[var(--br-text)]'
+                  ? 'border-b-2 border-[var(--accent)] text-[var(--link)]'
+                  : 'text-[var(--muted)] hover:text-[var(--text)]'
               }`}
             >
               Brief
@@ -416,7 +442,12 @@ function WorkspaceScreen() {
         {!hasActiveConversation || !activeProject ? (
           <main className="min-h-0 flex-1">
             <EmptyState
-              onSend={(text) => void store.sendMessage(text)}
+              key={startText || store.activeId || 'new'}
+              initialText={startText}
+              onSend={(text) => {
+                setStartText('');
+                void store.sendMessage(text);
+              }}
               onOpenExample={store.openExampleProject}
               disabled={isBusy}
               offline={store.offline}
@@ -431,6 +462,7 @@ function WorkspaceScreen() {
             >
               <ChatPanel
                 project={activeProject}
+                aiConnected={aiConnected}
                 isBusy={isBusy}
                 thinkingLabel={store.thinkingLabel}
                 slowReply={store.slowReply}
@@ -459,7 +491,7 @@ function WorkspaceScreen() {
 
             <aside
               aria-label="Live project brief"
-              className={`min-h-0 w-full shrink-0 border-l border-[var(--br-border)] lg:w-[336px] xl:w-[400px] ${
+              className={`min-h-0 w-full shrink-0 border-l border-[var(--border)] lg:w-[336px] xl:w-[400px] ${
                 mobileTab === 'brief' ? 'block lg:block' : 'hidden lg:block'
               }`}
             >
@@ -483,6 +515,7 @@ function WorkspaceScreen() {
           <ActivityDrawer
             open={activityOpen}
             log={activeProject.log}
+            aiConnected={aiConnected}
             useBasicMode={store.useBasicMode}
             onToggleBasicMode={store.toggleBasicMode}
             onClose={() => setActivityOpen(false)}
@@ -513,10 +546,10 @@ function WorkspaceScreen() {
         titleId="copy-fallback-title"
         maxWidthClass="max-w-xl"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-[var(--br-border)] px-5 py-3.5">
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
           <h2
             id="copy-fallback-title"
-            className="font-display text-[16px] font-semibold text-[var(--br-text)]"
+            className="font-display text-[16px] font-semibold text-[var(--text)]"
           >
             {copyFallback?.title ?? 'Copy text'}
           </h2>
@@ -524,13 +557,13 @@ function WorkspaceScreen() {
             type="button"
             onClick={() => setCopyFallback(null)}
             aria-label="Close copy dialog"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--br-muted)] transition-colors hover:bg-[var(--br-panel)] hover:text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--muted)] transition-colors hover:bg-[var(--panel)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="space-y-3 p-5">
-          <p className="text-[13px] text-[var(--br-muted)]">
+          <p className="text-[13px] text-[var(--muted)]">
             Automatic clipboard access is blocked in this browser. Press Ctrl+C (or Cmd+C) to copy the selected text below.
           </p>
           <textarea
@@ -540,7 +573,7 @@ function WorkspaceScreen() {
             onFocus={(e) => e.currentTarget.select()}
             rows={10}
             aria-label="Selectable text to copy"
-            className="w-full resize-y rounded-[8px] border border-[var(--br-border)] bg-[var(--br-panel)] p-3 font-sans text-[13px] leading-relaxed text-[var(--br-text)] focus:border-[var(--br-violet-fill)] focus:outline-none"
+            className="w-full resize-y rounded-[8px] border border-[var(--border)] bg-[var(--panel)] p-3 font-sans text-[13px] leading-relaxed text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
           />
           <div className="flex justify-end">
             <Button variant="primary" size="sm" onClick={() => setCopyFallback(null)}>

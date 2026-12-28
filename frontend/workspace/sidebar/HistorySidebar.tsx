@@ -7,6 +7,7 @@ import {
   EXAMPLE_TITLE_MARKER,
   isExampleProject,
 } from '@/frontend/lib/exampleProject';
+import { ProgressLine } from '@/frontend/brand/StatusLine';
 import { Button } from '@/frontend/workspace/ui/Button';
 import { Dialog } from '@/frontend/workspace/ui/Dialog';
 
@@ -88,7 +89,7 @@ export function HistorySidebar({
     if (items.length === 0) return null;
     return (
       <div className="mt-4 first:mt-1">
-        <div className="px-3 pb-1.5 text-[13px] font-medium text-[var(--br-muted)]">
+        <div className="px-3 pb-1.5 text-[13px] font-medium text-[var(--muted)]">
           {label}
         </div>
         <ul className="space-y-0.5" role="list">
@@ -112,7 +113,7 @@ export function HistorySidebar({
                 {isRenaming ? (
                   <form
                     onSubmit={commitRename}
-                    className="flex items-center gap-1 rounded-[8px] border border-[var(--br-violet-fill)] bg-[var(--br-raised)] px-2.5 py-1.5"
+                    className="flex items-center gap-1 rounded-[8px] border border-[var(--accent)] bg-[var(--raised)] px-2.5 py-1.5"
                   >
                     <label htmlFor={`rename-${project.id}`} className="sr-only">
                       Rename project
@@ -129,12 +130,12 @@ export function HistorySidebar({
                           setRenamingId(null);
                         }
                       }}
-                      className="min-w-0 flex-1 bg-transparent text-[14px] text-[var(--br-text)] focus:outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-[14px] text-[var(--text)] focus:outline-none"
                     />
                     <button
                       type="submit"
                       aria-label="Save project name"
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--br-violet-text)] hover:bg-[var(--br-violet-tint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--link)] hover:bg-[var(--accent-tint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
                       <Check className="h-3.5 w-3.5" />
                     </button>
@@ -142,7 +143,7 @@ export function HistorySidebar({
                       type="button"
                       onClick={() => setRenamingId(null)}
                       aria-label="Cancel rename"
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--br-muted)] hover:bg-[var(--br-panel)] hover:text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -151,8 +152,8 @@ export function HistorySidebar({
                   <div
                     className={`rounded-[8px] transition-colors duration-150 ${
                       isActive
-                        ? 'bg-[var(--br-violet-tint)] text-[var(--br-text)]'
-                        : 'text-[var(--br-text)] hover:bg-[var(--br-raised)]/80'
+                        ? 'bg-[var(--accent-tint)] text-[var(--text)]'
+                        : 'text-[var(--text)] hover:bg-[var(--raised)]/80'
                     }`}
                   >
                     <button
@@ -161,19 +162,21 @@ export function HistorySidebar({
                         onSelect(project.id);
                         onCloseMobile();
                       }}
-                      className="min-h-[48px] w-full rounded-[8px] px-3 py-2.5 pr-16 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+                      className="min-h-[48px] w-full rounded-[8px] px-3 py-2.5 pr-16 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
                       <div className="truncate text-[14px] font-medium leading-snug">
                         {project.title}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-[var(--br-muted)] tabular-nums">
-                        <span>{example ? 'Example' : phaseText}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{SITE_TYPE_LABELS[project.siteType]}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {stats.settled}/{stats.total}
-                        </span>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-[var(--muted)] tabular-nums">
+                        <span>{example ? 'Sample' : phaseText}</span>
+                        {stats.total > 0 && (
+                          <>
+                            <ProgressLine settled={stats.settled} total={stats.total} width={56} className="w-14" />
+                            <span>
+                              {stats.settled} of {stats.total}
+                            </span>
+                          </>
+                        )}
                       </div>
                     </button>
 
@@ -186,7 +189,7 @@ export function HistorySidebar({
                         }}
                         aria-label={`Rename ${project.title}`}
                         title="Rename"
-                        className="inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-[8px] text-[var(--br-muted)] hover:bg-[var(--br-page)] hover:text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+                        className="inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--page)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -198,7 +201,7 @@ export function HistorySidebar({
                         }}
                         aria-label={`Delete ${project.title}`}
                         title="Delete"
-                        className="inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-[8px] text-[var(--br-muted)] hover:bg-[var(--br-conflict-tint)] hover:text-[var(--br-conflict)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+                        className="inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--conflict-tint)] hover:text-[var(--conflict)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -214,8 +217,8 @@ export function HistorySidebar({
   };
 
   const sidebarBody = (
-    <div className="flex h-full flex-col bg-[var(--br-panel)]">
-      <div className="flex shrink-0 items-center justify-between border-b border-[var(--br-border)] px-3 py-3">
+    <div className="flex h-full flex-col bg-[var(--panel)]">
+      <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-3 py-3">
         <Button
           variant="primary"
           size="sm"
@@ -232,17 +235,17 @@ export function HistorySidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close history drawer"
-          className="ml-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-[var(--br-muted)] hover:bg-[var(--br-page)] hover:text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)] md:hidden"
+          className="ml-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--page)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] md:hidden"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
       {/* Search projects */}
-      <div className="shrink-0 border-b border-[var(--br-border)] px-3 py-2.5">
-        <div className="flex items-center gap-2 rounded-[8px] border border-[var(--br-border)] bg-[var(--br-raised)] px-2.5 py-1.5 focus-within:border-[var(--br-violet-fill)] focus-within:ring-1 focus-within:ring-[var(--br-violet-fill)]">
+      <div className="shrink-0 border-b border-[var(--border)] px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-2.5 py-1.5 focus-within:border-[var(--accent)] focus-within:ring-1 focus-within:ring-[var(--accent)]">
           <Search
-            className="h-4 w-4 shrink-0 text-[var(--br-muted)]"
+            className="h-4 w-4 shrink-0 text-[var(--muted)]"
             aria-hidden="true"
           />
           <label htmlFor="sidebar-search" className="sr-only">
@@ -254,7 +257,7 @@ export function HistorySidebar({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search projects"
-            className="w-full bg-transparent text-[14px] text-[var(--br-text)] placeholder:text-[var(--br-muted)] focus:outline-none"
+            className="w-full bg-transparent text-[14px] text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none"
           />
         </div>
       </div>
@@ -262,19 +265,19 @@ export function HistorySidebar({
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {projects.length === 0 ? (
           <div className="px-3 py-10 text-center">
-            <p className="text-[14px] leading-relaxed text-[var(--br-muted)]">
-              No projects yet. Start a website request or open the Dental Clinic example below.
+            <p className="text-[14px] leading-relaxed text-[var(--muted)]">
+              No projects yet. Start a website request or open the sample below.
             </p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-3 py-10 text-center">
-            <p className="text-[14px] text-[var(--br-muted)]">
+            <p className="text-[14px] text-[var(--muted)]">
               No projects match &ldquo;{query.trim()}&rdquo;.
             </p>
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="mt-2 text-[13px] font-medium text-[var(--br-violet-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+              className="mt-2 text-[13px] font-medium text-[var(--link)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               Clear search
             </button>
@@ -287,29 +290,29 @@ export function HistorySidebar({
         )}
       </div>
 
-      <div className="br-safe-bottom shrink-0 border-t border-[var(--br-border)] px-3 pt-3">
+      <div className="br-safe-bottom shrink-0 border-t border-[var(--border)] px-3 pt-3">
         <button
           type="button"
           onClick={() => {
             onOpenExample();
             onCloseMobile();
           }}
-          className="flex min-h-[44px] w-full items-start gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors hover:bg-[var(--br-raised)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+          className="flex min-h-[44px] w-full items-start gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors hover:bg-[var(--raised)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <FileText
-            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--br-violet-text)]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--link)]"
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <div className="truncate text-[14px] font-medium text-[var(--br-text)]">
-              Dental Clinic copy
+            <div className="truncate text-[14px] font-medium text-[var(--text)]">
+              Finished sample brief
             </div>
-            <div className="truncate text-[13px] text-[var(--br-muted)]">
+            <div className="truncate text-[13px] text-[var(--muted)]">
               {EXAMPLE_TITLE_MARKER}
             </div>
           </div>
         </button>
-        <p className="mt-1.5 px-2.5 text-[13px] text-[var(--br-muted)]">
+        <p className="mt-1.5 px-2.5 text-[13px] text-[var(--muted)]">
           Saved in this browser.
         </p>
       </div>
@@ -321,7 +324,7 @@ export function HistorySidebar({
       {desktopOpen && (
         <aside
           aria-label="Project history"
-          className="hidden h-full w-[224px] shrink-0 border-r border-[var(--br-border)] md:block xl:w-[264px]"
+          className="hidden h-full w-[224px] shrink-0 border-r border-[var(--border)] md:block xl:w-[264px]"
         >
           {sidebarBody}
         </aside>
@@ -335,7 +338,7 @@ export function HistorySidebar({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-[#1B1726]/40 dark:bg-black/55"
+              className="fixed inset-0 bg-[#0b1614]/45 dark:bg-black/60"
               onClick={onCloseMobile}
               aria-hidden="true"
             />
@@ -345,7 +348,7 @@ export function HistorySidebar({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="br-overlay-shadow relative z-10 h-dvh w-[290px] max-w-[85vw] border-r border-[var(--br-border)]"
+              className="br-overlay-shadow relative z-10 h-dvh w-[290px] max-w-[85vw] border-r border-[var(--border)]"
             >
               {sidebarBody}
             </motion.aside>
@@ -364,16 +367,16 @@ export function HistorySidebar({
         <div className="p-6">
           <h2
             id="delete-dialog-title"
-            className="font-display text-[20px] font-semibold leading-snug text-[var(--br-text)]"
+            className="font-display text-[20px] font-semibold leading-snug text-[var(--text)]"
           >
             Delete project?
           </h2>
           <p
             id="delete-dialog-desc"
-            className="mt-2.5 text-[15px] leading-relaxed text-[var(--br-muted)]"
+            className="mt-2.5 text-[15px] leading-relaxed text-[var(--muted)]"
           >
             Remove{' '}
-            <span className="font-medium text-[var(--br-text)]">
+            <span className="font-medium text-[var(--text)]">
               {pendingDelete?.title}
             </span>{' '}
             from your browser history. You can undo for 6 seconds after deleting.

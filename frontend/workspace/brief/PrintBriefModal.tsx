@@ -39,15 +39,15 @@ export function PrintBriefModal({
       maxWidthClass="max-w-3xl"
       fullScreenMobile
     >
-      <div className="br-print-hide flex shrink-0 items-center justify-between gap-3 border-b border-[var(--br-border)] bg-[var(--br-page)] px-5 py-3.5">
+      <div className="br-print-hide flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--page)] px-5 py-3.5">
         <div className="min-w-0">
           <h2
             id="print-brief-title"
-            className="truncate font-display text-[16px] font-semibold text-[var(--br-text)]"
+            className="truncate font-display text-[16px] font-semibold text-[var(--text)]"
           >
             Print-ready brief
           </h2>
-          <p className="text-[13px] text-[var(--br-muted)]">
+          <p className="text-[13px] text-[var(--muted)]">
             Uses your browser fonts so every script renders cleanly. Choose Save as PDF in the print dialog.
           </p>
         </div>
@@ -64,18 +64,18 @@ export function PrintBriefModal({
             type="button"
             onClick={onClose}
             aria-label="Close print preview"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--br-muted)] transition-colors hover:bg-[var(--br-panel)] hover:text-[var(--br-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--muted)] transition-colors hover:bg-[var(--panel)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      <div className="br-print-sheet min-h-0 flex-1 overflow-y-auto bg-white p-6 text-[#1B1726] sm:p-10">
+      <div className="br-print-sheet min-h-0 flex-1 overflow-y-auto bg-white p-6 text-[#12211E] sm:p-10">
         <p className="text-[12px] font-semibold text-[#5B2BD9]">
-          BriefReady · Team Clarion
+          Clarion project brief
         </p>
-        <h1 className="mt-1 font-display text-[24px] font-semibold tracking-[-0.02em] text-[#1B1726]">
+        <h1 className="mt-1 font-display text-[24px] font-semibold tracking-[-0.02em] text-[#12211E]">
           {model.title}
         </h1>
         <p className="mt-1 text-[13px] text-[#625B73]">
@@ -87,7 +87,7 @@ export function PrintBriefModal({
         </p>
 
         {model.latestApproval && (
-          <p className="mt-1 text-[13px] text-[#1B1726]">
+          <p className="mt-1 text-[13px] text-[#12211E]">
             Approved by {model.latestApproval.approvedBy} (
             {model.latestApproval.role}) on{' '}
             {new Date(model.latestApproval.at).toLocaleString()}
@@ -117,7 +117,7 @@ export function PrintBriefModal({
             <div className="mt-3 space-y-4">
               {model.confirmedByCategory.map((group) => (
                 <div key={group.category}>
-                  <h3 className="text-[13px] font-semibold text-[#1B1726]">
+                  <h3 className="text-[13px] font-semibold text-[#12211E]">
                     {group.label}
                   </h3>
                   <ul className="mt-1.5 space-y-2 pl-3">

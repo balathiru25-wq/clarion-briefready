@@ -862,7 +862,7 @@ function detectBranches(siteType: SiteType, text: string): BranchKind[] {
     branches.push('listings');
   } else if (
     siteType === 'education' ||
-    /\b(enrol|enroll|course|cohort|academy|workshop|class)\b/i.test(text)
+    (siteType !== 'fitness' && /\b(enrol|enroll|course|cohort|academy|workshop|class)\b/i.test(text))
   ) {
     branches.push('enrolment');
   } else if (
@@ -945,10 +945,13 @@ function buildQuestionPool(
 function buildProjectTitle(text: string, siteType: SiteType): string {
   const clean = text.trim().replace(/\s+/g, ' ');
   const words = clean
-    .replace(/^(i need|we need|build|create|make|looking for)\s+(a|an|the)?\s*/i, '')
+    .replace(/^(?:hi|hello|hey)\b[!,. ]*/i, '')
+    .replace(/^(?:(?:i|we)\s+)?(?:need|want|would like|build|create|make|looking for)\s+(?:(?:a|an|the)\s+)?/i, '')
+    .split(/[,.!?;:]|\s(?:with|where|showing|that|which|for|and)\s/i)[0]
+    .replace(/\s+(?:quickly|asap|urgently|soon)$/i, '')
     .split(' ')
     .filter(Boolean)
-    .slice(0, 5);
+    .slice(0, 6);
   if (words.length >= 2) {
     const joined = words.join(' ').replace(/[.,!?]+$/, '');
     return joined.charAt(0).toUpperCase() + joined.slice(1);
@@ -1020,23 +1023,32 @@ function extractEvidence(project: Project): ProposalFoundItem[] {
       dependsOn: [],
     },
     {
-      regex: /(in\s+\d+\s+(?:days?|weeks?|months?)|within\s+\d+\s+(?:days?|weeks?|months?)|by\s+[A-Z][a-z]+|next month|asap|urgent)/i,
+      regex: /(in\s+\d+\s+(?:days?|weeks?|months?)|within\s+\d+\s+(?:days?|weeks?|months?)|by\s+[A-Z][a-z]+|next month)/i,
       topic: 'launch-timeline',
       title: 'Target launch timeline',
       category: 'timeline',
       status: 'confirmed',
       dependsOn: [],
     },
+    // Words like these mean something different to everyone, so they stay unclear until someone asks.
     {
-      regex: /(modern|minimal|clean|bold|warm|classic)\s+(?:look|style|design|feel|website|site)/i,
-      topic: 'design-direction',
-      title: 'Visual style direction',
-      category: 'design',
-      status: 'confirmed',
+      regex: /\b(quickly|asap|urgent(?:ly)?|soon|right away)\b/i,
+      topic: 'launch-timeline',
+      title: 'Target launch timeline',
+      category: 'timeline',
+      status: 'unclear',
       dependsOn: [],
     },
     {
-      regex: /(mobile[- ]first|contact form|newsletter|blog|faq|pricing page|testimonials|dark mode|live chat|loyalty program)/i,
+      regex: /\b(modern|minimal|clean|bold|warm|classic|simple|professional|premium)\b/i,
+      topic: 'design-direction',
+      title: 'Visual style direction',
+      category: 'design',
+      status: 'unclear',
+      dependsOn: [],
+    },
+    {
+      regex: /\b(menu|pickup scheduling|curated galleries|(?:e|i)nquiry form|class schedules|trainers|view services|mobile[- ]first|contact form|newsletter|blog|faq|pricing page|testimonials|dark mode|live chat|loyalty program)\b/i,
       topic: 'requested-feature',
       title: 'Requested feature',
       category: 'feature',
@@ -1157,6 +1169,8 @@ function extractEvidence(project: Project): ProposalFoundItem[] {
 
   for (const p of patterns) {
     if (p.topic === 'requested-feature') {
+      // Answers to our own questions are not new feature requests.
+      if (lastClient.cardId) continue;
       const globalRegex = new RegExp(p.regex.source, `${p.regex.flags.replace('g', '')}g`);
       for (const match of text.matchAll(globalRegex)) {
         const quote = match[0].trim();
@@ -1206,6 +1220,8 @@ function extractEvidence(project: Project): ProposalFoundItem[] {
     if (existing && existing.status !== 'confirmed' && existingTopics.has(topic)) {
       continue;
     }
+    // A vague word never reopens a decision the client already settled.
+    if (existing && p.status === 'unclear') continue;
 
     usedTopics.add(topic);
     found.push({
@@ -1502,7 +1518,7 @@ export function runFallbackEngine(project: Project): AgentProposal {
       ? 'unclear'
       : 'important';
     const reply = looksNonWebsite
-      ? 'BriefReady covers website projects only. If you would like a website instead, let us start here.'
+      ? 'Clarion covers website projects only. If you need a website too, start here.'
       : found.length > 0
       ? `Captured ${found.length} detail${
           found.length === 1 ? '' : 's'

@@ -11,13 +11,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    'bg-[var(--br-violet-fill)] text-white hover:bg-[var(--br-violet-fill-hover)] disabled:bg-[var(--br-border)] disabled:text-[var(--br-muted)]',
+    'bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] disabled:bg-[var(--border)] disabled:text-[var(--muted)]',
   secondary:
-    'border border-[var(--br-border)] bg-[var(--br-raised)] text-[var(--br-text)] hover:bg-[var(--br-panel)] disabled:opacity-50',
+    'border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] hover:bg-[var(--panel)] disabled:opacity-50',
   ghost:
-    'bg-transparent text-[var(--br-muted)] hover:bg-[var(--br-panel)] hover:text-[var(--br-text)] disabled:opacity-50',
+    'bg-transparent text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--text)] disabled:opacity-50',
   danger:
-    'border border-[color-mix(in_srgb,var(--br-conflict)_35%,transparent)] bg-[var(--br-raised)] text-[var(--br-conflict)] hover:bg-[var(--br-conflict-tint)] disabled:opacity-50',
+    'border border-[color-mix(in_srgb,var(--conflict)_35%,transparent)] bg-[var(--raised)] text-[var(--conflict)] hover:bg-[var(--conflict-tint)] disabled:opacity-50',
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -36,7 +36,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--br-page)] disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[7px] font-[560] transition-[background-color,color,transform] duration-200 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--page)] disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...rest}
     >
       {children}

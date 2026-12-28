@@ -130,7 +130,7 @@ export function Dialog({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#1B1726]/40 dark:bg-black/55"
+            className="fixed inset-0 bg-[#0b1614]/45 dark:bg-black/60"
             aria-hidden="true"
           />
 
@@ -149,11 +149,11 @@ export function Dialog({
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className={
               variant === 'drawer'
-                ? `br-overlay-shadow relative z-10 flex h-full h-dvh w-full ${maxWidthClass} flex-col border-l border-[var(--br-border)] bg-[var(--br-page)] focus:outline-none`
-                : `br-overlay-shadow relative z-10 flex w-full ${maxWidthClass} flex-col overflow-hidden bg-[var(--br-raised)] focus:outline-none ${
+                ? `br-overlay-shadow relative z-10 flex h-full h-dvh w-full ${maxWidthClass} flex-col border-l border-[var(--border)] bg-[var(--page)] focus:outline-none`
+                : `br-overlay-shadow relative z-10 flex w-full ${maxWidthClass} flex-col overflow-hidden bg-[var(--raised)] focus:outline-none ${
                     fullScreenMobile
-                      ? 'h-full h-dvh sm:h-auto sm:max-h-[90dvh] sm:rounded-[10px] sm:border sm:border-[var(--br-border)]'
-                      : 'max-h-[90dvh] rounded-[10px] border border-[var(--br-border)]'
+                      ? 'h-full h-dvh sm:h-auto sm:max-h-[90dvh] sm:rounded-[10px] sm:border sm:border-[var(--border)]'
+                      : 'max-h-[90dvh] rounded-[10px] border border-[var(--border)]'
                   }`
             }
           >

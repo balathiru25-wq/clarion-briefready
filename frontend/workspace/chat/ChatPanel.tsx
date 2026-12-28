@@ -28,6 +28,7 @@ import { DecisionCard } from './DecisionCard';
 
 interface ChatPanelProps {
   project: Project;
+  aiConnected: boolean;
   isBusy: boolean;
   thinkingLabel: string | null;
   slowReply: boolean;
@@ -61,38 +62,40 @@ interface ChatPanelProps {
   onOpenReview: () => void;
 }
 
-function renderHighlightedText(text: string, quote: string | null): ReactNode {
-  if (!quote || quote.trim().length < 2) return text;
+type Phrase = { quote: string; status: 'confirmed' | 'unclear' };
 
-  const lowerText = text.toLowerCase();
-  const lowerQuote = quote.trim().toLowerCase();
-  const exactIdx = lowerText.indexOf(lowerQuote);
-
-  if (exactIdx !== -1) {
-    return (
-      <>
-        {text.slice(0, exactIdx)}
-        <mark className="rounded-[4px] bg-[color-mix(in_srgb,var(--br-violet-fill)_22%,transparent)] px-0.5 text-[var(--br-text)] underline decoration-[var(--br-violet-text)] decoration-2 underline-offset-4 dark:bg-[color-mix(in_srgb,var(--br-violet-fill)_42%,transparent)]">
-          {text.slice(exactIdx, exactIdx + quote.trim().length)}
-        </mark>
-        {text.slice(exactIdx + quote.trim().length)}
-      </>
-    );
-  }
-
-  if (normalizeForMatch(text).includes(normalizeForMatch(quote))) {
-    return (
-      <mark className="rounded-[4px] bg-[color-mix(in_srgb,var(--br-violet-fill)_18%,transparent)] px-0.5 text-[var(--br-text)] underline decoration-[var(--br-violet-text)] decoration-2 underline-offset-4 dark:bg-[color-mix(in_srgb,var(--br-violet-fill)_36%,transparent)]">
-        {text}
+/** Underlines the client's own words by status, and fills in the one being pointed at. */
+function renderClientText(text: string, phrases: Phrase[], active: string | null): ReactNode {
+  const lower = text.toLowerCase();
+  const spans = [...phrases, ...(active ? [{ quote: active, status: 'confirmed' as const }] : [])]
+    .map((p) => ({ ...p, at: lower.indexOf(p.quote.trim().toLowerCase()), length: p.quote.trim().length }))
+    .filter((p) => p.at !== -1 && p.length > 1)
+    .sort((a, b) => a.at - b.at || b.length - a.length);
+  const out: ReactNode[] = [];
+  let end = 0;
+  for (const span of spans) {
+    if (span.at < end) continue;
+    const words = text.slice(span.at, span.at + span.length);
+    const isActive = active?.trim().toLowerCase() === words.toLowerCase();
+    out.push(
+      text.slice(end, span.at),
+      <mark
+        key={span.at}
+        title={span.status === 'unclear' ? 'Unclear: could mean different things' : 'Confirmed by these words'}
+        className={`mark mark-${span.status} rounded-[2px] transition-colors duration-300 ${isActive ? 'bg-[var(--unclear-tint)]' : ''}`}
+      >
+        {words}
       </mark>
     );
+    end = span.at + span.length;
   }
-
-  return text;
+  out.push(text.slice(end));
+  return out;
 }
 
 export function ChatPanel({
   project,
+  aiConnected,
   isBusy,
   thinkingLabel,
   slowReply,
@@ -132,7 +135,10 @@ export function ChatPanel({
     const el = scrollRef.current;
     if (!el) return;
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
-    const isNear = distance < 96;
+    const openCard = project.cards.find((c) => c.status === 'open');
+    const cardNode = openCard ? cardRefs.current[openCard.id] : null;
+    const atCard = cardNode ? cardNode.getBoundingClientRect().top - el.getBoundingClientRect().top < el.clientHeight * 0.5 : false;
+    const isNear = distance < 96 || atCard;
     nearBottomRef.current = isNear;
     if (isNear) {
       setShowJumpButton(false);
@@ -147,7 +153,12 @@ export function ChatPanel({
 
     if (!added && !isBusy) return;
     if (nearBottomRef.current) {
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      // Show a new question from its first line, even when the card is taller than the screen.
+      const openCard = isBusy ? undefined : project.cards.find((c) => c.status === 'open');
+      const node = openCard ? cardRefs.current[openCard.id] : null;
+      const tall = node && scrollRef.current && node.offsetHeight > scrollRef.current.clientHeight - 90;
+      if (node && tall) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     } else if (added) {
       setShowJumpButton(true);
     }
@@ -192,6 +203,11 @@ export function ChatPanel({
     setDraft('');
   };
 
+  const phrases = project.requirements.flatMap((r): Phrase[] =>
+    r.source.kind === 'client_quote' && r.source.quote && (r.status === 'confirmed' || r.status === 'unclear')
+      ? [{ quote: r.source.quote, status: r.status }]
+      : []
+  );
   const cardById = new Map(project.cards.map((c) => [c.id, c]));
   const renderedCardIds = new Set<string>();
   const latestApproval = project.approvals[project.approvals.length - 1];
@@ -203,12 +219,12 @@ export function ChatPanel({
     project.phase === 'gathering' && questionsAsked >= 4 && !isBusy;
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col bg-[var(--br-page)]">
+    <div className="relative flex h-full min-h-0 flex-col bg-[var(--page)]">
       {/* Example banner */}
       {example && (
-        <div className="shrink-0 border-b border-[var(--br-border)] bg-[var(--br-panel)] px-4 py-2 text-[13px] text-[var(--br-muted)] sm:px-6">
+        <div className="shrink-0 border-b border-[var(--border)] bg-[var(--panel)] px-4 py-2 text-[13px] text-[var(--muted)] sm:px-6">
           <div className="mx-auto max-w-[720px]">
-            <span className="font-medium text-[var(--br-text)]">
+            <span className="font-medium text-[var(--text)]">
               {EXAMPLE_TITLE_MARKER}.
             </span>{' '}
             This is a separate copy you can edit or delete freely.
@@ -220,7 +236,7 @@ export function ChatPanel({
       {offline && (
         <div
           role="alert"
-          className="shrink-0 border-b border-[var(--br-border)] bg-[var(--br-unclear-tint)] px-4 py-2 text-[13px] text-[var(--br-unclear)] sm:px-6"
+          className="shrink-0 border-b border-[var(--border)] bg-[var(--unclear-tint)] px-4 py-2 text-[13px] text-[var(--unclear)] sm:px-6"
         >
           <div className="mx-auto flex max-w-[720px] items-center gap-2">
             <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -232,14 +248,14 @@ export function ChatPanel({
       )}
 
       {/* Basic mode banner */}
-      {project.mode === 'basic' && (
+      {aiConnected && project.mode === 'basic' && (
         <div
           role="status"
-          className="shrink-0 border-b border-[var(--br-border)] bg-[var(--br-panel)] px-4 py-2 text-[13px] text-[var(--br-muted)] sm:px-6"
+          className="shrink-0 border-b border-[var(--border)] bg-[var(--panel)] px-4 py-2 text-[13px] text-[var(--muted)] sm:px-6"
         >
           <div className="mx-auto flex max-w-[720px] flex-wrap items-center justify-between gap-2">
             <span>
-              Basic rules mode: these questions come from built-in rules because the service did not reply in time.
+              The AI did not reply, so built-in rules are asking the questions for now.
             </span>
             <Button
               variant="secondary"
@@ -248,7 +264,7 @@ export function ChatPanel({
               disabled={isBusy || offline}
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Try AI mode again
+              Try the AI again
             </Button>
           </div>
         </div>
@@ -256,7 +272,7 @@ export function ChatPanel({
 
       {/* Approved / Changed after approval banner */}
       {project.phase === 'approved' && latestApproval && (
-        <div className="shrink-0 border-b border-[var(--br-border)] bg-[var(--br-confirmed-tint)] px-4 py-2 text-[13px] text-[var(--br-confirmed)] sm:px-6">
+        <div className="shrink-0 border-b border-[var(--border)] bg-[var(--confirmed-tint)] px-4 py-2 text-[13px] text-[var(--confirmed)] sm:px-6">
           <div className="mx-auto flex max-w-[720px] items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
@@ -266,7 +282,7 @@ export function ChatPanel({
         </div>
       )}
       {changedAfterApproval && latestApproval && (
-        <div className="shrink-0 border-b border-[var(--br-border)] bg-[var(--br-unclear-tint)] px-4 py-2 text-[13px] text-[var(--br-unclear)] sm:px-6">
+        <div className="shrink-0 border-b border-[var(--border)] bg-[var(--unclear-tint)] px-4 py-2 text-[13px] text-[var(--unclear)] sm:px-6">
           <div className="mx-auto flex max-w-[720px] items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
@@ -306,7 +322,7 @@ export function ChatPanel({
               return (
                 <div
                   key={msg.id}
-                  className="text-center text-[13px] text-[var(--br-muted)]"
+                  className="text-center text-[13px] text-[var(--muted)]"
                 >
                   {msg.text}
                 </div>
@@ -327,14 +343,15 @@ export function ChatPanel({
                 {msg.role === 'client' ? (
                   <div className="flex justify-end">
                     <div
-                      className={`max-w-[88%] whitespace-pre-wrap break-words rounded-[10px] bg-[var(--br-violet-tint)] px-4 py-3 text-[15px] leading-[1.55] text-[var(--br-text)] transition-shadow duration-150 ${
+                      className={`max-w-[88%] whitespace-pre-wrap break-words rounded-[14px] rounded-br-[3px] bg-[var(--accent-tint)] px-4 py-3 text-[15px] leading-[1.65] text-[var(--text)] transition-shadow duration-150 ${
                         isQuoteHighlighted
-                          ? 'ring-2 ring-[var(--br-violet-fill)]'
+                          ? 'ring-2 ring-[var(--accent)]'
                           : ''
                       }`}
                     >
-                      {renderHighlightedText(
+                      {renderClientText(
                         msg.text,
+                        msg.cardId ? [] : phrases,
                         isQuoteHighlighted ? highlightedQuote : null
                       )}
                     </div>
@@ -342,16 +359,15 @@ export function ChatPanel({
                 ) : (
                   <div className="space-y-4">
                     {/* Agent text sits directly on the page with no bubble */}
-                    <div className="max-w-[65ch] break-words text-[15px] leading-[1.6] text-[var(--br-text)] sm:text-[16px]">
-                      <p className="mb-1 text-[13px] font-medium text-[var(--br-muted)]">
-                        {project.mode === 'basic'
-                          ? 'BriefReady (basic rules)'
-                          : 'BriefReady'}
+                    <div className="max-w-[65ch] break-words text-[15px] leading-[1.6] text-[var(--text)] sm:text-[16px]">
+                      <p className="mb-1 text-[13px] font-medium text-[var(--muted)]">
+                        Clarion
                       </p>
                       <p className="whitespace-pre-wrap">{msg.text}</p>
                     </div>
                     {shouldRenderCard && linkedCard && (
                       <div
+                        className="scroll-mt-4"
                         ref={(el) => {
                           cardRefs.current[linkedCard.id] = el;
                         }}
@@ -399,7 +415,7 @@ export function ChatPanel({
           {!isBusy && failedTurn && failedTurn.projectId === project.id && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[color-mix(in_srgb,var(--br-conflict)_40%,var(--br-border))] bg-[var(--br-conflict-tint)] px-4 py-3 text-[14px] text-[var(--br-conflict)]"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[color-mix(in_srgb,var(--conflict)_40%,var(--border))] bg-[var(--conflict-tint)] px-4 py-3 text-[14px] text-[var(--conflict)]"
             >
               <div className="flex min-w-0 items-start gap-2">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -419,8 +435,8 @@ export function ChatPanel({
 
           {/* Reload recovery prompt if page reloaded mid-turn */}
           {!isBusy && !failedTurn && project.pendingEvent && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--br-border)] bg-[var(--br-panel)] px-4 py-3 text-[14px]">
-              <span className="text-[var(--br-text)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--panel)] px-4 py-3 text-[14px]">
+              <span className="text-[var(--text)]">
                 Your last update is saved locally. Run the next step when you are ready.
               </span>
               <Button
@@ -437,9 +453,9 @@ export function ChatPanel({
 
           {/* Review-ready inline prompt */}
           {!isBusy && project.phase === 'review' && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[color-mix(in_srgb,var(--br-violet-fill)_30%,var(--br-border))] bg-[var(--br-violet-tint)] px-4 py-3 text-[14px]">
-              <span className="text-[var(--br-text)]">
-                Enough decisions are settled to review and approve this brief.
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[color-mix(in_srgb,var(--accent)_30%,var(--border))] bg-[var(--accent-tint)] px-4 py-3 text-[14px]">
+              <span className="text-[var(--text)]">
+                The essentials are settled. Review the brief when you are ready.
               </span>
               <Button variant="primary" size="sm" onClick={onOpenReview}>
                 Review brief
@@ -452,16 +468,14 @@ export function ChatPanel({
             <div
               role="status"
               aria-live="polite"
-              className="flex flex-wrap items-center gap-2.5 text-[14px] text-[var(--br-muted)]"
+              className="flex flex-wrap items-center gap-2.5 text-[14px] text-[var(--muted)]"
             >
-              <span className="inline-flex items-center gap-1" aria-hidden="true">
-                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--br-violet-text)]" />
-                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--br-violet-text)]" />
-                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--br-violet-text)]" />
-              </span>
+              <svg viewBox="0 0 56 12" width="56" height="12" aria-hidden="true" className="text-[var(--unclear)]">
+                <path className="thinking-line" d="M0 6C2.200 1.500 4.800 1.500 7 6S11.800 10.500 14 6S18.800 1.500 21 6S25.800 10.500 28 6S32.800 1.500 35 6S39.800 10.500 42 6S46.800 1.500 49 6S53.800 10.500 56 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="20 8" />
+              </svg>
               <span>
                 {thinkingLabel}
-                {slowReply ? ' — Taking longer than usual' : ''}
+                {slowReply ? '. This is taking longer than usual.' : ''}
               </span>
             </div>
           )}
@@ -476,7 +490,7 @@ export function ChatPanel({
           <button
             type="button"
             onClick={handleJumpToLatest}
-            className="br-overlay-shadow pointer-events-auto inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-[8px] border border-[var(--br-border)] bg-[var(--br-raised)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--br-violet-text)] transition-colors hover:bg-[var(--br-violet-tint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+            className="br-overlay-shadow pointer-events-auto inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--link)] transition-colors hover:bg-[var(--accent-tint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             New question
@@ -487,24 +501,24 @@ export function ChatPanel({
       {/* Always-active composer with mobile keyboard & safe-area support */}
       <form
         onSubmit={handleSubmit}
-        className="br-safe-bottom shrink-0 border-t border-[var(--br-border)] bg-[var(--br-page)] px-4 pt-3 sm:px-6"
+        className="br-safe-bottom shrink-0 border-t border-[var(--border)] bg-[var(--page)] px-4 pt-3 sm:px-6"
       >
         <div className="mx-auto w-full max-w-[720px]">
           {showFinishEarly && (
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--br-muted)]">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--muted)]">
               <span className="tabular-nums">
                 {questionsAsked} questions asked so far.
               </span>
               <button
                 type="button"
                 onClick={onFinishEarly}
-                className="font-medium text-[var(--br-violet-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--br-violet-fill)]"
+                className="font-medium text-[var(--link)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                Finish with what we have
+                Stop here and list the rest as open
               </button>
             </div>
           )}
-          <div className="flex items-end gap-2 rounded-[8px] border border-[var(--br-border)] bg-[var(--br-raised)] px-3 py-2 focus-within:border-[var(--br-violet-fill)] focus-within:ring-1 focus-within:ring-[var(--br-violet-fill)]">
+          <div className="flex items-end gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3 py-2 focus-within:border-[var(--accent)] focus-within:ring-1 focus-within:ring-[var(--accent)]">
             <label htmlFor="chat-composer" className="sr-only">
               Add or change a requirement
             </label>
@@ -525,7 +539,7 @@ export function ChatPanel({
               }
               rows={1}
               maxLength={MAX_MESSAGE_LENGTH}
-              className="max-h-36 min-h-[26px] flex-1 resize-none bg-transparent text-[16px] leading-relaxed text-[var(--br-text)] placeholder:text-[var(--br-muted)] focus:outline-none sm:text-[15px]"
+              className="max-h-36 min-h-[26px] flex-1 resize-none bg-transparent text-[16px] leading-relaxed text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none sm:text-[15px]"
             />
             <Button
               type="submit"
@@ -539,7 +553,7 @@ export function ChatPanel({
             </Button>
           </div>
           {draft.length > 3200 && (
-            <p className="mt-1 text-right text-[13px] text-[var(--br-muted)] tabular-nums">
+            <p className="mt-1 text-right text-[13px] text-[var(--muted)] tabular-nums">
               {draft.length} / {MAX_MESSAGE_LENGTH} characters
             </p>
           )}

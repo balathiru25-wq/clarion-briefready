@@ -72,3 +72,14 @@ describe('POST /api/agent/turn', () => {
     expect((await post(body)).status).toBe(400);
   });
 });
+
+it('reads the bakery request: menu confirmed, vague words unclear, the rest missing', async () => {
+  const { project, event } = start('Need a modern bakery website quickly, with a menu and ordering.');
+  const turn = await runAgentTurn(project.id, project.revision, event, project);
+  const next = applyValidatedProposal(project, turn.proposal, turn.mode, turn.log, event.type);
+  const quotes = (status: string) => next.requirements.filter((r) => r.status === status).map((r) => r.source.quote);
+  expect(next.title).toBe('Modern bakery website');
+  expect(quotes('confirmed')).toEqual(['menu']);
+  expect(quotes('unclear').sort()).toEqual(['modern', 'quickly']);
+  expect(next.requirements.some((r) => r.topic === 'ordering-method' && r.status === 'missing')).toBe(true);
+});

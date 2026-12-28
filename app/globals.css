@@ -1,165 +1,122 @@
 @import "tailwindcss";
+@import "@fontsource-variable/mona-sans/wdth.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --color-accent: var(--br-violet-fill);
+@theme inline {
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-:root {
+/*
+  Clarion's palette carries meaning.
+  Orange is ambiguity, petrol green is clarity, crimson is a contradiction.
+  Status is also drawn as a line: wavy = unclear, dashed = missing, straight = confirmed.
+*/
+:root,
+.theme-light {
   color-scheme: light;
-  --br-page: #FFFFFF;
-  --br-panel: #F8F7FB;
-  --br-raised: #FFFFFF;
-  --br-border: #E5E1EE;
-  --br-text: #1B1726;
-  --br-muted: #625B73;
-  --br-violet-fill: #5B2BD9;
-  --br-violet-fill-hover: #4B21BA;
-  --br-violet-text: #5B2BD9;
-  --br-violet-tint: #F0EBFF;
-  --br-confirmed: #1C7A4C;
-  --br-unclear: #8A5A00;
-  --br-conflict: #B3261E;
-
-  --br-confirmed-tint: #EEF7F2;
-  --br-unclear-tint: #FBF6EA;
-  --br-conflict-tint: #FBF0EF;
-
-  --br-radius-card: 10px;
-  --br-radius-control: 8px;
-
-  --br-shadow-card: 0 1px 2px rgba(27, 23, 38, 0.05), 0 6px 20px rgba(27, 23, 38, 0.05);
-  --br-shadow-overlay: 0 4px 12px rgba(27, 23, 38, 0.08), 0 18px 44px rgba(27, 23, 38, 0.14);
+  --page: #fafcfb;
+  --panel: #f0f4f2;
+  --raised: #ffffff;
+  --border: #d5deda;
+  --text: #12211e;
+  --muted: #52625d;
+  --accent: #14342e;
+  --accent-hover: #0f5f55;
+  --on-accent: #ffffff;
+  --accent-tint: #e0ece8;
+  --link: #0f5f55;
+  --confirmed: #0f6652;
+  --unclear: #ad4710;
+  --conflict: #a01f3c;
+  --confirmed-tint: #e3f0eb;
+  --unclear-tint: #fbece1;
+  --conflict-tint: #f9e7ea;
+  --shadow-card: 0 1px 2px rgb(18 33 30 / 0.05), 0 10px 28px -8px rgb(18 33 30 / 0.12);
+  --shadow-overlay: 0 24px 64px -12px rgb(18 33 30 / 0.32);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
   color-scheme: dark;
-  --br-page: #131118;
-  --br-panel: #1A1721;
-  --br-raised: #221E2B;
-  --br-border: #332D40;
-  --br-text: #F2EFF8;
-  --br-muted: #ABA3BC;
-  --br-violet-fill: #6D3FE8;
-  --br-violet-fill-hover: #5D31D1;
-  --br-violet-text: #B79CFF;
-  --br-violet-tint: #2A2140;
-  --br-confirmed: #6FD3A0;
-  --br-unclear: #E9B44C;
-  --br-conflict: #FF9A92;
-
-  --br-confirmed-tint: #182921;
-  --br-unclear-tint: #2B2316;
-  --br-conflict-tint: #2E1B1C;
-
-  --br-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 10px 26px rgba(0, 0, 0, 0.28);
-  --br-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.45), 0 24px 60px rgba(0, 0, 0, 0.5);
+  --page: #0e1614;
+  --panel: #131d1a;
+  --raised: #1a2623;
+  --border: #2c3a36;
+  --text: #eaf1ee;
+  --muted: #9fb0aa;
+  --accent: #c4e3d9;
+  --accent-hover: #e0f2ec;
+  --on-accent: #0f211c;
+  --accent-tint: #20352f;
+  --link: #93d1c1;
+  --confirmed: #83cfb3;
+  --unclear: #f2a677;
+  --conflict: #ff9dad;
+  --confirmed-tint: #162a23;
+  --unclear-tint: #2f2119;
+  --conflict-tint: #331c22;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -8px rgb(0 0 0 / 0.5);
+  --shadow-overlay: 0 24px 64px -12px rgb(0 0 0 / 0.7);
 }
 
 @layer base {
-  html,
   body {
-    background-color: var(--br-page);
-    color: var(--br-text);
+    background: var(--page);
+    color: var(--text);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
+  h1, h2, h3, h4 {
     text-wrap: balance;
   }
-
-  /* Optical comfort in dark mode */
-  .dark body {
-    letter-spacing: 0.005em;
+  ::selection {
+    background: var(--unclear-tint);
+    color: var(--text);
   }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
+  button {
+    cursor: pointer;
   }
-}
-
-.br-card-shadow {
-  box-shadow: var(--br-shadow-card);
-}
-
-.br-overlay-shadow {
-  box-shadow: var(--br-shadow-overlay);
-}
-
-.br-safe-bottom {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-}
-
-/* Evidence link highlight fade: 1.5s */
-@keyframes briefVioletFade {
-  0% {
-    background-color: var(--br-violet-tint);
+  button:disabled {
+    cursor: not-allowed;
   }
-  100% {
-    background-color: transparent;
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
   }
 }
 
-.brief-line-flash {
-  animation: briefVioletFade 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* Status as a line under the words it belongs to. */
+.mark {
+  background: none;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: none;
 }
+.mark-confirmed { text-decoration-color: var(--confirmed); }
+.mark-unclear { text-decoration-color: var(--unclear); text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+.mark-missing { text-decoration-color: var(--muted); text-decoration-style: dashed; }
 
-/* Only looping animation in the app: quiet typing indicator */
-@keyframes typingDotPulse {
-  0%,
-  80%,
-  100% {
-    opacity: 0.25;
-  }
-  40% {
-    opacity: 1;
-  }
-}
+.br-card-shadow { box-shadow: var(--shadow-card); }
+.br-overlay-shadow { box-shadow: var(--shadow-overlay); }
+.br-safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 
-.typing-dot {
-  animation: typingDotPulse 1.2s ease-in-out infinite;
+/* A brief line that just changed settles from orange to rest. */
+@keyframes settle {
+  from { background-color: var(--unclear-tint); }
+  to { background-color: transparent; }
 }
-.typing-dot:nth-child(2) {
-  animation-delay: 0.16s;
-}
-.typing-dot:nth-child(3) {
-  animation-delay: 0.32s;
-}
+.brief-line-flash { animation: settle 1.8s var(--ease) both; }
 
-/* Calm, minimal scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@keyframes thinking {
+  to { stroke-dashoffset: -28; }
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--br-muted) 28%, transparent);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--br-muted) 45%, transparent);
-}
+.thinking-line { animation: thinking 0.9s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .brief-line-flash {
-    animation: none;
-    background-color: var(--br-violet-tint);
-  }
-  .typing-dot {
-    animation: none;
-    opacity: 0.8;
-  }
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -168,20 +125,9 @@
 }
 
 @media print {
-  html,
-  body {
-    height: auto !important;
-    overflow: visible !important;
-    background: #ffffff !important;
-    color: #1b1726 !important;
-  }
-  body * {
-    visibility: hidden;
-  }
-  .br-print-sheet,
-  .br-print-sheet * {
-    visibility: visible;
-  }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden; }
+  .br-print-sheet, .br-print-sheet * { visibility: visible; }
   .br-print-sheet {
     position: absolute;
     inset: 0;
@@ -189,9 +135,7 @@
     height: auto !important;
     overflow: visible !important;
     padding: 0 !important;
-    background: #ffffff !important;
+    background: #fff !important;
   }
-  .br-print-hide {
-    display: none !important;
-  }
+  .br-print-hide { display: none !important; }
 }

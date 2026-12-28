@@ -586,7 +586,7 @@ export function ProjectStoreProvider({ children }: { children: ReactNode }) {
         const message =
           err instanceof Error
             ? err.message
-            : 'Could not reach BriefReady. Your text is saved locally.';
+            : 'Could not reach the server. Your text is saved in this browser.';
         setFailedTurn({
           message,
           draftText: draftTextForRetry,
@@ -616,7 +616,7 @@ export function ProjectStoreProvider({ children }: { children: ReactNode }) {
     const copy = buildExampleProjectCopy();
     dispatch({ type: 'OPEN_EXAMPLE', project: copy });
     latestProjectRef.current = copy;
-    showToast({ message: 'Opened a separate copy of the Dental Clinic example.' });
+    showToast({ message: 'Opened a sample brief. Edit it freely.' });
     return copy;
   }, [showToast]);
 
