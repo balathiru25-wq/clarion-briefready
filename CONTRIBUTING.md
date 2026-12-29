@@ -1,13 +1,15 @@
 # How we work
 
-1. Get the latest code: `git pull origin main`
-2. Make a branch: `git checkout -b yourname/what-you-are-doing`
-3. Make your change, then run `npm run lint`, `npm test` and `npm run build`
-4. Push your branch and open a pull request into `main`. Ask a teammate to review it.
+1. **Never push straight to `main`.** Make a branch for each task: `bala/quote-check`, `silus/workspace-ui`, `sandeep/agent-loop`, `shivani/share-link`.
+2. Pull the latest `main` before you start: `git pull origin main`.
+3. Commit small and often, with clear messages: `add contradiction rule for payment`.
+4. Open a pull request into `main`, link its issue (`Closes #3`), and ask one teammate to review.
+5. CI must be green (lint, tests, build) before merging.
+6. **The shared schema** (`src/lib/state/schema.ts`) changes only after the whole team agrees, because everyone's code depends on it.
+7. **No secrets in git.** API keys go in `.env.local` only.
 
-## Rules
+## Daily check-in (5 minutes)
 
-- Screens go in `frontend/`, server logic goes in `backend/`.
-- Agree with the team before changing anything in `shared/`.
-- API keys go in `.env.local` only. Never commit them.
-- Use Git to push. GitHub's upload page can skip folders.
+- What did I finish?
+- What am I doing next?
+- What is blocking me?
