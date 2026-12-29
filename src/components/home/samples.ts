@@ -1,0 +1,8 @@
+// Starting text only. Each one goes through the same analysis as anything pasted by hand, and can be edited first.
+export const SAMPLES = [
+  { label: "Bakery", text: "Hi, I need a modern website for my bakery, quickly if possible. It should have our menu and people should be able to order. Something like the big brands but simple. Can you do it before Pongal?" },
+  { label: "Logistics", text: "We run 14 trucks between Chennai and Bangalore. Customers keep calling to ask where their load is, so we want some kind of tracking they can check themselves. Drivers already have phones. We use an Excel sheet now, which should probably stay because the accounts team needs it. Let me know the cost and how soon." },
+  { label: "Dental clinic", text: "Hello, we are a dental clinic with 3 doctors. Need appointment booking on our website, patients should get reminders. Right now reception writes everything in a register. No online payment please. One of the doctors only comes on Tuesdays and Saturdays. The site should look trustworthy, not like a hospital." },
+  { label: "Badminton academy", text: "We have a badminton academy with 6 courts and around 120 students. I want parents to see attendance and pay fees through an app. Also court booking for outsiders in the mornings. My nephew said a website is enough, I am not sure. We want to start before the summer camp." },
+  { label: "Online shop", text: "I sell handmade jewellery on Instagram and want my own shop. About 60 products, some in different sizes. Must accept UPI. I will send the photos later. I like how Etsy looks but it should feel more premium. Maybe international shipping later if budget allows. How long will it take?" },
+];

@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-tint: var(--accent-tint);
+  --color-good: var(--good);
+  --color-good-tint: var(--good-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --shadow-pop: var(--pop);
+}
+
+/* Cobalt means one thing here: something you can press, or something you picked. Status has its own colours. */
+:root {
+  color-scheme: light;
+  --page: #f7f8fa;
+  --panel: #eef0f4;
+  --raised: #ffffff;
+  --line: #e3e5e9;
+  --ink: #141519;
+  --muted: #626872;
+  --accent: #315efb;
+  --accent-hover: #244bd9;
+  --on-accent: #ffffff;
+  --accent-ink: #2a52e4;
+  --accent-tint: #ebf0ff;
+  --good: #17754a;
+  --good-tint: #e9f5ef;
+  --warn: #8a5700;
+  --warn-tint: #fcf4e3;
+  --bad: #b92d26;
+  --bad-tint: #fcefee;
+  --pop: 0 1px 2px rgb(20 21 25 / 0.06), 0 12px 32px -8px rgb(20 21 25 / 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+  --page: #0d0e11;
+  --panel: #202227;
+  --raised: #17181c;
+  --line: #292b32;
+  --ink: #f2f3f5;
+  --muted: #a1a7b2;
+  --accent: #7895ff;
+  --accent-hover: #93abff;
+  --on-accent: #0d0e11;
+  --accent-ink: #92a9ff;
+  --accent-tint: #1d2440;
+  --good: #67cc98;
+  --good-tint: #14261d;
+  --warn: #e5b454;
+  --warn-tint: #2a2214;
+  --bad: #ff948b;
+  --bad-tint: #2f1a1a;
+  --pop: 0 1px 2px rgb(0 0 0 / 0.5), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+}
+
+@keyframes thinking {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.thinking span {
+  animation: thinking 1.2s ease-in-out infinite;
+}
+.thinking span:nth-child(2) { animation-delay: 0.16s; }
+.thinking span:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes loading {
+  50% { opacity: 0.45; }
+}
+.skeleton {
+  border-radius: 6px;
+  background: var(--panel);
+  animation: loading 1.6s ease-in-out infinite;
+}
+
+/* The client's words light up when something points at them, then settle. */
+@keyframes found {
+  from { background-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+}
+.found {
+  animation: found 0.9s ease-out;
+}
+
+/* The line between two sides that do not match draws itself once. */
+@keyframes apart {
+  from { transform: scaleY(0); }
+}
+.apart {
+  transform-origin: top;
+  animation: apart 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A new screen or a changed part of a sketch settles into place. */
+@keyframes enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.enter {
+  animation: enter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet[open] {
+  animation: enter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The "Not that!" stamp lands once. */
+@keyframes stamp {
+  from { opacity: 0; transform: scale(1.7) rotate(-14deg); }
+}
+.stamp {
+  transform: rotate(-4deg);
+  animation: stamp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  :root, .dark {
+    color-scheme: light;
+    --page: #ffffff;
+    --raised: #ffffff;
+    --ink: #141519;
+    --muted: #4b505a;
+    --line: #d5d8de;
+  }
+}

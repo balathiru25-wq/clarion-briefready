@@ -1,0 +1,60 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // An unverified email proves nothing about who is signing in, so it gets no storage.
+    function member() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isUser(uid) {
+      return member() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      function validProfile(d) {
+        return d.keys().hasOnly(['name', 'role', 'language', 'photo', 'expertise', 'services', 'stack', 'portfolio', 'ai', 'declined', 'onboarded', 'updatedAt'])
+          && d.name is string && d.name.size() <= 80
+          && d.role is string && d.role.size() <= 80
+          && d.photo is string && d.photo.size() <= 60000
+          && d.expertise is string && d.expertise.size() <= 300
+          && d.services is list && d.services.size() <= 20
+          && d.stack is list && d.stack.size() <= 20
+          && d.portfolio is list && d.portfolio.size() <= 20
+          && d.ai is map && d.declined is list && d.declined.size() <= 20
+          && d.onboarded is bool;
+      }
+      allow read, delete: if isUser(uid);
+      allow create, update: if isUser(uid) && validProfile(request.resource.data);
+
+      match /memories/{memoryId} {
+        function validMemory(d) {
+          return d.keys().hasOnly(['text', 'source', 'createdAt', 'updatedAt'])
+            && d.text is string && d.text.size() > 0 && d.text.size() <= 200
+            && d.source in ['written', 'suggested'];
+        }
+        allow read, delete: if isUser(uid);
+        allow create, update: if isUser(uid) && validMemory(request.resource.data);
+      }
+    }
+
+    // memberIds holds only the owner today. Collaboration later adds people to it and widens these rules.
+    match /projects/{projectId} {
+      function owns(d) {
+        return member() && d.ownerId == request.auth.uid;
+      }
+      function validProject(d) {
+        return d.keys().hasOnly(['ownerId', 'memberIds', 'version', 'content', 'updatedAt'])
+          && d.memberIds == [d.ownerId]
+          && d.version is int
+          && d.content is map && d.content.id == projectId;
+      }
+      // Reading an id that does not exist is allowed so a save can tell a new project from a changed one.
+      allow get: if member() && (resource == null || owns(resource.data));
+      allow list: if owns(resource.data);
+      allow create: if owns(request.resource.data) && validProject(request.resource.data) && request.resource.data.version == 1;
+      allow update: if owns(resource.data) && owns(request.resource.data) && validProject(request.resource.data)
+        && request.resource.data.version == resource.data.version + 1;
+      allow delete: if owns(resource.data);
+    }
+  }
+}

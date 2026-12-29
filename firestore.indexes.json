@@ -1,0 +1,4 @@
+{
+  "indexes": [],
+  "fieldOverrides": [{ "collectionGroup": "projects", "fieldPath": "content", "indexes": [] }]
+}
