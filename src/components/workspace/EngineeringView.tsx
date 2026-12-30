@@ -4,6 +4,7 @@ import { Point, Ways } from "@/components/agent/OpenDecisions";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Heading, Page } from "@/components/ui/Page";
 import { Status } from "@/components/ui/Status";
+import { Unread } from "@/components/ui/Unread";
 import { Working } from "@/components/ui/Working";
 import { openPoints } from "@/lib/agent/readiness";
 import { factsWith } from "@/lib/export/text";
@@ -34,7 +35,7 @@ export function EngineeringView({ project, busy }: { project: Project; busy?: Bu
   return (
     <Page title="Engineering" intro="How the work gets done, whatever the field. Only the first list has been agreed. Everything else is being considered." actions={investigate}>
       {busy && <div className="mb-6"><Working projectId={project.id} busy={busy} /></div>}
-      {project.revision === 0 ? <p className="text-[15px] text-muted">This fills in once the request has been analysed.</p> : (
+      {project.revision === 0 ? busy ? null : <Unread project={project} /> : (
         <div className="space-y-11">
           <section aria-labelledby="approved">
             <Heading id="approved" aside={<Status is="confirmed" />}>Agreed scope</Heading>

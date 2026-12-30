@@ -15,7 +15,17 @@ const QUESTION = /^(?:(?:hi|hello|hey|ok|so|and|also)\W+)*(?:how|what|which|when
 /** In "by 12 March, not 28 March" the "not" only drops the old value. "Payment, not now" is a real no. */
 const INSTEAD_OF = /,\s*not\s+(?!(?:now|yet|sure|needed|required|necessary|really|at all|today|this|interested|for|important|possible)\b)[^.,;!?\n]+/gi;
 
-const plain = (s: string) => s.replace(/['’]/g, "").replace(NOT_REALLY_NEGATIVE, " ").replace(INSTEAD_OF, " ");
+/** "Leave the gallery out". The words in between stop at the end of a phrase. */
+const OUT = "(?:leave|leaving|left)\\s+(?:[^\\s.,;!?]+\\s+){0,6}?out\\b";
+/** "Leave the flyers out on the counter" says where something goes. "Out of the header" moves it and does not drop it. */
+const PLACED = "(?!\\s+(?:on|at|near|beside|under|over|there|here|front|side|loud|for (?:guests|visitors|people|customers|delivery|collection|pickup)|in (?!(?:this|that|the first|the current|our first) )|of (?:the |your |our |its |my )?(?:header|footer|menu bar|sidebar|banner|hero|title|top|corner|background|way|sight|reach)))\\b";
+const OMITS = new RegExp(`\\b${OUT}${PLACED}`, "gi");
+/** "Don't leave the gallery out" and "please don't remove it" ask for the thing to stay. */
+const KEEPS = new RegExp(`\\b(?:dont|do not|never|not|no need to|wont|cant|cannot|shouldnt|must not|should not)\\s+(?:(?:want|need)\\s+(?:you\\s+)?to\\s+)?(?:${OUT}|(?:remove|drop|skip|exclude|omit|cut|cancel)\\b)`, "gi");
+/** The same sentence with a double "no" taken out, and "leave … out" written as a plain "without". */
+const settled = (s: string) => s.replace(/['’]/g, "").replace(KEEPS, " ").replace(OMITS, (all) => `without ${all}`);
+
+const plain = (s: string) => settled(s).replace(NOT_REALLY_NEGATIVE, " ").replace(INSTEAD_OF, " ");
 const saysNo = (s: string) => (s.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? []).some((w) => NEGATIVE.has(w));
 export const isNegative = (s: string) => saysNo(plain(s));
 const isUncertain = (s: string) => UNCERTAIN.test(plain(s)) || UNCERTAIN_WORD.test(s);
@@ -95,6 +105,14 @@ export function doubtAbout(source: string, quote: string, claim: string): Doubt 
 /** The parts of a message that state something plainly. Only these can support a claim beyond its quote. */
 export const plainParts = (source: string) => clausesOf(source).filter((c) => !c.negative && !c.uncertain && !c.other && !c.conditional && !c.asked).map((c) => c.text.trim()).join(". ");
 
+const NOT_SET = /\bno (?:fixed|set|final|exact|firm|clear|definite) (?:budget|price|deadline|date|timeline)\b|\bno (?:budget|deadline|date|timeline) (?:yet|so far|for now)\b|\b(?:budget|deadline|date|timeline) (?:is |has )?(?:not|isnt|hasnt)(?: been)? (?:fixed|set|decided|final|agreed)\b/i;
+/** "We have no fixed budget yet" says that nothing is settled. It is neither an amount nor a refusal. */
+export const isNotSet = (s: string) => NOT_SET.test(s.replace(/['’]/g, ""));
+
+/** The parts of a message in which the client leaves something of their own open. */
+export const openParts = (source: string): string[] =>
+  clausesOf(source).filter((c) => !c.other && !c.asked && (c.uncertain || isNotSet(c.text))).map((c) => c.text.trim().replace(/[.!;]+$/, ""));
+
 /** The clause a quote was taken from. */
 export const clauseWith = (source: string, quote: string) => holding(clausesOf(source), quote)[0]?.text.trim() ?? quote;
 
@@ -110,7 +128,8 @@ const DROPS = /\b(?:only|just|offline|remove|drop|cancel|leave out|stop|make (?:
 /** True when the client's words can stand for something they do not want. */
 export const rulesOut = (source: string, quote: string) => {
   const parts = holding(clausesOf(source), quote);
-  return [quote, ...parts.map((c) => c.text)].some((s) => saysNo(s.replace(/['’]/g, "")) || DROPS.test(s)) || parts.some((c) => c.negative) || correctedBy(source, quote, quote) !== null;
+  // The sentence around a quote decides, because "leave it out" can follow a "don't".
+  return (parts.length ? parts.map((c) => c.text) : [quote]).map(settled).some((s) => saysNo(s) || DROPS.test(s)) || parts.some((c) => c.negative) || correctedBy(source, quote, quote) !== null;
 };
 
 const CORRECTS = /\b(?:actually|sorry|correction|scratch that|make (?:it|that)|no wait|wait|i mean|i meant|instead|change (?:it|that)|rather)\b/i;

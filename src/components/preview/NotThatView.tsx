@@ -8,9 +8,11 @@ import { go } from "@/components/shell/nav";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { FullView } from "@/components/ui/FullView";
 import { Heading, Page } from "@/components/ui/Page";
+import { Unread } from "@/components/ui/Unread";
 import { Working } from "@/components/ui/Working";
 import { canShare, useAccount } from "@/lib/account/session";
 import { currentLayout } from "@/lib/preview/adapt";
+import { grounded } from "@/lib/preview/basis";
 import { isSettled, liveFlaws } from "@/lib/preview/apply";
 import { styleOf, STYLES, type Style } from "@/lib/preview/layout";
 import { openTopics } from "@/lib/preview/check";
@@ -38,7 +40,8 @@ export function NotThatView({ project, busy }: { project: Project; busy?: Busy }
     >
       <ReviewSummary project={project} />
       {busy && <Working projectId={project.id} busy={busy} />}
-      {!preview && !busy && (canCreate ? <Button variant="primary" onClick={() => actions.createPreview(project.id)}>Make the wrong version</Button> : <p className="text-[15px]">{project.revision === 0 ? "This is ready once the request has been analysed." : "Every decision is settled, so there is nothing left to show."}</p>)}
+      {!busy && project.pending && <div className="mb-6"><Unread project={project} /></div>}
+      {!preview && !busy && !(project.pending && project.revision === 0) && (canCreate ? <Button variant="primary" onClick={() => actions.createPreview(project.id)}>Make the wrong version</Button> : <p className="text-[15px]">Every decision is settled, so there is nothing left to show.</p>)}
       {preview && preview.flaws.length === 0 && !busy && (
         <div className="space-y-3 text-[15px]">
           <p>Nothing here is worth showing. Asking the client directly will work better.</p>
@@ -86,7 +89,7 @@ function Editor({ project, preview }: { project: Project; preview: Preview }) {
         <section>
           <Heading>{live.length === 1 ? "1 flaw" : `${live.length} flaws`} on</Heading>
           <ul className="mt-2 divide-y divide-line">
-            {preview.flaws.map((f) => (
+            {preview.flaws.map((f) => grounded(project, f)).map((f) => (
               <FlawRow key={f.id} flaw={f} settled={isSettled(project, f)} active={activeId === f.id} onSelect={() => setActiveId(f.id)} onToggle={() => actions.toggleFlaw(project.id, f.id)} />
             ))}
           </ul>
@@ -102,7 +105,7 @@ function FlawRow({ flaw: f, settled, active, onSelect, onToggle }: { flaw: Flaw;
     <li className={`flex items-start gap-3 py-3 ${active ? "bg-accent-tint" : ""}`}>
       <button type="button" onClick={onSelect} className={`min-w-0 flex-1 rounded-md px-2 text-left ${on ? "" : "opacity-60"}`}>
         <span className="block text-[15px] font-medium">{f.label}</span>
-        <span className="block">{f.quote ? <Quote>{f.quote}</Quote> : <span className="text-sm text-muted">The client did not mention this</span>}</span>
+        <span className="block">{f.quote ? <Quote>{f.quote}</Quote> : <span className="text-sm font-medium text-warn">Assumption, not from the client</span>}</span>
         <span className="mt-0.5 block text-sm leading-snug text-muted">{f.why}</span>
       </button>
       {settled ? (

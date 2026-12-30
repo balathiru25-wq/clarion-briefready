@@ -40,7 +40,7 @@ export const PREVIEW_SCHEMA: Json = obj({
       topic: str("the exact key of one open topic"),
       label: str("the decision in 1 to 4 plain words"),
       part: oneOf(PARTS, "where it shows; on a page each part except card at most once"),
-      quote: str("2 to 10 exact words copied from one client message; empty only for a topic with status missing"),
+      quote: str("2 to 10 exact words copied from one client message, about this decision; always empty for a topic with status missing"),
       bad: str("the text shown on the page, under 60 characters"),
       why: str("how the client's words allow this, under 120 characters"),
       ask: str("one question to the client, under 120 characters"),

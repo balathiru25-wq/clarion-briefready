@@ -6,6 +6,7 @@ import { IconButton } from "@/components/ui/Button";
 import { Quote } from "@/components/ui/Quote";
 import { Page } from "@/components/ui/Page";
 import { Status, type StatusId } from "@/components/ui/Status";
+import { Unread } from "@/components/ui/Unread";
 import { Skeleton, Working } from "@/components/ui/Working";
 import { askedWith, assumptions, background, byImportance, DECISION_STATE, exclusions, factsWith, openFacts } from "@/lib/export/text";
 import { CATEGORY_LABELS, clientMessages, fromNotes, pendingProposals, type Fact, type Project } from "@/lib/state/project";
@@ -85,7 +86,7 @@ export function RequirementsView({ project, busy }: { project: Project; busy?: B
         </section>
         <div className={`min-w-0 @4xl:block ${side === "points" ? "" : "hidden"}`}>
           {busy && <div className="mb-5"><Working projectId={project.id} busy={busy} /></div>}
-          {project.revision === 0 ? (busy ? <Skeleton lines={8} /> : <p className="text-[15px] text-muted">Requirements appear here once the request has been analysed.</p>) : (
+          {project.revision === 0 ? (busy ? <Skeleton lines={8} /> : <Unread project={project} />) : (
             <>
               {filled.length > 2 && (
                 <div role="group" aria-label="Show" className="mb-4 flex flex-wrap gap-1">

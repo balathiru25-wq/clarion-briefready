@@ -7,8 +7,9 @@ import { TextField } from "@/components/ui/Field";
 import { Heading } from "@/components/ui/Page";
 import { Evidence } from "@/components/workspace/evidence";
 import { isOutOfDate, proposalKey } from "@/lib/agent/interaction";
+import { proposalHeading } from "@/lib/agent/wording";
 import { clearAnswers, fromOldPreview } from "@/lib/agent/propose";
-import { pendingProposals, type Fact, type Project, type Proposal } from "@/lib/state/project";
+import { pendingProposals, type Project, type Proposal } from "@/lib/state/project";
 import { actions, useStore } from "@/lib/store/store";
 import { Ways } from "./OpenDecisions";
 import { Why } from "./Why";
@@ -20,8 +21,7 @@ const KIND: Record<Proposal["kind"], { label: string; tone: string; approve: str
   doubt: { label: "This may not be confirmed after all", tone: "text-warn", approve: "Mark as unclear", because: "The quote may not prove what was saved." },
 };
 const EXCLUDED = { label: "The client does not want this", tone: "text-warn", approve: "Approve", because: "The client ruled this out." };
-/** "Not wanted: No app" would say the opposite. */
-const wording = (f: Fact) => (f.nature === "exclusion" && !/^(?:no|not|without|don[’']t|avoid|never)\b/i.test(f.text) ? `Not wanted: ${f.text}` : f.text);
+const MAYBE_EXCLUDED = { label: "The client may not want this", tone: "text-warn", approve: "Keep it open", because: "The client's words touch on leaving this out, but do not settle it." };
 
 export function Approvals({ project }: { project: Project }) {
   const all = pendingProposals(project);
@@ -41,7 +41,7 @@ export function Approvals({ project }: { project: Project }) {
       {clear.length > 1 && (
         <details className="mb-3 rounded-lg border border-line bg-raised px-4 sm:px-5">
           <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-accent-ink">Approve {clear.length} clear answers together</summary>
-          <ul className="space-y-1.5 text-[15px]">{clear.map((x) => <li key={x.id} className="[overflow-wrap:anywhere]">{wording(x.fact)} <q className="text-sm text-muted">{x.fact.quote}</q></li>)}</ul>
+          <ul className="space-y-1.5 text-[15px]">{clear.map((x) => <li key={x.id} className="[overflow-wrap:anywhere]">{proposalHeading(x.fact)} <q className="text-sm text-muted">{x.fact.quote}</q></li>)}</ul>
           <p className="mt-2 text-sm text-muted">Changes to agreed points and new work are not in this list. They need their own approval.</p>
           <Button variant="primary" className="my-3" disabled={busy} onClick={() => actions.approveListed(project.id, clear.map((x) => ({ id: x.id, seen: proposalKey(project, x) })))}>Approve these {clear.length}</Button>
         </details>
@@ -63,7 +63,8 @@ export function ProposalItem({ project, proposal: x, named }: { project: Project
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(x.fact.text);
   const excluded = x.fact.nature === "exclusion" && x.kind === "scope";
-  const kind = excluded ? EXCLUDED : KIND[x.kind];
+  const unsettled = excluded && x.fact.status !== "confirmed";
+  const kind = unsettled ? MAYBE_EXCLUDED : excluded ? EXCLUDED : KIND[x.kind];
   const partial = x.kind !== "doubt" && x.fact.status === "unclear";
   const ways = x.kind === "doubt" ? project.agent.alternatives.find((a) => a.topic === x.fact.topic) : undefined;
   const settle = (agreed: boolean) => actions.settleProposal(project.id, x.id, agreed, proposalKey(project, x));
@@ -79,7 +80,7 @@ export function ProposalItem({ project, proposal: x, named }: { project: Project
           <div className="flex gap-2"><Button type="submit" variant="primary" disabled={!text.trim()}>Save wording</Button><Button variant="ghost" onClick={() => { setText(x.fact.text); setEditing(false); }}>Cancel</Button></div>
         </form>
       ) : (
-        <h3 className="mt-0.5 text-base leading-snug font-semibold [overflow-wrap:anywhere]">{wording(x.fact)}</h3>
+        <h3 className="mt-0.5 text-base leading-snug font-semibold [overflow-wrap:anywhere]">{proposalHeading(x.fact)}</h3>
       )}
       {x.fact.meaning && <p className="mt-0.5 text-sm text-muted">AI reads this as: {x.fact.meaning}</p>}
       {x.fact.quote && <Evidence project={project} quote={x.fact.quote} messageId={x.fact.messageId} />}
@@ -103,7 +104,7 @@ export function ProposalItem({ project, proposal: x, named }: { project: Project
         reading={project.mismatches.find((m) => m.topic === x.fact.topic && m.freelancerQuote)?.freelancerQuote}
         because={x.kind === "doubt" ? x.fact.why : `${x.kind === "answer" && !x.before ? "The client gave a detail that was not recorded." : kind.because}${x.origin === "evidence" ? " Found in what they had already sent." : ""}`}
         risk={x.before?.why || (x.kind === "scope" && !excluded ? "Extra work without a changed price or date." : undefined)}
-        recommend={x.kind === "doubt" ? "Mark it as unclear, and ask the client before you build it." : excluded ? "Approve it, so nobody builds this by mistake." : x.kind === "scope" ? "Agree the price and the date with the client before you accept it." : x.kind === "change" ? "Check with the client if the earlier version was already started." : partial ? "Approve it, and the rest stays open." : "Approve it if the quote means the same to you."}
+        recommend={x.kind === "doubt" ? "Mark it as unclear, and ask the client before you build it." : unsettled ? "Ask the client before you leave it out or build it." : excluded ? "Approve it, so nobody builds this by mistake." : x.kind === "scope" ? "Agree the price and the date with the client before you accept it." : x.kind === "change" ? "Check with the client if the earlier version was already started." : partial ? "Approve it, and the rest stays open." : "Approve it if the quote means the same to you."}
       />
     </motion.li>
   );

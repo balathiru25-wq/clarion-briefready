@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/Button";
+import Link from "next/link";
+import { Button, buttonClass } from "@/components/ui/Button";
 
 export default function PageError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => console.error(error), [error]);
@@ -10,7 +11,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
       <p className="mt-2 text-[15px] leading-relaxed text-muted">Your projects are saved. Try once more, or go back to the home page.</p>
       <div className="mt-5 flex gap-2">
         <Button variant="primary" onClick={() => retry()}>Try again</Button>
-        <Button onClick={() => window.location.assign("/")}>Home page</Button>
+        <Link href="/" className={buttonClass()}>Home page</Link>
       </div>
     </main>
   );

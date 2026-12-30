@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Composer } from "@/components/ui/Composer";
 import { Heading, Page } from "@/components/ui/Page";
 import { Quote } from "@/components/ui/Quote";
+import { Unread } from "@/components/ui/Unread";
 import { Working } from "@/components/ui/Working";
 import { questionKey } from "@/lib/agent/interaction";
 import { openQuestions } from "@/lib/export/text";
@@ -32,12 +33,7 @@ export function ClarificationsView({ project, busy }: { project: Project; busy?:
   return (
     <Page width="full" title="Clarifications" intro="Ask once, ask what matters, and keep the client's answers with the questions.">
       {busy && <div className="mb-6"><Working projectId={project.id} busy={busy} /></div>}
-      {!busy && project.pending === "reply" && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warn-tint px-4 py-3 text-[15px] text-warn">
-          <p>The client&apos;s last message is saved, but the project has not been updated with it yet.</p>
-          <Button onClick={() => actions.retry(project.id)}>Update now</Button>
-        </div>
-      )}
+      {!busy && project.pending && <div className="mb-6"><Unread project={project} /></div>}
       <ReviewSummary project={project} />
       <div className="grid items-start gap-x-10 gap-y-9 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,400px)] @4xl:grid-rows-[auto_1fr]">
         <div className="min-w-0"><MessagePlan project={project} busy={busy} /></div>

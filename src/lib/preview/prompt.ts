@@ -7,8 +7,8 @@ FLAWS
 - "bad" is a result a competent freelancer could honestly deliver from these words, written as it would appear to a visitor: "Call us to order", "Menu: download the PDF", "Prices on request", "Black and gold, no photos". No placeholder text, spelling mistakes or welcome banners. It must be believable. Never give the work a purpose the client did not mention, such as marketing or sales. Never absurd, joking, outdated on purpose or impossible: nobody would deliver "post a letter to order", so rejecting it teaches nothing.
 - Choose the reading that is most likely to be wrong for this client and most costly to discover late. A client should be able to tell in a few seconds whether it is right for them.
 - Nothing about country, nationality, language, religion, gender, class or body. Nothing rude about the client or their customers. No web addresses, brand names or real companies.
-- "quote" is copied character for character from a client message. For a topic with status "missing" that no words touch, leave it empty.
-- "why" is a note to the freelancer. Call the client "the client", never "you". Link their words, or their silence, to the result.
+- "quote" is copied character for character from a client message. It must be about this very decision: words about the budget say nothing about the date. For a topic with status "missing", always leave it empty.
+- "why" is a note to the freelancer. Call the client "the client", never "you". Link the quote to the result, and never say that the client wants, thinks or means anything they did not write. Without a quote, say only that they did not mention it.
 - "ask" is one polite question with no jargon. "options" are realistic answers a client could pick without knowing design or technology. Each option must directly answer "ask" and be something the client could really mean. Never put the bad version among them. Never name real businesses in options. Reuse options from "openQuestions" when they fit.
 - Do not invent names, addresses, reviews, prices or facts about the business.
 

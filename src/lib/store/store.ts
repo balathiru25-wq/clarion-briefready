@@ -548,6 +548,22 @@ export class RequestError extends Error {
   }
 }
 
+/** What a refusal means when it came without our own words, such as a page from the hosting service. */
+const BY_STATUS: Record<number, [code: string, message: string]> = {
+  408: ["timeout", "This took too long and was stopped. Try again."],
+  413: ["too_large", "This project is too large to process."],
+  429: ["rate_limited", "Too many requests. Wait a minute and try again."],
+  500: ["server_error", "Something went wrong on the server. Try again."],
+  504: ["timeout", "This took too long and was stopped. Try again."],
+};
+const UNREADABLE = "The answer arrived but could not be read. Try again.";
+function problemOf(status: number, error: { code?: string; message?: string } | undefined): RequestError {
+  if (error?.message) return new RequestError(error.message, error.code);
+  if (status < 400) return new RequestError(UNREADABLE, "bad_output");
+  const [code, message] = BY_STATUS[status] ?? (status > 500 ? ["unavailable", "The server did not answer. Wait a moment and try again."] : ["bad_request", "The server did not accept this. Try again."]);
+  return new RequestError(message, code);
+}
+
 /** One request to an AI route. `signal` stops it when the freelancer cancels. */
 export async function request<T>(route: string, project: Project, signal: AbortSignal, extra: Record<string, unknown> = {}): Promise<T> {
   if (navigator.onLine === false) throw new RequestError("You are offline. Try again when the connection is back.", "offline");
@@ -576,10 +592,11 @@ export async function request<T>(route: string, project: Project, signal: AbortS
   }
   const body = await response.json().catch(() => null);
   if (signal.aborted) throw new RequestError("Stopped.");
+  if (limit.aborted) throw problemOf(408, undefined);
   // The answer is newer than what was found out when the page opened.
   const configured = body?.error?.code === "missing_key" ? false : response.ok ? true : state.aiConfigured;
   if (configured !== state.aiConfigured) set({ aiConfigured: configured });
-  if (!response.ok || !body) throw new RequestError(body?.error?.message ?? "Something went wrong. Try again.", body?.error?.code);
+  if (!response.ok || !body || typeof body !== "object" || Object.keys(body).length === 0) throw problemOf(response.status, body?.error);
   return body as T;
 }
 
@@ -604,7 +621,7 @@ async function runJob(id: string, job: Busy, work: (project: Project, signal: Ab
     return true;
   } catch (err) {
     if (control.signal.aborted) return false;
-    set({ errors: { ...state.errors, [id]: { at: new Date().toISOString(), during: job, message: err instanceof Error ? err.message : "Try again.", code: err instanceof RequestError ? err.code : undefined } } });
+    set({ errors: { ...state.errors, [id]: { at: new Date().toISOString(), during: job, ...(err instanceof RequestError ? { message: err.message, code: err.code } : { message: UNREADABLE, code: "bad_output" }) } } });
     return false;
   } finally {
     jobs.delete(id);

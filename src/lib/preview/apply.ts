@@ -1,10 +1,11 @@
 import type { Flaw, Project } from "@/lib/state/project";
+import { grounded } from "./basis";
 import type { PreviewOutput } from "./contract";
 import { Layout, relink } from "./layout";
 
 export const isSettled = (p: Pick<Project, "facts">, flaw: Flaw) => p.facts.some((f) => f.topic === flaw.topic && f.status === "confirmed");
 /** The flaws the client will see. */
-export const liveFlaws = (p: Project) => p.preview?.flaws.filter((f) => f.on && !isSettled(p, f)) ?? [];
+export const liveFlaws = (p: Project) => p.preview?.flaws.filter((f) => f.on && !isSettled(p, f)).map((f) => grounded(p, f)) ?? [];
 
 export function applyPreview(project: Project, output: PreviewOutput, { newId, now }: { newId: () => string; now: string }): Project {
   const flaws = output.flaws.map((f) => ({ ...f, id: newId(), on: true }));

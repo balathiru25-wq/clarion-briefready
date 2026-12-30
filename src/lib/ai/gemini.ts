@@ -111,9 +111,14 @@ export async function askModel<T>(model: string, req: JsonRequest<T>): Promise<T
   if (timeout < 1_000) throw new AiError("timeout");
 
   const started = Date.now();
-  const signal = callerSignal.getStore();
+  const caller = callerSignal.getStore();
+  // The library ignores `timeout_ms` as soon as it is given a signal, so the time limit has to be part of the signal.
+  const limit = AbortSignal.timeout(timeout);
+  const signal = caller ? AbortSignal.any([caller, limit]) : limit;
+  // And a call that does not react to its signal is left behind, so the backup model still gets its turn.
+  const stopped = new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(new AiError("timeout")), { once: true }));
   count({ calls: 1 });
-  const interaction = await new GoogleGenAI({ apiKey: key }).interactions.create(
+  const interaction = await Promise.race([stopped, new GoogleGenAI({ apiKey: key }).interactions.create(
     {
       model,
       input: req.input,
@@ -122,8 +127,8 @@ export async function askModel<T>(model: string, req: JsonRequest<T>): Promise<T
       generation_config: { thinking_level: "low" },
       response_format: { type: "text", mime_type: "application/json", schema: req.jsonSchema },
     },
-    { timeout_ms: timeout, retries: { strategy: "none" }, ...(signal ? { signal } : {}) },
-  ).catch((err: unknown) => {
+    { timeout_ms: timeout, retries: { strategy: "none" }, signal },
+  )]).catch((err: unknown) => {
     count({ failed: 1, ms: Date.now() - started });
     throw err;
   });

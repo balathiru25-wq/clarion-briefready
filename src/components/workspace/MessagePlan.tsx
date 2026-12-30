@@ -10,6 +10,7 @@ import { isClientOnly } from "@/lib/plan/check";
 import { messageFlaws, planMessage, safeStart, waitingFor, type PlannedMessage } from "@/lib/plan/flow";
 import { reviewRef } from "@/lib/agent/interaction";
 import { currentLayout } from "@/lib/preview/adapt";
+import { grounded } from "@/lib/preview/basis";
 import { packPreview, withoutNotes } from "@/lib/share/link";
 import type { PlanItem, Project, Route } from "@/lib/state/project";
 import { actions, type Busy } from "@/lib/store/store";
@@ -55,7 +56,7 @@ function Draft({ project, busy }: { project: Project; busy?: Busy }) {
   useEffect(() => {
     if (!key) return;
     let current = true;
-    const chosen = withoutNotes(project, project.preview?.flaws.filter((f) => shown.split(",").includes(f.id)) ?? []);
+    const chosen = withoutNotes(project, (project.preview?.flaws.filter((f) => shown.split(",").includes(f.id)) ?? []).map((f) => grounded(project, f)));
     void packPreview({ surface, layout: currentLayout(project), flaws: chosen, questions: JSON.parse(asked), ref }).then((code) => current && setLink({ key, url: `${window.location.origin}/client#${code}` }));
     return () => {
       current = false;

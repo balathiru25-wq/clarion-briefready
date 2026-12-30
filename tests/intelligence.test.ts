@@ -119,7 +119,7 @@ describe("approval before anything saved changes", () => {
     });
     expect(fact(p, "clinic")?.status).toBe("unclear");
   });
-  it("does not ask the client about a point that is waiting for approval", () => expect(openTopics(replied).map((f) => f.topic)).toEqual(["logo"]));
+  it("does not ask the client about a point that is waiting for approval", () => expect(openTopics(replied).map((f) => f.topic)).toEqual(["blog", "logo"]));
 });
 
 describe("investigating before asking", () => {
@@ -270,10 +270,10 @@ describe("modes", () => {
 
 describe("counts", () => {
   it("come from what happened", () => {
-    expect(counts(clinic)).toMatchObject({ complete: true, initial: 3, remaining: 3, client: 0, asked: 0 });
+    expect(counts(clinic)).toMatchObject({ complete: true, initial: 4, remaining: 4, client: 0, asked: 0 });
     const replied = run(says(clinic, "m2", "Reception confirms each one"), "reply", { found: [found("booking", "Reception confirms each one")], gaps: [gap("logo"), gap("hours")] });
     const p = takeTurn(approve(replied, pendingProposals(replied)[0].id, stamp), "interpretation", turn({ gaps: [gap("logo"), gap("hours")] }), stamp);
-    expect(counts(p)).toMatchObject({ initial: 3, client: 1, merged: 1, remaining: 2 });
+    expect(counts(p)).toMatchObject({ initial: 4, client: 1, merged: 1, remaining: 3 });
   });
   it("say so when a project began before counting did", () => {
     const old = withAgent({ ...clinic, revision: 4 }, { tracked: null });

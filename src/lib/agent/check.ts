@@ -1,7 +1,7 @@
 // Rules the AI's answer must pass before it can change a project. Plain code only, no AI.
 import { bareReply, optionText } from "@/lib/plan/reply";
 import { dropsLimit, explained, inventedInTitle, keyWords, separateThings, unsupported } from "@/lib/validation/claims";
-import { clauseWith, correctedBy, doubtAbout, isNegative, plainParts, plainRefusal, rulesOut, type Doubt } from "@/lib/validation/meaning";
+import { clauseWith, correctedBy, doubtAbout, isNegative, plainParts, isNotSet, openParts, plainRefusal, rulesOut, type Doubt } from "@/lib/validation/meaning";
 import { isPreviewReply, wantedText } from "@/lib/share/reply";
 import { clientMessages, putOff, type Fact, type Message, type Project } from "@/lib/state/project";
 import { findSource, isEvidence, quotesOverlap } from "@/lib/validation/evidence";
@@ -39,6 +39,29 @@ const uniqueBy = <T>(items: T[], key: (item: T) => string) => {
 const withTopic = <T extends { topic: string }>(items: T[]) =>
   items.map((i) => ({ ...i, topic: topicKey(i.topic) })).filter((i) => i.topic);
 
+const PEOPLE = /(?:s|people|men|women|children|parents|families|youth)$/i;
+/** "North Star Badminton" is who asks, not who it is for. Every word of a name starts with a capital in the client's own text. */
+const isNameOnly = (words: string) => {
+  const list = words.replace(/^\s*(?:it is |this is )?for\s+/i, "").split(/\s+/).filter((w) => /\p{L}/u.test(w) && !/^(?:in|at|of|the|and|&|near|from)$/i.test(w));
+  return list.length > 1 && list.every((w) => /^\p{Lu}/u.test(w)) && !list.some((w) => PEOPLE.test(w));
+};
+const AUDIENCE = /audience|customer|visitor|users?\b/i;
+
+const FILLER = /\b(?:maybe|may be|perhaps|might|possibly|probably|we|i|our|my|us|the|an?|some|to|it|is|are|be|not|no|dont|have|has|want|need|like|would|could|can|add|include|do|see|think|thinking|about|later|on|in|future|yet|now|soon|fixed|set|final|exact|firm|clear|sure|if|possible)\b/gi;
+/** What the client left open in their first message and the AI did not mention. Losing it here would lose it for good. */
+function forgotten(project: Project, messages: Message[], seen: string[], raw: TurnOutput): TurnOutput["found"] {
+  if (project.revision > 0) return [];
+  const quotes = messages.filter((m) => !m.notes).flatMap((m) => openParts(m.text)).filter((q) => !seen.some((s) => quotesOverlap(s, q)));
+  return uniqueBy(quotes, (q) => q).flatMap((quote) => {
+    const words = topicKey(quote.replace(/['’]/g, "").replace(FILLER, " ")).split("-").filter((w) => w.length > 2);
+    if (words.length === 0 || words.length > 6 || quote.length > 200) return [];
+    const category = words.includes("budget") || words.includes("price") ? ("budget" as const) : words.some((w) => /^(?:deadline|date|timeline)$/.test(w)) ? ("timeline" as const) : ("feature" as const);
+    // The AI may have listed the same point as missing. Then it keeps that name.
+    const listed = raw.gaps.find((g) => (category !== "feature" && g.category === category) || topicKey(g.topic).split("-").some((w) => words.includes(w)));
+    return [{ topic: topicKey(listed?.topic ?? words.slice(0, 4).join("-")), category, text: quote, status: "unclear" as const, quote, why: category === "feature" ? HELD.uncertain : "The client has not settled this yet.", nature: "requirement" as const, relation: "answers" as const, impact: "", sameWords: [] }];
+  }).slice(0, 4);
+}
+
 /** What counts as confirmed is decided by quotes and approvals. The AI's own note may not announce that the client confirmed or agreed to something. */
 export const withoutClaims = (note: string) =>
   (note.match(/[^.!?]+[.!?]*\s*/g) ?? [])
@@ -50,8 +73,13 @@ export const withoutClaims = (note: string) =>
 export const evidenceMessages = (p: Project): Message[] =>
   clientMessages(p).map((m) => (isPreviewReply(m.text) ? { ...m, text: wantedText(m.text) } : m));
 
-export function checkTurn(project: Project, raw: TurnOutput): { output: TurnOutput; problems: string[] } {
+export function checkTurn(project: Project, answer: TurnOutput): { output: TurnOutput; problems: string[] } {
   const problems: string[] = [];
+  const raw: TurnOutput = {
+    ...answer,
+    found: answer.found.map((f) => (f.category === "audience" && isNameOnly(f.quote) ? { ...f, category: "scope" as const, topic: AUDIENCE.test(f.topic) ? "client-business" : f.topic } : f)),
+    details: answer.details.filter((d) => !(AUDIENCE.test(d.label) && isNameOnly(d.quote))),
+  };
   const messages = evidenceMessages(project);
   const inClientWords = (quote: string) => Boolean(findSource(messages, quote));
 
@@ -115,6 +143,7 @@ export function checkTurn(project: Project, raw: TurnOutput): { output: TurnOutp
     const earlier = f.nature === "exclusion" || f.relation === "corrects" ? messages.map((m) => m.text).join(". ") : confirmedRequirements(project).map((x) => x.text).join(". ");
     if (unsupported(f.text, `${support(from, f.quote)}. ${earlier}`).length) f = { ...f, ...(explained(claimed, f.quote, f.sameWords) && isNegative(claimed) === isNegative(f.quote) ? { meaning: claimed } : {}), text: (from.context && bare !== null ? optionText(from.context, bare) : f.quote).slice(0, 400) };
     if (f.category === "budget" && bare === null && dropsLimit(f.text, clauseWith(from.text, f.quote))) f = { ...f, text: clauseWith(from.text, f.quote).slice(0, 400) };
+    if ((f.nature === "requirement" || f.nature === "exclusion") && bare === null && isNotSet(f.quote)) return { ...f, nature: "requirement" as const, status: "unclear" as const, text: f.quote, why: "The client has not settled this yet." };
     // How the business works today never settles what it wants next, so it gets a topic of its own.
     if (f.nature === "practice" || f.nature === "reference") return { ...f, topic: f.topic.startsWith("background-") ? f.topic : `background-${f.topic}` };
     const source = findSource(messages, f.quote)!;
@@ -123,6 +152,10 @@ export function checkTurn(project: Project, raw: TurnOutput): { output: TurnOutp
     const saved = project.facts.find((x) => x.topic === f.topic && x.status === "confirmed");
     if (saved && f.relation !== "corrects" && saved.quote !== f.quote && source.id === messages.at(-1)?.id && f.nature === saved.nature) f = { ...f, topic: `${f.topic}-detail` };
     if (f.nature === "exclusion" && f.status === "confirmed" && bare === null && !rulesOut(source.text, f.quote)) return { ...f, status: "unclear" as const, why: "The client's words do not say that they do not want this." };
+    if (f.nature === "exclusion" && f.status === "confirmed" && bare === null) {
+      const held = doubtAbout(source.text, f.quote, `no ${claim}`);
+      if (held === "uncertain" || held === "asked" || held === "conditional") return { ...f, status: "unclear" as const, why: HELD[held] };
+    }
     const settles = f.nature === "requirement" && f.status === "confirmed" && bare === null;
     const newer = settles ? correctedBy(source.text, f.quote, claim) : null;
     if (newer) {
@@ -140,6 +173,9 @@ export function checkTurn(project: Project, raw: TurnOutput): { output: TurnOutp
     if (isOwnView(source, f.quote) && f.status === "confirmed") return { ...f, status: "unclear" as const, why: "This reads as your own view in your notes, so check it with the client." };
     return doubt ? { ...f, status: "unclear" as const, why: HELD[doubt] } : f;
   });
+
+  const covered = [...found.map((f) => f.quote), ...undecided.map((u) => u.quote)];
+  for (const f of forgotten(project, messages, covered, raw)) if (!found.some((x) => x.topic === f.topic) && !undecided.some((u) => u.topic === f.topic)) found.push({ ...f, sameWords: [], meaning: undefined });
 
   const mismatches = withTopic(raw.mismatches).flatMap((m) => {
     if (m.kind === "client_conflict") {

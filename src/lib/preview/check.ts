@@ -3,6 +3,7 @@ import { evidenceMessages, topicKey } from "@/lib/agent/check";
 import { pendingProposals, putOff, type Part, type Project } from "@/lib/state/project";
 import { clashes } from "@/lib/validation/money";
 import { findSource } from "@/lib/validation/evidence";
+import { grounded } from "./basis";
 import { checkLayout } from "./compose";
 import { LIMITS, type PreviewOutput } from "./contract";
 
@@ -31,8 +32,10 @@ export function checkPreview(project: Project, raw: PreviewOutput): { output: Pr
   // A date or a budget is asked in the message, so it would only distract from taste.
   const offTopic = new Set(project.facts.filter((f) => showing && (f.category === "timeline" || f.category === "budget")).map((f) => f.topic));
 
-  const flaws = raw.flaws.flatMap((f) => {
-    const topic = topicKey(f.topic);
+  const flaws = raw.flaws.flatMap((given) => {
+    const topic = topicKey(given.topic);
+    // Words the client really wrote can still be about something else. An invented quote is reported below.
+    const f = !given.quote ? given : open.get(topic) === "missing" || findSource(messages, given.quote) ? { ...given, quote: grounded(project, { ...given, topic }).quote } : given;
     if (offTopic.has(topic)) return [];
     const part = raw.surface === "cards" || (raw.surface === "page" && APP_ONLY.has(f.part)) ? ("card" as const) : f.part;
     // What the client ruled out is never offered to them again.
@@ -64,7 +67,7 @@ export function checkPreview(project: Project, raw: PreviewOutput): { output: Pr
     }
     topics.add(topic);
     parts.add(part);
-    return [{ ...f, topic, part, options, ...(raw.surface === "page" ? { screen: "" } : {}) }];
+    return [{ ...f, why: grounded(project, { ...f, topic }).why, topic, part, options, ...(raw.surface === "page" ? { screen: "" } : {}) }];
   });
   // A page with nothing on it to tap is really a set of cards.
   const surface = raw.surface === "app" && flaws.length ? "app" : flaws.some((f) => f.part !== "card") ? "page" : "cards";
