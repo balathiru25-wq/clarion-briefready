@@ -20,7 +20,7 @@ async function signIn(page: Page, email: string) {
   await page.goto("/sign-in#form");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
 }
 const emulator = (path: string, body: object) => fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/${path}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer owner" }, body: JSON.stringify(body) }).then((r) => r.json());
 
@@ -64,9 +64,9 @@ test("an email that could not be sent is never called sent", async ({ page }) =>
 test("Firebase that never answers: the page gives up, says so and offers the guest way", async ({ page }) => {
   await page.route("**/identitytoolkit.googleapis.com/**", () => undefined);
   await signIn(page, mail());
-  await expect(page.getByRole("button", { name: "Signing in" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Logging in" })).toBeDisabled();
   await expect(problem(page)).toContainText("This took too long", { timeout: 20_000 });
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeEnabled();
   await expect(guest(page)).toBeVisible();
 });
 
@@ -94,5 +94,5 @@ test("a sign-in that is no longer valid ends quietly in the guest view", async (
   await expect(page.getByRole("button", { name: "Profile and settings" }).filter({ hasText: "Guest" })).toBeVisible({ timeout: 15_000 });
   await expect(box(page)).toBeVisible();
   await page.goto("/sign-in#form");
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeEnabled();
 });

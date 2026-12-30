@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { PaperStack } from "@/components/art/PaperStack";
 import { Tilt } from "@/components/art/Tilt";
 import { useAccount } from "@/lib/account/session";
@@ -19,6 +20,7 @@ const direct = () => {
 /** The way in: a stack of paper that opens into the form. The form itself is untouched by this and never moves once it is there. */
 export function Portal({ always, children }: { always?: boolean; children: ReactNode }) {
   const { status } = useAccount();
+  const creating = usePathname() === "/sign-up";
   const skip = useSyncExternalStore(quiet, direct, () => false);
   const [opened, setOpened] = useState<"" | "slowly" | "at once">("");
   const form = useRef<HTMLDivElement>(null);
@@ -40,10 +42,10 @@ export function Portal({ always, children }: { always?: boolean; children: React
     <div className="portal" data-open={open || undefined} data-slowly={opened === "slowly" || undefined}>
       {!open && (
         <div className="portal-door">
-          <h1 className="display text-center text-[clamp(2.4rem,6.4vw,5rem)] leading-[0.95]!">Your desk is ready</h1>
+          <h1 className="display text-center text-[clamp(2.4rem,6.4vw,5rem)] leading-[0.95]!">{creating ? "Create your account" : "Log in to Brief Ready"}</h1>
           <button type="button" onClick={() => go("slowly")} className="portal-open group">
             <Tilt degrees={12} far className="transform-3d"><PaperStack className="portal-stack" /></Tilt>
-            <span className="cta cta-coral mt-10 sm:mt-12">Open your workspace</span>
+            <span className="cta cta-pink mt-10 sm:mt-12">{creating ? "Create account" : "Log in"}</span>
           </button>
           <div className="flex flex-wrap items-center justify-center gap-x-7 text-[15px]">
             <button type="button" onClick={() => go("at once")} className="min-h-11 text-muted underline-offset-4 hover:text-ink hover:underline">Go straight to the form</button>

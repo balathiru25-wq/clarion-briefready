@@ -9,7 +9,7 @@ export interface ArtSettings {
   pointer: number; // how much order the pointer brings, 0 to 2
   colors: { word: string; quote: string; wrong: string };
 }
-export const ART: ArtSettings = { seed: 1207, density: 1, speed: 1, movement: 1, pointer: 1, colors: { word: "#f5f1e8", quote: "#c4b5fd", wrong: "#ff6547" } };
+export const ART: ArtSettings = { seed: 1207, density: 1, speed: 1, movement: 1, pointer: 1, colors: { word: "#f2f7ef", quote: "#ffd84a", wrong: "#ff5c9a" } };
 
 /** Small seeded generator (mulberry32). */
 export function seeded(seed: number) {

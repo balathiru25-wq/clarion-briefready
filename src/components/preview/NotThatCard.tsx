@@ -6,7 +6,7 @@ import type { Project } from "@/lib/state/project";
 export function NotThatCard({ project }: { project?: Project }) {
   const button = "inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg bg-night px-4 text-[15px] font-semibold text-paper";
   return (
-    <section aria-labelledby="not-that" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 rounded-xl bg-lavender p-5 text-night sm:p-7">
+    <section aria-labelledby="not-that" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 rounded-xl bg-butter p-5 text-night sm:p-7">
       <div className="min-w-0 flex-1 basis-72">
         <h2 id="not-that" className="display text-[clamp(2.4rem,5vw,3.8rem)] leading-[0.9]!">Not That!</h2>
         <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed sm:text-base">Show your client an early version that follows their words and may still be wrong. They tap what they don’t want, and you learn what they meant before you build.</p>

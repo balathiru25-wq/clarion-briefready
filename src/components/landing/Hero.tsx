@@ -2,16 +2,10 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { Artwork, type Place } from "@/components/art/Artwork";
+import { Bubbles } from "@/components/art/Bubbles";
 import { Tilt } from "@/components/art/Tilt";
 
-/** The sheet waits on the right on a wide screen, and below the headline on a phone. */
-const place: Place = (w, h) =>
-  w < 768
-    ? { sheet: { x: w * 0.62, y: h * 0.56, w: w * 0.62, h: h * 0.3, tilt: -0.1 }, calm: { x: 0, y: 0, w, h: h * 0.44 } }
-    : { sheet: { x: w * 0.79, y: h * 0.45, w: Math.min(w * 0.31, h * 0.62), h: h * 0.66, tilt: -0.11 }, calm: { x: 0, y: h * 0.05, w: w * 0.6, h: h * 0.9 } };
-
-export function Hero({ start, again }: { start: { href: string; label: string }; again: boolean }) {
+export function Hero({ start, member }: { start: { href: string; label: string }; member: boolean }) {
   const ref = useRef<HTMLElement>(null);
   // The page's own scroll: a section that sticks to the top never moves past itself.
   const { scrollY } = useScroll();
@@ -24,7 +18,7 @@ export function Hero({ start, again }: { start: { href: string; label: string };
   const fade = useTransform(left, [0.35, 0.85], [1, 0]);
   return (
     <section ref={ref} id="top" data-tone="night" aria-label="Brief Ready" className="night sticky top-0 h-svh min-h-[600px] overflow-hidden">
-      <div className={`absolute inset-0 ${covered ? "hidden" : ""}`}><Artwork place={place} leaves /></div>
+      <div className={`absolute inset-0 ${covered ? "hidden" : ""}`}><Bubbles /></div>
       {/* On a phone the words lie over the drawing, so the ground gets quieter there. */}
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-page from-55% to-transparent md:hidden" />
       <motion.div style={{ y, scale, opacity: fade }} className="fly relative flex h-full origin-top flex-col justify-between px-5 pt-20 pb-28 sm:px-8 sm:pt-22 sm:pb-30 lg:px-12">
@@ -42,12 +36,16 @@ export function Hero({ start, again }: { start: { href: string; label: string };
           </p>
           <div>
             <div className="flex flex-wrap gap-2.5">
-              <a href="#not-that" className="cta bg-lavender text-night max-[359px]:hidden">Try Not That!</a>
+              {member ? <Link href={start.href} className="cta cta-pink">{start.label}</Link> : (
+                <>
+                  <Link href="/sign-in" className="cta cta-pink">Log in</Link>
+                  <Link href="/sign-up" className="cta bg-butter text-night">Create account</Link>
+                </>
+              )}
               {/* A plain link: the example starts on a page of its own. */}
-              <a href="/demo" className="cta cta-coral">Try the demo</a>
-              <Link href={start.href} className="cta cta-line">{start.label}</Link>
+              <a href="/demo" className="cta cta-line">Try the demo</a>
             </div>
-            {!again && <p className="mt-2 text-sm text-muted">No account required.</p>}
+            {!member && <p className="mt-1.5 text-sm text-muted">Log in to use the full app. Just looking? <Link href={start.href} className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{start.label}</Link></p>}
           </div>
         </div>
       </motion.div>

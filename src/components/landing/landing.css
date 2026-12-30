@@ -28,12 +28,14 @@
   padding: 0 1.4rem;
   font-size: 1.0625rem;
   font-weight: 650;
+  white-space: nowrap;
   transition: translate var(--quick) var(--ease), background-color var(--quick), color var(--quick), box-shadow var(--quick);
 }
+.cta-small { min-height: 2.75rem; padding-inline: 1.1rem; font-size: 15px; }
 .cta:hover { translate: 0 -2px; }
 .cta:active { translate: 0 1px; }
-.cta-coral { background: #ff6547; color: #101114; }
-.cta-coral:hover { background: #ff8068; }
+.cta-pink { background: #ff5c9a; color: #06281f; }
+.cta-pink:hover { background: #ff7cb0; }
 .cta-line { border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); background: var(--page); }
 .cta-line:hover { border-color: currentColor; }
 
@@ -44,7 +46,7 @@
   inset: auto -6% 100%;
   height: 22svh;
   transform-origin: 100% 100%;
-  background: #f5f1e8;
+  background: #f2f7ef;
 }
 
 .mock {
@@ -53,10 +55,10 @@
   overflow: hidden;
   border-radius: 12px;
   text-align: left;
-  box-shadow: 0 2px 4px rgb(21 22 26 / 0.12), 0 40px 60px -30px rgb(21 22 26 / 0.55);
+  box-shadow: 0 2px 4px rgb(6 40 31 / 0.12), 0 40px 60px -30px rgb(6 40 31 / 0.55);
   transition: transform var(--turn) var(--ease), opacity var(--turn);
 }
-.mock-label { position: absolute; left: 0; bottom: 0; padding: 0.5rem 0.9rem; border-top-right-radius: 10px; background: #15161a; color: #f5f1e8; font-size: 15px; font-weight: 600; }
+.mock-label { position: absolute; left: 0; bottom: 0; padding: 0.5rem 0.9rem; border-top-right-radius: 10px; background: #06281f; color: #f2f7ef; font-size: 15px; font-weight: 600; }
 @media (min-width: 640px) {
   .mock-dark { transform: translate3d(3%, 0, 0) rotateY(17deg) rotateZ(-2deg); }
   .mock-warm { transform: translate3d(-3%, 5%, 60px) rotateY(-17deg) rotateZ(2deg); }
@@ -85,11 +87,11 @@
   height: 100%;
   overflow: hidden;
   border-radius: 10px;
-  box-shadow: 0 0 0 1px rgb(16 17 20 / 0.4), 4px 4px 0 rgb(0 0 0 / 0.5);
+  box-shadow: 0 0 0 1px rgb(6 33 26 / 0.4), 4px 4px 0 rgb(0 0 0 / 0.5);
   transition: transform 0.55s var(--ease);
 }
 /* The layers at rest lie in shadow. The one being explained slides out into the light. */
-.layer::after { position: absolute; inset: 0; background: #101114; opacity: 0.56; transition: opacity 0.4s; content: ""; }
+.layer::after { position: absolute; inset: 0; background: #08362a; opacity: 0.56; transition: opacity 0.4s; content: ""; }
 .layer.is-out { transform: translate(-26%, 26%); }
 .layer.is-out::after { opacity: 0; }
 
@@ -126,19 +128,19 @@
   padding: 0.02em 0.14em;
   margin: 0 -0.06em;
   text-align: left;
-  background: color-mix(in srgb, #c4b5fd 32%, transparent);
+  background: color-mix(in srgb, #ffd84a 32%, transparent);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   transition: background-color var(--quick);
 }
-.lab-word:hover { background: #d6caff; }
-.lab-word.is-on { background: #c4b5fd; }
+.lab-word:hover { background: #ffe27a; }
+.lab-word.is-on { background: #ffd84a; }
 .screen {
   overflow: hidden;
-  border: 1px solid #cfc6b4;
+  border: 1px solid #c3d3bd;
   border-radius: 12px;
-  background: #fffdf8;
-  box-shadow: 0 50px 80px -40px rgb(21 22 26 / 0.55);
+  background: #fcfffa;
+  box-shadow: 0 50px 80px -40px rgb(6 40 31 / 0.55);
   animation: turn-page 0.7s var(--ease) backwards;
 }
 @media (min-width: 1024px) {
