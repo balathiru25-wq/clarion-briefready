@@ -63,6 +63,7 @@ export interface JsonRequest<T> {
   schema: z.ZodType<T>;
   deadline: number;
   task?: AiTask;
+  salvage?: (cut: unknown) => unknown; // what can still be used of an answer that was cut off, or nothing
 }
 
 /**
@@ -84,20 +85,48 @@ export function reasonOf(err: unknown): string {
   return [Number(e?.status ?? e?.statusCode) || e?.name || "no status", word].filter(Boolean).join(" ");
 }
 
+/** The part of a cut-off JSON object that arrived whole: everything up to the last finished value, with its brackets closed. */
+export function mend(text: string): unknown {
+  const open: string[] = [];
+  let quoted = false, end = 0, tail = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === "\\") i++;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === "{" || c === "[") open.push(c === "{" ? "}" : "]");
+    else if (c === "}" || c === "]") {
+      open.pop();
+      [end, tail] = [i + 1, open.toReversed().join("")];
+    }
+  }
+  try {
+    return end ? JSON.parse(text.slice(0, end) + tail) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Reads the answer, and says in the log what kind of answer it was when it cannot be used. Never what was in it. */
-function parseAnswer<T>(model: string, { output_text: text = "", status }: { output_text?: string; status?: string }, schema: z.ZodType<T>): T {
+function parseAnswer<T>(model: string, { output_text: text = "", status }: { output_text?: string; status?: string }, schema: z.ZodType<T>, salvage?: (cut: unknown) => unknown): T {
   const refuse = (why: string, code: AiErrorCode = "bad_output"): never => {
     console.warn(`[ai] ${model} answer not usable: ${why} (status ${status ?? "none"}, ${text.length} characters)`);
     throw new AiError(code);
   };
   if (status === "failed" || status === "cancelled") refuse("Google stopped before finishing", "unavailable");
-  if (status === "incomplete" || status === "budget_exceeded") refuse("cut off before the end");
-  if (!text.trim()) refuse("empty");
+  if (!text.trim()) refuse(status === "incomplete" || status === "budget_exceeded" ? "cut off before the end" : "empty");
+  const plain = text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
   let json: unknown;
   try {
-    json = JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
-  } catch {
-    refuse("not JSON");
+    json = JSON.parse(plain);
+  } catch {}
+  if (json === undefined || status === "incomplete" || status === "budget_exceeded") {
+    // What arrived whole before the cut is still a real answer. Only a task that can work with part of one keeps it.
+    const kept = salvage?.(json ?? mend(plain));
+    if (!kept) refuse(status === "incomplete" || status === "budget_exceeded" ? "cut off before the end" : "not JSON");
+    console.warn(`[ai] ${model} answer was cut off, the finished part is used`);
+    json = kept;
   }
   const read = schema.safeParse(json);
   if (!read.success) return refuse(`wrong shape at ${read.error.issues.slice(0, 4).map((i) => `${i.path.join(".") || "the top"} (${i.code})`).join(", ")}`);
@@ -142,7 +171,7 @@ export async function askModel<T>(model: string, req: JsonRequest<T>): Promise<T
   // Numbers only. Client text is never logged.
   console.info(`[ai] ${model} ${Date.now() - started}ms, ${inputTokens} tokens in, ${outputTokens} out`);
 
-  return parseAnswer(model, interaction, req.schema);
+  return parseAnswer(model, interaction, req.schema, req.salvage);
 }
 
 // Models that have reached a limit, and when they can be asked again. Per server process.

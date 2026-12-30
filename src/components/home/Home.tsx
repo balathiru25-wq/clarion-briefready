@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { DemoLink } from "@/components/demo/DemoLink";
+import { NotThatCard } from "@/components/preview/NotThatCard";
 import { ProposalItem } from "@/components/agent/Approvals";
 import { stepButton } from "@/components/agent/NextStep";
 import { Why } from "@/components/agent/Why";
@@ -46,6 +47,7 @@ function FirstVisit({ hasOld }: { hasOld: boolean }) {
       <div className="mx-auto -mt-24 w-full max-w-[1120px] px-4 pb-14 sm:-mt-28 sm:px-8">
           <Recover />
           <NewRequest />
+          <div className="mt-8"><NotThatCard /></div>
           <p className="mt-8 text-sm leading-relaxed text-muted">
             {status === "guest" && <>Your projects are saved in this browser. <Link href="/sign-up" className="font-medium text-accent-ink underline-offset-4 hover:underline">Create an account</Link> to access them on other devices. </>}
             {hasOld && <NavLink href="/projects" className="font-medium text-accent-ink underline-offset-4 hover:underline">See archived and deleted projects</NavLink>}{" "}
@@ -138,6 +140,8 @@ function Desk({ projects }: { projects: Project[] }) {
               {approvals.length > SHOWN && <p className="mt-2 text-sm text-muted">{approvals.length - SHOWN} more, inside {[...new Set(approvals.slice(SHOWN).map((a) => a.project.title))].join(", ")}.</p>}
             </section>
           )}
+
+          <NotThatCard project={last} />
 
           {steps.length > 0 && (
             <section aria-labelledby="steps">

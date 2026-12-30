@@ -33,7 +33,7 @@ export function Spot({ project }: { project: Project }) {
     setPicked(null);
   };
   return (
-    <Page width="full" title="Spot what's wrong" intro="An early version made only from the request. The blue question marks are guesses. Tap one, as the client would, and say what is wrong.">
+    <Page width="full" title="Not That!" intro="An early version made only from the request. The blue question marks are guesses. Tap one, as the client would, and say what is wrong.">
       <div className="grid items-start gap-8 @4xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0"><BadVersion surface={project.preview!.surface} layout={layout} flaws={live} answers={answers} activeId={picked} onPick={setPicked} /></div>
         <div className="min-w-0 space-y-8">

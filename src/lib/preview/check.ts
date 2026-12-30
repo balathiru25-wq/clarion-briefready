@@ -72,7 +72,7 @@ export function checkPreview(project: Project, raw: PreviewOutput): { output: Pr
   // A page with nothing on it to tap is really a set of cards.
   const surface = raw.surface === "app" && flaws.length ? "app" : flaws.some((f) => f.part !== "card") ? "page" : "cards";
   const kept = flaws.slice(0, LIMITS.flaws);
-  // A layout that cannot be used is no reason to ask again: the built-in version takes its place.
+  // Without a usable layout the guesses still count. run.ts asks once more, and sketch.ts stands in after that.
   const layout = surface === "cards" || !raw.layout ? undefined : checkLayout(project, raw.layout, kept);
   return { output: { surface, flaws: kept, ...(layout ? { layout } : {}) }, problems };
 }

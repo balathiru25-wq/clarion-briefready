@@ -4,6 +4,7 @@ import { redactPii } from "@/lib/ai/redact";
 import type { Project } from "@/lib/state/project";
 import { clashes } from "@/lib/validation/money";
 import { z } from "zod";
+import { TRADES } from "./trade";
 import { ACCENTS, BLOCKS, CORNERS, FIELDS, KINDS, Layout, NAVS, PHOTOS, PICTURES, ROOM, SIZES, SPACES, STYLES, TONES, TYPES, type LayoutItem, type Section } from "./layout";
 
 /** Shortens at a word break, so a long line never ends mid-word. */
@@ -27,7 +28,7 @@ const RawSection = z.object({
 const RawLayout = z.object({
   tone: z.enum(TONES).catch("light"), accent: z.enum(ACCENTS).catch("blue"), type: z.enum(TYPES).catch("sans"),
   corners: z.enum(CORNERS).catch("soft"), space: z.enum(SPACES).catch("normal"), nav: z.enum(NAVS).catch("top"),
-  style: maybe(STYLES), picture: maybe(PICTURES), photo: z.enum(PHOTOS).catch("natural"), heading: words(ROOM.heading),
+  style: maybe(STYLES), picture: maybe(PICTURES), trade: maybe(TRADES), photo: z.enum(PHOTOS).catch("natural"), heading: words(ROOM.heading),
   looks: some(RawLook, 12), depends: some(z.object({ topic: z.string(), on: z.string() }), 8),
   screens: some(z.object({ name: words(ROOM.tag), sections: some(RawSection, ROOM.sections) }), ROOM.screens),
 });
@@ -101,9 +102,9 @@ export function checkLayout(project: Project, raw: unknown, flaws: { topic: stri
   if (all.length < 2 || !all.some((s) => WORKS.has(s.kind))) return undefined;
 
   const at = (name: string) => screens.findIndex((x) => name && x.was.toLowerCase() === name.toLowerCase());
-  const { tone, accent, type, corners, space, nav, style, picture, photo } = read.data;
+  const { tone, accent, type, corners, space, nav, style, picture, trade, photo } = read.data;
   const layout = {
-    tone, accent, type, corners, space, style, picture, photo,
+    tone, accent, type, corners, space, style, picture, trade, photo,
     heading: safe(read.data.heading),
     looks: read.data.looks.flatMap((x) => { const to = pick(x); return to ? [{ ...to, tone: x.tone, accent: x.accent, type: x.type, style: x.style, photo: x.photo }] : []; }).slice(0, ROOM.looks),
     depends: read.data.depends.map((d) => ({ flaw: topicKey(d.topic), on: topicKey(d.on) })).filter((d) => d.flaw !== d.on && topics.includes(d.flaw) && topics.includes(d.on)),

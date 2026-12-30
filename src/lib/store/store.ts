@@ -7,6 +7,7 @@ import { log, track } from "@/lib/agent/activity";
 import { editDetail, settleDetail } from "@/lib/agent/details";
 import { restoreVersion, saveVersion } from "@/lib/agent/versions";
 import { applyBrief, takeTurn } from "@/lib/agent/apply";
+import { layoutOf } from "@/lib/preview/adapt";
 import type { Style } from "@/lib/preview/layout";
 import { isForeign, readAnswers } from "@/lib/share/read";
 import { refreshBrief } from "@/lib/agent/draft";
@@ -1021,7 +1022,7 @@ export const actions = {
       return log(next, "you", next.plan?.stage === "stalled" ? "Recorded that the client has gone quiet. Silence confirmed nothing." : "Recorded that there is no reply yet.", stamp());
     }),
   /** Only how the sketch looks. It says nothing about what the client wants. */
-  setPreviewStyle: (id: string, style: Style) => update(id, (p) => (p.preview?.layout ? { ...p, preview: { ...p.preview, layout: { ...p.preview.layout, style } } } : p)),
+  setPreviewStyle: (id: string, style: Style) => update(id, (p) => { const layout = layoutOf(p); return p.preview && layout ? { ...p, preview: { ...p.preview, layout: { ...layout, style } } } : p; }),
   toggleFlaw: (id: string, flawId: string) =>
     update(id, (p) => (p.preview ? { ...p, preview: { ...p.preview, flaws: p.preview.flaws.map((f) => (f.id === flawId ? { ...f, on: !f.on } : f)) } } : p)),
   editBrief: (id: string, change: (brief: Brief) => Brief) =>

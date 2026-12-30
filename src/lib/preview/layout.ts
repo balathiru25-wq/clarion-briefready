@@ -1,8 +1,9 @@
 // The shape of a preview that Gemini composes itself: which screens, which building blocks, in which order and look.
 // It only names our own components. Nothing in it is ever run as code.
 import { z } from "zod";
+import { TRADES } from "./trade";
 
-export const TONES = ["light", "soft", "warm", "vivid", "dark", "ink"] as const;
+export const TONES = ["light", "soft", "warm", "vivid", "dark", "ink", "stone", "forest"] as const;
 export const ACCENTS = ["blue", "green", "teal", "red", "orange", "gold", "violet", "pink", "plain"] as const;
 export const TYPES = ["sans", "serif", "wide", "narrow", "mono"] as const;
 export const CORNERS = ["sharp", "soft", "round"] as const;
@@ -82,6 +83,7 @@ export const Layout = z.object({
   nav: z.enum(NAVS),
   style: z.enum(STYLES).optional(), // missing in layouts made before there were directions
   picture: z.enum(PICTURES).optional(),
+  trade: z.enum(TRADES).optional(), // the line of work, which decides the photos and how the page is put together
   photo: z.enum(PHOTOS).default("natural"),
   heading: line(ROOM.heading).default(""), // what this is, never a business name
   looks: z.array(Look).max(ROOM.looks).default([]),
@@ -120,11 +122,12 @@ const SUBJECTS: [Picture, RegExp][] = [
   ["nature", /\b(?:plants?|flowers?|gardens?|hives?|bees|farms?)\b/i],
   ["goods", /\b(?:products?|shop|bags?|jewell?ery|candles?|gifts?)\b/i],
 ];
+export const subjectOf = (words: string): Picture | undefined => SUBJECTS.find(([, x]) => x.test(words))?.[0];
 /** Which drawings fit. Guessed from the words only for layouts that do not say. */
 export function pictureOf(l: Layout): Picture {
   if (l.picture) return l.picture;
   const said = l.screens.flatMap((x) => [x.name, ...x.sections.flatMap((s) => [s.title, s.asked, ...s.items.map((i) => i.name)])]).join(" ");
-  return SUBJECTS.find(([, words]) => words.test(said))?.[0] ?? "none";
+  return subjectOf(said) ?? "none";
 }
 
 /** Without empty fields, so a link stays short. Reading it back fills them in again. */

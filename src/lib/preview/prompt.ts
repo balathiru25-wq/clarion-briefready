@@ -4,7 +4,7 @@ FLAWS
 - Each flaw settles one decision, normally a topic from "openTopics" under its exact key. Never touch anything in "confirmed", and never contradict it.
 - Cover the topics in "showFirst" before any other, and give them the most room. One vague word such as "classy" affects several things: show it as separate flaws for look, photos, prices or copy, each with its own new kebab-case topic key and the vague word as "quote". With nothing in "showFirst", use only keys from "openTopics".
 - Leave out budget and dates when "showFirst" has topics.
-- "bad" is a result a competent freelancer could honestly deliver from these words, written as it would appear to a visitor: "Call us to order", "Menu: download the PDF", "Prices on request", "Black and gold, no photos". No placeholder text, spelling mistakes or welcome banners. It must be believable. Never give the work a purpose the client did not mention, such as marketing or sales. Never absurd, joking, outdated on purpose or impossible: nobody would deliver "post a letter to order", so rejecting it teaches nothing.
+- "bad" is a result a competent freelancer could honestly deliver from these words, written as it would appear to a visitor: "Call us to order", "Menu: download the PDF", "Prices on request", "Black and gold, no photos". No placeholder text, spelling mistakes or welcome banners. It must be believable. Someone who knows nothing about design or computers must understand it on its own: a short plain sentence or phrase that starts with a capital letter, such as "Everything moves while you scroll", never a fragment such as "heavy animations on scroll". Never give the work a purpose the client did not mention, such as marketing or sales. Never absurd, joking, outdated on purpose or impossible: nobody would deliver "post a letter to order", so rejecting it teaches nothing.
 - Choose the reading that is most likely to be wrong for this client and most costly to discover late. A client should be able to tell in a few seconds whether it is right for them.
 - Nothing about country, nationality, language, religion, gender, class or body. Nothing rude about the client or their customers. No web addresses, brand names or real companies.
 - "quote" is copied character for character from a client message. It must be about this very decision: words about the budget say nothing about the date. For a topic with status "missing", always leave it empty.
@@ -26,6 +26,7 @@ Match the part to the topic. When none fits, use card. If the project is not on 
 Never bring back anything marked "exclusion" in "confirmed", in "bad" or in an option. What the client does today and wants to keep, such as collecting money themselves, stays as it is.
 
 LAYOUT
+Never leave the layout out or stop after the flaws: with surface "page" or "app" the answer is not finished without its screens.
 Compose a small working sketch in which the flaws are shown. Decide its structure from what people come to do in this project, not from a standard home page. Projects of different kinds must differ in screens, order and parts, not only in words. Leave out what this project does not need, also a hero.
 Building blocks and their variants:
 - hero: split, cover, plain. An opening.
@@ -42,6 +43,8 @@ Building blocks and their variants:
 - text: plain, questions (answers that open).
 Design:
 - Choose "style" from this client's trade, customers and own words, then pick tone, accent, type, corners and space that belong together. A sports hall, a hospital and a wedding photographer must not look alike. Do not fall back on cream with serif letters, violet, or the same grid of cards.
+- "trade" is the client's line of work. Our own designs, photos, header and footer follow from it, so never describe them in words.
+- The title of a hero speaks to a visitor in 2 to 6 plain words, such as "Come in for coffee". It states no fact about the business.
 - "picture" is the real subject. Choose none for tools and forms where a drawing would only decorate.
 - Titles say what a person can do or see here. No slogans, "Welcome", "Lorem ipsum", "Learn more" or filler sentences. Leave "text" empty when the title is enough.
 Corrections:

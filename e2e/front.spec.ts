@@ -16,7 +16,7 @@ test("front page: says what it is, needs no account, and asks no AI", async ({ p
   await expect(page.getByText("Great work starts with clarity.")).toBeVisible();
   await expect(page.getByText("No account required.")).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const [name, href] of [["How it works", "#how-it-works"], ["Intelligence", "#intelligence"], ["Demo", "/demo"], ["Get started", "/sign-up"]]) await expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
+  for (const [name, href] of [["How it works", "#how-it-works"], ["Not That!", "#not-that"], ["Intelligence", "#intelligence"], ["Demo", "/demo"], ["Get started", "/sign-up"]]) await expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
   await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
   await page.waitForTimeout(500);
   expect(asked).toEqual([]);

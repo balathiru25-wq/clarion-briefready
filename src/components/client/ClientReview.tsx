@@ -145,7 +145,7 @@ function Review({ code, preview }: { code: string; preview: SharedPreview }) {
   }
 
   return (
-    <main className={`mx-auto ${layout ? "max-w-5xl" : "max-w-3xl"} px-4 pt-6 pb-32`}>
+    <main className={`mx-auto ${layout ? "max-w-7xl" : "max-w-3xl"} px-4 pt-6 pb-32`}>
       <Heading>{layout || surface === "app" ? "Try it, then correct what isn't right" : "Tap anything that isn't right"}</Heading>
       <div className="mt-2 mb-5 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2">
         {layout ? <p className="flex items-start gap-2 leading-relaxed"><Badge>?</Badge><span>Tap a blue question mark to confirm or correct an assumption. Anything you skip stays open.</span></p> : <p className="leading-relaxed">Tap a point to confirm or correct it. Anything you skip stays open.</p>}
@@ -158,7 +158,7 @@ function Review({ code, preview }: { code: string; preview: SharedPreview }) {
       <BadVersion surface={surface} layout={layout} flaws={flaws} answers={before ? {} : answers} order={order} activeId={pointer} onPick={before ? undefined : setPicked} />
       <div className="fixed inset-x-0 bottom-0 z-10 bg-raised shadow-[0_-1px_0_var(--line)]">
         <div aria-hidden="true" className="h-1 bg-panel"><div className="h-1 bg-accent transition-[width] duration-300" style={{ width: `${flaws.length ? (done / flaws.length) * 100 : 0}%` }} /></div>
-        <div className={`mx-auto flex ${layout ? "max-w-5xl" : "max-w-3xl"} items-center gap-2 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}>
+        <div className={`mx-auto flex ${layout ? "max-w-7xl" : "max-w-3xl"} items-center gap-2 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}>
           {done === 0 ? <p className="mr-auto flex items-center gap-2 text-[15px] leading-tight">{layout ? <><Badge>?</Badge>Tap a blue mark to correct it</> : "Tap a point to correct it"}</p> : <p className="mr-auto text-[15px]">{done} of {flaws.length} <span className="max-[380px]:hidden">answered</span></p>}
           <p role="status" className="sr-only">{news}</p>
           {past.length > 0 && <IconButton label="Undo" onClick={undo}><Undo2 className="size-5" aria-hidden /></IconButton>}
@@ -202,6 +202,15 @@ function Ask({ item, number, of, current, onAnswer, onSkip, onBack }: { item: As
   );
 }
 
+/** Why this kind of decision cannot be read from a message with certainty. Our own words, never the freelancer's notes. */
+const UNSURE: Record<SharedFlaw["part"], string> = {
+  look: "Words for a style mean something different to everyone.", fonts: "Lettering changes the whole mood, and it is hard to describe in words.", logo: "We do not know yet what your logo looks like or whether there is one.",
+  navigation: "There are several ways to arrange the pages.", action: "This is the step most visitors will take, so it has to be the right one.", payment: "How money changes hands decides how much has to be built.",
+  list: "The same things can be shown in very different ways.", prices: "Showing or hiding prices changes who gets in touch.", photos: "The pictures decide how the page feels, and somebody has to provide them.",
+  copy: "Somebody has to write the words, and they can speak in many ways.", hours: "Visitors rely on this, so it must be exactly right.", contact: "What happens after somebody writes to you is yours to decide.",
+  access: "Who gets in, and how, changes how the work is done.", form: "What people have to fill in changes how the work is done.", notice: "Who is told, and when, changes how the work is done.", card: "This changes the work, but no page can show it.",
+};
+
 /** Is this guess right? Turning it down counts at once. Saying what they want instead is optional. */
 export function Sheet({ flaw, current, onAnswer, onClose }: { flaw: SharedFlaw; current: string | null | undefined; onAnswer: (value: string | null | undefined, first: boolean) => void; onClose: () => void }) {
   const mine = current && isChange(current, flaw.bad) && !flaw.options.includes(current) ? current : "";
@@ -231,9 +240,13 @@ export function Sheet({ flaw, current, onAnswer, onClose }: { flaw: SharedFlaw; 
       <div className="p-5">
         {stage === "ask" ? (
           <>
-            <p className="text-[15px] text-muted">{flaw.label}</p>
+            <p className="text-[15px] text-muted">Our guess about: {flaw.label}</p>
             <h2 id="sheet-title" className="mt-0.5 text-xl leading-snug font-semibold">{flaw.bad}</h2>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{flaw.quote ? <>We read this from <q>{flaw.quote}</q>.</> : "Your message did not mention this, so we made an assumption."}</p>
+            <dl className="mt-4 space-y-3 border-t border-line pt-4 text-[15px] leading-relaxed">
+              <div><dt className="font-semibold">What you wrote</dt><dd className="text-muted">{flaw.quote ? <q>{flaw.quote}</q> : "Nothing about this yet."}</dd></div>
+              <div><dt className="font-semibold">Why we ask</dt><dd className="text-muted">{UNSURE[flaw.part]}{flaw.quote ? "" : " Your message did not mention it, so we made an assumption."}</dd></div>
+              <div><dt className="font-semibold">If it is wrong</dt><dd className="text-muted">Choose “Not that!”{flaw.options.length > 0 && <> and pick what you want, such as “{flaw.options[0]}”</>}. Only this point changes.</dd></div>
+            </dl>
             <div className="mt-5 grid grid-cols-2 gap-2">
               <Button aria-pressed={current === flaw.bad} className="min-h-13 !text-base sm:min-h-13" onClick={() => say(flaw.bad)}>That&apos;s right</Button>
               <Button variant="primary" aria-pressed={current === NOT_THIS} className="min-h-13 !text-base sm:min-h-13" onClick={() => { say(NOT_THIS, true); setStage("instead"); }}>Not that!</Button>

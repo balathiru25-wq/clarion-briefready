@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { FileText, ListChecks, MessagesSquare, RotateCcw, ScanSearch, X } from "lucide-react";
+import { FileText, ListChecks, MessagesSquare, RotateCcw, MessageSquareX, X } from "lucide-react";
 import { Boundary } from "@/components/shell/Boundary";
 import { Brand } from "@/components/ui/Brand";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -17,7 +17,7 @@ import { Spot } from "./Spot";
 const STAGES = [
   { id: "requirements", label: "Understand", short: "Understand", icon: ListChecks, hint: "Press any point to see the words it came from. The Pongal question stays open, because asking is not agreeing." },
   { id: "clarifications", label: "Clarify", short: "Clarify", icon: MessagesSquare, hint: "Pick the questions, change the message, then see what one reply settles." },
-  { id: "preview", label: "Spot what's wrong", short: "Spot", icon: ScanSearch, hint: "This early version fits the request and still gets it wrong. Find the checkout nobody asked for and correct it." },
+  { id: "preview", label: "Not That!", short: "Not That!", icon: MessageSquareX, hint: "This early version fits the request and still gets it wrong. Find the checkout nobody asked for and correct it." },
   { id: "brief", label: "Brief", short: "Brief", icon: FileText, hint: "Everything here can be edited, copied and downloaded. Open points stay listed as open." },
 ] as const;
 type Stage = (typeof STAGES)[number]["id"];

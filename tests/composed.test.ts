@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BadVersion } from "@/components/preview/MockPage";
 import { applyPreview, liveFlaws } from "@/lib/preview/apply";
 import { checkPreview } from "@/lib/preview/check";
+import { currentLayout } from "@/lib/preview/adapt";
 import { tooThin } from "@/lib/preview/run";
 import { PreviewOutput } from "@/lib/preview/contract";
 import { KINDS, type Layout } from "@/lib/preview/layout";
@@ -22,14 +23,15 @@ type Name = keyof typeof SAMPLES;
 const names = Object.keys(SAMPLES) as Name[];
 const parsed = (name: Name) => PreviewOutput.parse(structuredClone(SAMPLES[name].raw));
 const made = (name: Name) => applyPreview(SAMPLES[name].project, checkPreview(SAMPLES[name].project, parsed(name)).output, stamp);
-const draw = (p: Project) => renderToStaticMarkup(createElement(BadVersion, { surface: p.preview!.surface, layout: p.preview!.layout, flaws: liveFlaws(p), onPick: () => undefined }));
+const draw = (p: Project) => renderToStaticMarkup(createElement(BadVersion, { surface: p.preview!.surface, layout: currentLayout(p), flaws: liveFlaws(p), onPick: () => undefined }));
 const all = (l: Layout) => l.screens.flatMap((x) => x.sections);
 
 describe("a sketch that is too small to try", () => {
   it("is asked for once more, and a full one is not", () => {
     const full = made("cars").preview!.layout!;
     expect(tooThin(full)).toBeNull();
-    expect(tooThin(undefined)).toBeNull();
+    expect(tooThin(undefined)).toBeNull(); // our own design takes its place, without a second request
+    expect(tooThin(undefined, "cards")).toBeNull();
     expect(tooThin({ ...full, screens: full.screens.slice(0, 1).map((x) => ({ ...x, sections: x.sections.slice(0, 1) })) })).toMatch(/1 parts? and 1 kinds/);
   });
 });
@@ -89,12 +91,13 @@ describe("what a sketch may say", () => {
 
 describe("a layout that cannot be used", () => {
   const withLayout = (layout: unknown) => checkPreview(SAMPLES.cars.project, PreviewOutput.parse({ ...SAMPLES.cars.raw, layout }));
-  it.each([["missing", undefined], ["not an object", "<script>alert(1)</script>"], ["without screens", { tone: "dark", screens: [] }], ["with unknown parts only", { screens: [{ name: "A", sections: [{ kind: "script" }, { kind: "iframe" }] }] }], ["with nothing to do", { screens: [{ name: "A", sections: [{ kind: "hero", title: "Hi" }, { kind: "hero", title: "Ho" }] }] }]])("%s falls back to the built-in version without asking again", (_, layout) => {
+  it.each([["missing", undefined], ["not an object", "<script>alert(1)</script>"], ["without screens", { tone: "dark", screens: [] }], ["with unknown parts only", { screens: [{ name: "A", sections: [{ kind: "script" }, { kind: "iframe" }] }] }], ["with nothing to do", { screens: [{ name: "A", sections: [{ kind: "hero", title: "Hi" }, { kind: "hero", title: "Ho" }] }] }]])("%s is replaced by our own page", (_, layout) => {
     const { output, problems } = withLayout(layout);
     expect(problems).toEqual([]);
     expect(output.layout).toBeUndefined();
     const html = draw(applyPreview(SAMPLES.cars.project, output, stamp));
-    expect(html).toContain("Welcome to your business");
+    expect(html).not.toContain("Welcome to your business");
+    expect(html).toContain("data-style");
     expect(html).toContain("Every car comes without a driver");
   });
   it("loses only the parts that are wrong", () => {

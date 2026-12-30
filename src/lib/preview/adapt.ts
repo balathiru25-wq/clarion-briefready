@@ -2,6 +2,7 @@
 import { isChange, NOT_THIS, plain, spelledOut, type Answers } from "@/lib/share/reply";
 import type { Flaw, Project } from "@/lib/state/project";
 import { isSettled } from "./apply";
+import { sketch, tradeIn } from "./sketch";
 import { styleOf, type Layout, type Section } from "./layout";
 
 type Decided = Pick<Flaw, "id" | "bad" | "options" | "part">;
@@ -58,9 +59,15 @@ function settledAnswer(p: Project, f: Flaw): string {
   return [f.bad, ...f.options].find(same) ?? fact.quote ?? fact.text;
 }
 
+/** What Gemini composed, or our own version when it sent none. */
+export function layoutOf(p: Project): Layout | undefined {
+  const layout = p.preview?.layout ?? sketch(p);
+  return layout && { ...layout, trade: layout.trade ?? tradeIn(p) };
+}
+
 /** The layout to show now. Settled decisions are built in for good, so the sketch never goes against what the client confirmed. */
 export function currentLayout(p: Project): Layout | undefined {
-  const layout = p.preview?.layout;
+  const layout = layoutOf(p);
   const settled = p.preview?.flaws.filter((f) => isSettled(p, f)) ?? [];
   if (!layout || settled.length === 0) return layout;
   const { layout: next, gone } = adapt(layout, settled, Object.fromEntries(settled.map((f) => [f.id, settledAnswer(p, f)])));

@@ -36,7 +36,7 @@ try {
     await p.goto(base + "/demo#clarifications");
     await p.getByRole("button", { name: "Simulate this reply" }).click(); await p.getByRole("region", { name: "Waiting for your approval" }).waitFor(); ok("example reply waits for approval");
     await p.getByRole("button", { name: /Reset/ }).click();
-    await p.getByRole("navigation", { name: "Example" }).getByRole("link", { name: /Spot/ }).click();
+    await p.getByRole("navigation", { name: "Example" }).getByRole("link", { name: /Not That/ }).click();
     await p.locator("main").getByRole("button", { name: /^Customers pay online at checkout/ }).first().click();
     await p.getByRole("button", { name: "Not that!", exact: true }).click(); await p.getByRole("button", { name: "No online payments", exact: true }).click();
     await p.getByRole("button", { name: "Approve", exact: true }).click(); await p.getByText("Online checkout excluded. WhatsApp ordering retained.").waitFor(); ok("example correction");

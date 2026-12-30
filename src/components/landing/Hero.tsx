@@ -42,6 +42,7 @@ export function Hero({ start, again }: { start: { href: string; label: string };
           </p>
           <div>
             <div className="flex flex-wrap gap-2.5">
+              <a href="#not-that" className="cta bg-lavender text-night max-[359px]:hidden">Try Not That!</a>
               {/* A plain link: the example starts on a page of its own. */}
               <a href="/demo" className="cta cta-coral">Try the demo</a>
               <Link href={start.href} className="cta cta-line">{start.label}</Link>

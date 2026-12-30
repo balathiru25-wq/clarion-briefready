@@ -6,8 +6,9 @@ import type { Layout } from "./layout";
 import { PREVIEW_SYSTEM } from "./prompt";
 
 /** A sketch with so little in it gives the client nothing to try. Smaller models stop early, so they are asked once more. */
-export function tooThin(layout: Layout | undefined): string | null {
-  if (!layout) return null; // the built-in version takes its place
+export function tooThin(layout: Layout | undefined, surface: PreviewOutput["surface"] = "page"): string | null {
+  // Without a layout our own design is used, which needs no second request.
+  if (surface === "cards" || !layout) return null;
   const parts = layout.screens.flatMap((x) => x.sections);
   const kinds = new Set(parts.map((s) => s.kind)).size;
   if (parts.length >= 4 && kinds >= 3) return null;
@@ -30,13 +31,20 @@ export function previewContext(p: Project): string {
   });
 }
 
+/** Of an answer that was cut off, only the decisions are kept. Half a layout would show half a website, so our own design takes its place. */
+export function finishedFlaws(cut: unknown): unknown {
+  const { surface, flaws } = (cut ?? {}) as { surface?: unknown; flaws?: unknown };
+  return surface && Array.isArray(flaws) && flaws.length > 0 ? { surface, flaws } : undefined;
+}
+
 export async function runPreview(input: Project): Promise<{ output: PreviewOutput; dropped: number }> {
   const project = redactProject(input);
-  const thin = (out: PreviewOutput) => tooThin(out.layout as Layout | undefined);
-  const { output, dropped } = await askChecked({ task: "preview", system: PREVIEW_SYSTEM, jsonSchema: PREVIEW_SCHEMA, schema: PreviewOutput, input: previewContext(project) }, (raw) => {
+  const thin = (out: PreviewOutput) => tooThin(out.layout as Layout | undefined, out.flaws.length ? out.surface : "cards");
+  const { output, dropped } = await askChecked({ task: "preview", system: PREVIEW_SYSTEM, jsonSchema: PREVIEW_SCHEMA, schema: PreviewOutput, input: previewContext(project), salvage: finishedFlaws }, (raw) => {
     const checked = checkPreview(project, raw);
     const small = thin(checked.output);
     return small ? { ...checked, problems: [...checked.problems, small] } : checked;
   }, (out) => out.flaws.length > 1 && !thin(out));
-  return { output, dropped: dropped - (thin(output) ? 1 : 0) }; // a small sketch is not a rejected part
+  const small = thin(output); // not a rejected part, and our own design has more to show
+  return { output: small ? { ...output, layout: undefined } : output, dropped: dropped - (small ? 1 : 0) };
 }

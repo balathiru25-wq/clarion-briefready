@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, MotionConfig, useScroll, useTransform } from "motion/react";
-import { Cpu, House, Play, SplitSquareHorizontal, UserRoundPlus } from "lucide-react";
+import { Cpu, House, MessageSquareX, Play, SplitSquareHorizontal, UserRoundPlus } from "lucide-react";
 import { Brand } from "@/components/ui/Brand";
 import { Dock, DockIcon, dockItem } from "@/components/ui/Dock";
 import type { Lab as LabData, NotThatStory } from "@/lib/demo/landing";
@@ -38,16 +38,16 @@ export function Landing({ lab, story }: { lab: LabData; story: NotThatStory }) {
           <Rise />
           <Misread />
         </div>
-        <Assemble />
-        <Engine />
-        <Lab data={lab} />
         <section id="not-that" data-tone="lavender" aria-labelledby="not-that-title" className="relative z-10 overflow-hidden bg-lavender px-5 py-24 text-night sm:px-8 sm:py-32 lg:px-12">
           <div className="mx-auto max-w-[1320px]">
-            <h2 id="not-that-title" className="display text-[clamp(4rem,17.5vw,16rem)] leading-[0.8]! tracking-[-0.06em]!">Not that!</h2>
-            <p className="mt-6 max-w-[54ch] text-lg leading-relaxed sm:text-xl">People often know what they want when they see what they don’t. So the client gets an early, deliberately plain version, and presses whatever is wrong.</p>
+            <h2 id="not-that-title" className="display text-[clamp(4rem,17.5vw,16rem)] leading-[0.8]! tracking-[-0.06em]!">Not That!</h2>
+            <p className="mt-6 max-w-[54ch] text-lg leading-relaxed sm:text-xl">People often know what they want when they see what they don’t. So the client gets an early version of their website, and presses whatever is wrong.</p>
             <NotThat story={story} />
           </div>
         </section>
+        <Assemble />
+        <Engine />
+        <Lab data={lab} />
         <Showcase />
         <Finale start={start} member={visitor === "member"} />
       </main>
@@ -66,6 +66,7 @@ function Rise() {
 const PLACES = [
   { id: "top", label: "Home", icon: House },
   { id: "how-it-works", label: "How it works", icon: SplitSquareHorizontal },
+  { id: "not-that", label: "Not That!", icon: MessageSquareX },
   { id: "intelligence", label: "Intelligence", icon: Cpu },
 ];
 /** Follows the page: which part is on screen, and whether the ground under the dock is dark. */
@@ -86,7 +87,7 @@ function LandingDock({ start }: { start: { href: string; label: string } }) {
   }, []);
   return (
     <Dock label="Main" className={tone === "night" ? "day bg-raised!" : "night bg-raised!"}>
-      {PLACES.map((p) => <a key={p.id} href={`#${p.id}`} aria-current={place === p.id ? "location" : undefined} className={dockItem(place === p.id)}><DockIcon icon={p.icon} /> {p.label}</a>)}
+      {PLACES.map((p) => <a key={p.id} href={`#${p.id}`} aria-current={place === p.id ? "location" : undefined} className={`${dockItem(place === p.id)} ${p.id === "intelligence" ? "max-sm:hidden" : ""}`}><DockIcon icon={p.icon} /> {p.label}</a>)}
       <a href="/demo" className={dockItem(false)}><DockIcon icon={Play} /> Demo</a>
       <Link href={start.href} className={`${dockItem(false)} bg-accent! text-on-accent!`}><DockIcon icon={UserRoundPlus} /> {start.label}</Link>
     </Dock>

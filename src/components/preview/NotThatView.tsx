@@ -34,8 +34,8 @@ export function NotThatView({ project, busy }: { project: Project; busy?: Busy }
   return (
     <Page
       width="full"
-      title="Spot what's wrong"
-      intro="A version that obeys every word of the request but may not be what the client meant. They tap what is wrong, and each tap settles a decision."
+      title="Not That!"
+      intro="An early version made from the client’s own words. Every blue question mark is a guess. The client taps it and says “Not that!” or confirms it."
       actions={preview && <>{preview.flaws.length > 0 && <FullView />}{canCreate && <Button disabled={Boolean(busy)} onClick={() => actions.createPreview(project.id)}>Make a new one</Button>}</>}
     >
       <ReviewSummary project={project} />
@@ -82,12 +82,12 @@ function Editor({ project, preview }: { project: Project; preview: Preview }) {
             </label>
           )}
         </div>
-        {live.length > 0 ? <div className={`mx-auto transition-[max-width] duration-300 ${phone ? "max-w-[390px]" : "max-w-full"}`}><BadVersion key={String(phone)} surface={preview.surface} layout={layout} flaws={live} activeId={activeId} onPick={setActiveId} /></div> : <p className="text-[15px]">Every flaw is switched off, so there is nothing to send.</p>}
+        {live.length > 0 ? <div className={`mx-auto transition-[max-width] duration-300 ${phone ? "max-w-[390px]" : "max-w-full"}`}><BadVersion key={String(phone)} surface={preview.surface} layout={layout} flaws={live} activeId={activeId} onPick={setActiveId} /></div> : <p className="text-[15px]">Every guess is switched off, so there is nothing to send.</p>}
       </div>
       <div className="min-w-0 space-y-8">
         {live.length > 0 && (mayShare ? <Share surface={preview.surface} layout={layout} flaws={sent} reference={reviewRef(project, true)} /> : <SignInToShare />)}
         <section>
-          <Heading>{live.length === 1 ? "1 flaw" : `${live.length} flaws`} on</Heading>
+          <Heading>{live.length === 1 ? "1 guess" : `${live.length} guesses`} to check</Heading>
           <ul className="mt-2 divide-y divide-line">
             {preview.flaws.map((f) => grounded(project, f)).map((f) => (
               <FlawRow key={f.id} flaw={f} settled={isSettled(project, f)} active={activeId === f.id} onSelect={() => setActiveId(f.id)} onToggle={() => actions.toggleFlaw(project.id, f.id)} />

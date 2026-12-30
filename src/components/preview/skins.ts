@@ -1,6 +1,7 @@
 // How each design direction builds the same parts. Colours, letters and corners come from the layout.
 import { createContext, useContext } from "react";
 import type { Picture, Style } from "@/lib/preview/layout";
+import type { Site } from "./site";
 
 export interface Skin {
   big: string; // the opening line
@@ -67,5 +68,5 @@ export const SKINS: Record<Style, Skin> = {
     bar: "border-[var(--line)] bg-[var(--card)]", tab: "text-[var(--mut)]", tabOn: "font-semibold text-[var(--fg)]", heading: "text-[15px] font-semibold", gap: "gap-6",
   },
 };
-export const Look = createContext<{ skin: Skin; style: Style; picture: Picture }>({ skin: SKINS.minimal, style: "minimal", picture: "none" });
+export const Look = createContext<{ skin: Skin; style: Style; picture: Picture; site?: Site }>({ skin: SKINS.minimal, style: "minimal", picture: "none" });
 export const useLook = () => useContext(Look);

@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { LayoutItem, Section } from "@/lib/preview/layout";
 import { Art } from "./Art";
+import { hasPhotos, Shot, SiteHero, SiteItems, SiteSteps, SiteWords } from "./site";
 import { useLook } from "./skins";
 
 export interface Pick { label: string; value: string }
@@ -34,7 +35,10 @@ const useSkin = () => {
     chip: (on: boolean) => `min-h-11 text-[15px] transition-colors duration-150 disabled:line-through disabled:opacity-45 ${skin.chip.includes("border-b") ? "" : round} ${skin.chip} ${on ? skin.chipOn : skin.chipOff}`,
   };
 };
-const Photo = ({ n, name, className = "" }: { n: number; name?: string; className?: string }) => <Art picture={useLook().picture} n={n} name={name} className={className} />;
+function Photo({ n, all = [], className = "" }: { n: number; all?: LayoutItem[]; className?: string }) {
+  const { picture, site } = useLook();
+  return site && hasPhotos(site) ? <Shot site={site} place="item" n={Math.max(0, n)} names={all.map((i) => i.name)} className={className} /> : <Art picture={picture} n={n} name={all[n]?.name} className={className} />;
+}
 
 export function Title({ s, big = false }: { s: Section; big?: boolean }) {
   const { skin } = useLook();
@@ -59,7 +63,8 @@ function Next({ s, id, flow, needs = "" }: BlockProps & { needs?: string }) {
 }
 
 function Hero({ s, id, flow }: BlockProps) {
-  const { style, picture } = useSkin();
+  const { style, picture, site } = useSkin();
+  if (site) return <SiteHero site={site} s={s} go={() => flow.go(id, s.goto)} />;
   const words = <div className="min-w-0"><Title s={s} big /><Next s={s} id={id} flow={flow} /></div>;
   if (picture === "none" || s.variant === "plain") return <div className="max-w-3xl py-4 @2xl:py-8">{words}</div>;
   if (s.variant === "cover" || style === "luxury") return <div className="space-y-6 @2xl:space-y-8"><Photo n={0} className={`h-56 @2xl:h-80 ${round}`} />{words}</div>;
@@ -74,7 +79,7 @@ function Groups({ groups, value, onChange }: { groups: string[]; value: string; 
 }
 
 function Catalogue({ s, id, flow }: BlockProps) {
-  const { skin, picture } = useSkin();
+  const { skin, picture, site } = useSkin();
   const [find, setFind] = useState("");
   const [group, setGroup] = useState("");
   const shown = s.items.filter((i) => (!group || i.tag === group) && `${i.name} ${i.note} ${i.tag}`.toLowerCase().includes(find.trim().toLowerCase()));
@@ -101,21 +106,21 @@ function Catalogue({ s, id, flow }: BlockProps) {
       </div>
       <Groups groups={groupsOf(s.items)} value={group} onChange={setGroup} />
       <p role="status" className={shown.length ? "sr-only" : muted}>{shown.length ? `${shown.length} shown` : "Nothing matches. Try another word or group."}</p>
-      <ul className={rows ? "divide-y divide-[var(--line)] border-y border-[var(--line)]" : skin.grid}>
+      {site ? <SiteItems site={site} items={shown} all={s.items} chosen={chosen} take={take} /> : <ul className={rows ? "divide-y divide-[var(--line)] border-y border-[var(--line)]" : skin.grid}>
         {shown.map((i) => {
           const on = chosen === i.name;
           const n = s.items.indexOf(i);
-          if (rows) return <li key={i.name}><button type="button" aria-pressed={on} onClick={() => take(i)} className={`flex min-h-16 w-full items-center gap-4 px-2 py-3 text-left transition-colors hover:bg-[var(--card)] ${on ? "bg-[var(--card)] shadow-[inset_4px_0_0_var(--ac)]" : ""}`}>{picture !== "none" && <Photo n={n} name={i.name} className={`h-14 !w-20 shrink-0 ${round}`} />}<span className="min-w-0 flex-1">{word(i, on)}</span></button></li>;
+          if (rows) return <li key={i.name}><button type="button" aria-pressed={on} onClick={() => take(i)} className={`flex min-h-16 w-full items-center gap-4 px-2 py-3 text-left transition-colors hover:bg-[var(--card)] ${on ? "bg-[var(--card)] shadow-[inset_4px_0_0_var(--ac)]" : ""}`}>{picture !== "none" && <Photo n={n} all={s.items} className={`h-14 !w-20 shrink-0 ${round}`} />}<span className="min-w-0 flex-1">{word(i, on)}</span></button></li>;
           return (
             <li key={i.name}>
               <button type="button" aria-pressed={on} onClick={() => take(i)} className={`group relative block h-full w-full overflow-hidden text-left ${round} ${skin.item} ${on ? skin.itemOn : ""}`}>
-                {picture !== "none" && <span className={`block overflow-hidden ${skin.item ? "" : round}`}><Photo n={n} name={i.name} className={`${skin.tall} transition-transform duration-500 ease-out group-hover:scale-[1.03]`} /></span>}
+                {picture !== "none" && <span className={`block overflow-hidden ${skin.item ? "" : round}`}><Photo n={n} all={s.items} className={`${skin.tall} transition-transform duration-500 ease-out group-hover:scale-[1.03]`} /></span>}
                 <span className={`block ${skin.over && picture !== "none" ? "py-3" : skin.item ? "p-4" : "pt-3"}`}>{word(i, on)}</span>
               </button>
             </li>
           );
         })}
-      </ul>
+      </ul>}
       {s.button && <Next s={s} id={id} flow={flow} needs={chosen ? "" : "Choose one first."} />}
     </div>
   );
@@ -222,7 +227,7 @@ function Gallery({ s, id, flow }: BlockProps) {
       <Groups groups={groupsOf(s.items)} value={group} onChange={(g) => { setGroup(g); setLarge(null); }} />
       {at && (
         <figure className="enter" key={at.name}>
-          <Photo n={s.items.indexOf(at)} name={at.name} className={`h-72 @2xl:h-[30rem] ${round}`} />
+          <Photo n={s.items.indexOf(at)} all={s.items} className={`h-72 @2xl:h-[30rem] ${round}`} />
           <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <span><span className="block font-semibold">{at.name}</span>{at.note && <span className={`block text-[15px] ${muted}`}>{at.note}</span>}</span>
             <span className="flex flex-wrap gap-2">
@@ -236,7 +241,7 @@ function Gallery({ s, id, flow }: BlockProps) {
         {shown.map((i, n) => (
           <li key={i.name} className={s.variant === "masonry" ? "mb-3 break-inside-avoid" : s.variant === "strip" ? "w-64 shrink-0 snap-start @2xl:w-80" : ""}>
             <button type="button" aria-label={`Open ${i.name}`} aria-pressed={large === n} onClick={() => setLarge(n)} className="group block w-full text-left">
-              <Photo n={s.items.indexOf(i)} name={i.name} className={`${round} transition-opacity group-hover:opacity-85 ${s.variant === "masonry" ? ["h-72", "h-44", "h-56", "h-80"][s.items.indexOf(i) % 4] : s.variant === "strip" ? "h-72" : "aspect-square"}`} />
+              <Photo n={s.items.indexOf(i)} all={s.items} className={`${round} transition-opacity group-hover:opacity-85 ${s.variant === "masonry" ? ["h-72", "h-44", "h-56", "h-80"][s.items.indexOf(i) % 4] : s.variant === "strip" ? "h-72" : "aspect-square"}`} />
               <span className={`mt-1.5 block text-sm group-hover:underline ${muted}`}>{i.name}</span>
             </button>
           </li>
@@ -321,7 +326,7 @@ function Detail({ s, id, flow }: BlockProps) {
   };
   return (
     <div className={s.variant === "split" && picture !== "none" ? "grid items-center gap-6 @2xl:grid-cols-[3fr_2fr] @2xl:gap-10" : "space-y-6"}>
-      <Photo n={source?.items.findIndex((i) => i.name === item.name) ?? 0} name={item.name} className={`h-60 @2xl:h-96 ${round}`} />
+      <Photo n={source?.items.findIndex((i) => i.name === item.name) ?? 0} all={source?.items} className={`h-60 @2xl:h-96 ${round}`} />
       <div>
         {s.title && <p className={`text-[15px] ${muted}`}>{s.title}</p>}
         <h3 className={`[font-family:var(--head)] ${skin.title}`}>{item.name}</h3>
@@ -366,6 +371,8 @@ function Pricing({ s, id, flow }: BlockProps) {
 
 function Tracker({ s, id, flow }: BlockProps) {
   const [at, setAt] = useState(0);
+  const { site } = useLook();
+  if (site) return <div className="space-y-6"><Title s={s} /><SiteSteps site={site} items={s.items} /><Next s={s} id={id} flow={flow} /></div>;
   return (
     <div className="space-y-4">
       <Title s={s} />
@@ -413,6 +420,8 @@ function Dashboard({ s, id, flow }: BlockProps) {
 }
 
 function Words({ s, id, flow }: BlockProps) {
+  const { site } = useLook();
+  if (site && s.variant !== "questions" && s.items.length > 0) return <div className="grid gap-6 @3xl:grid-cols-[1fr_2fr] @3xl:gap-12"><div><Title s={s} /></div><div><SiteWords site={site} items={s.items} /><Next s={s} id={id} flow={flow} /></div></div>;
   return (
     <div className="space-y-3">
       <Title s={s} />

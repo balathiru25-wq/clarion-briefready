@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { list, obj, oneOf, str, type Json } from "@/lib/agent/contract";
 import { Part, PARTS, Theme, THEMES } from "@/lib/state/project";
+import { TRADES } from "./trade";
 import { ACCENTS, CORNERS, KINDS, NAVS, PHOTOS, PICTURES, SIZES, SPACES, STYLES, TONES, TYPES, VARIANTS } from "./layout";
 
 export const LIMITS = { label: 40, quote: 80, bad: 60, why: 120, ask: 120, option: 40, screen: 40, flaws: 8 } as const;
@@ -53,9 +54,10 @@ export const PREVIEW_SCHEMA: Json = obj({
   layout: obj({
     heading: str("what this is in 1 to 3 plain words, such as Court booking. Never a business name"),
     style: oneOf(STYLES, "design direction. editorial = large type and pictures, few boxes. minimal = quiet and spacious. corporate = structured and trustworthy. luxury = few things shown large. playful = bold colour and round shapes. functional = dense, for daily work"),
+    trade: oneOf(TRADES, "the client's line of work; it decides the photos and how the page is put together. cafe also for bakeries, dining = restaurants, freight = logistics, studio = portfolios and creative work, care = health and beauty, stay = rooms and property, drive = vehicles, work = anything else"),
     picture: oneOf(PICTURES, "subject of the drawings that stand in for photos; none when pictures do not help"),
     photo: oneOf(PHOTOS, "natural, gray (black and white) or warm; match the bad text of a flaw about photos"),
-    tone: oneOf(TONES, "background: light, soft (pale green grey), warm (blush sand), vivid (strong yellow), dark (near black), ink (deep navy)"),
+    tone: oneOf(TONES, "background: light, soft (pale green grey), warm (blush sand), vivid (strong yellow), dark (near black), ink (deep navy), stone (light warm grey), forest (deep green)"),
     accent: oneOf(ACCENTS, "button colour"),
     type: oneOf(TYPES, "lettering"),
     corners: oneOf(CORNERS, "corners"),

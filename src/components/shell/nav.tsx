@@ -2,7 +2,7 @@
 import type { ComponentProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, GitCompareArrows, History, LayoutDashboard, ListChecks, MessagesSquare, ScanSearch, Wrench } from "lucide-react";
+import { FileText, GitCompareArrows, History, LayoutDashboard, ListChecks, MessageSquareX, MessagesSquare, Wrench } from "lucide-react";
 import { DEMO_ID, inDemo } from "@/lib/demo/mode";
 import { currentUi } from "@/lib/store/ui";
 
@@ -10,7 +10,7 @@ export const SECTIONS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "requirements", label: "Request", icon: ListChecks },
   { id: "clarifications", label: "Questions", icon: MessagesSquare },
-  { id: "preview", label: "Review", icon: ScanSearch },
+  { id: "preview", label: "Not That!", icon: MessageSquareX },
   { id: "brief", label: "Brief", icon: FileText },
   { id: "alignment", label: "Check my understanding", icon: GitCompareArrows },
   { id: "engineering", label: "Engineering", icon: Wrench },

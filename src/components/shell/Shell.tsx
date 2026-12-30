@@ -130,7 +130,7 @@ const isMore = (path: string) => PAGES.slice(3).some((p) => isCurrent(path, p.hr
 export function MoreLinks({ path }: { path: string }) {
   return (
     <>
-      {PAGES.slice(2).map((p) => <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={menuItem}><p.icon className="size-4 text-muted" aria-hidden /> {p.label}</NavLink>)}
+      {PAGES.slice(3).map((p) => <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={menuItem}><p.icon className="size-4 text-muted" aria-hidden /> {p.label}</NavLink>)}
       <Link href="/settings" className={menuItem}><Settings className="size-4 text-muted" aria-hidden /> Settings</Link>
       <DemoLink plain newTab className={menuItem} />
     </>

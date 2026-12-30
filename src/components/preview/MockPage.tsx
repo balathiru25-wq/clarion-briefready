@@ -186,7 +186,7 @@ export function BadVersion({ layout, ...props }: Props & { surface: Preview["sur
       <div className="@container space-y-6">
         <div className="overflow-clip rounded-lg border border-line">
           <div className="flex items-start gap-3 bg-[#141519] px-4 py-2.5 text-sm leading-snug text-white"><Badge>?</Badge><p className="self-center"><span className="font-semibold">Tap to correct an assumption.</span> This is an early version, not the final design. Pictures, names and details are examples.</p></div>
-          <Composed layout={layout} flaws={flaws} order={props.order} {...rest} />
+          <Composed layout={layout} website={props.surface === "page"} flaws={flaws} order={props.order} {...rest} />
         </div>
         {others.length > 0 && (
           <section>

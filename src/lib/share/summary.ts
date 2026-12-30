@@ -2,6 +2,7 @@
 import { topicKey } from "@/lib/agent/check";
 import { isSettled } from "@/lib/preview/apply";
 import type { Flaw, Message, Project, Proposal } from "@/lib/state/project";
+import { layoutOf } from "@/lib/preview/adapt";
 import { clashes } from "@/lib/validation/money";
 import { isForeign, isOldReply } from "./read";
 import { isPreviewReply, plain, replyLines } from "./reply";
@@ -19,7 +20,7 @@ export interface Reviewed {
 export interface Review { message: Message; old: boolean; items: Reviewed[]; open: string[]; also: string }
 
 function where(p: Project, f: Flaw): string {
-  for (const x of p.preview?.layout?.screens ?? []) for (const s of x.sections) if (s.flaws.includes(f.id)) return [x.name, s.title].filter(Boolean).join(", ");
+  for (const x of layoutOf(p)?.screens ?? []) for (const s of x.sections) if (s.flaws.includes(f.id)) return [x.name, s.title].filter(Boolean).join(", ");
   return f.screen ?? "";
 }
 
