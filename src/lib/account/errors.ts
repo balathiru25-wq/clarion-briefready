@@ -1,4 +1,7 @@
 // Firebase error codes in plain words. Wrong email and wrong password read the same, so nobody can test which emails exist.
+const SETUP = "Accounts are not working on this site right now. Your work is safe in this browser, and you can continue as a guest.";
+/** What only the person running the site can solve. The visitor gets a way on, and the reason goes to the browser's console. */
+const FOR_OWNER = ["auth/operation-not-allowed", "auth/unauthorized-domain", "auth/api-key-not-valid.-please-pass-a-valid-api-key.", "auth/invalid-api-key", "auth/configuration-not-found"];
 const MESSAGES: Record<string, string> = {
   "auth/invalid-credential": "That email and password do not match an account.",
   "auth/wrong-password": "That password is not right.",
@@ -15,14 +18,18 @@ const MESSAGES: Record<string, string> = {
   "auth/user-mismatch": "That is a different Google account. Choose the one you signed in with.",
   "auth/requires-recent-login": "For safety, sign out, sign in again and retry.",
   "auth/user-token-expired": "You have been signed out. Sign in again.",
-  "auth/operation-not-allowed": "This way of signing in is not turned on in the Firebase console yet.",
-  "auth/unauthorized-domain": "This web address is not on the authorised domains list in the Firebase console.",
-  "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "The Firebase API key is not valid. Check the values in .env.local.",
-  "auth/invalid-api-key": "The Firebase API key is not valid. Check the values in .env.local.",
-  "auth/configuration-not-found": "Sign-in is not set up in this Firebase project. Turn on Authentication in the Firebase console.",
+  "auth/operation-not-allowed": "This way of signing in is not available yet. Try the other one, or continue as a guest.",
+  "auth/unauthorized-domain": "Google sign-in is not available at this web address yet. Use your email and a password, or continue as a guest.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.": SETUP,
+  "auth/invalid-api-key": SETUP,
+  "auth/configuration-not-found": SETUP,
   "auth/web-storage-unsupported": "This browser blocks the storage that sign-in needs. Allow cookies and site data for this page.",
+  "auth/operation-not-supported-in-this-environment": "Google sign-in does not work inside this app's browser. Open the page in Chrome or Safari, or use your email.",
+  "auth/missing-email": "Enter your email address.",
+  "auth/missing-password": "Enter your password.",
+  "auth/timeout": "Signing in took too long. Check your connection and try again.",
   "auth/internal-error": "The sign-in service had a problem. Check your internet and try again.",
-  "permission-denied": "The database refused this. Publish firestore.rules in the Firebase console, or sign in again.",
+  "permission-denied": "Your account refused this. Sign in again. If it keeps happening, continue as a guest, and your work stays in this browser.",
   unavailable: "The database could not be reached. Check your connection and try again.",
 };
 const CANCELLED = ["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"];
@@ -33,6 +40,7 @@ const codeOf = (err: unknown) => String((err as { code?: unknown } | null)?.code
 export function accountError(err: unknown): string | null {
   const code = codeOf(err);
   if (CANCELLED.includes(code)) return null;
+  if (FOR_OWNER.includes(code)) console.warn(`[sign-in] ${code}. See docs/FIREBASE_SETUP.md`);
   // The code for signing in loads when it is first needed, which fails when the connection does.
   if (/ChunkLoadError|Failed to (load|fetch)|dynamically imported module/i.test(String(err))) return "Part of the page could not be loaded. Check your connection and reload the page.";
   return MESSAGES[code] ?? "Something went wrong. Try again.";

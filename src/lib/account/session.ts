@@ -3,7 +3,9 @@
 import { useSyncExternalStore } from "react";
 import type { User } from "firebase/auth";
 import { accountsConfigured } from "@/lib/firebase/config";
-import { actions as projects, enterAccount, leaveAccount, SESSION_HINT, setPreferences } from "@/lib/store/store";
+import { inDemo } from "@/lib/demo/mode";
+import { SESSION_HINT } from "@/lib/store/keys";
+import { actions as projects, enterAccount, leaveAccount, setPreferences } from "@/lib/store/store";
 import { toPreferences } from "./preferences";
 import { EMPTY_PROFILE, MAX_MEMORIES, type Memory, type Profile } from "./profile";
 
@@ -39,6 +41,12 @@ function rememberSession(uid: string | null) {
   }
 }
 
+const SLOW_PROFILE = 12_000;
+const inTime = <T,>(work: Promise<T>, ms: number) => new Promise<T>((resolve, reject) => {
+  const timer = setTimeout(() => reject({ code: "auth/timeout" }), ms);
+  work.then(resolve, reject).finally(() => clearTimeout(timer));
+});
+
 async function onUser(user: User | null) {
   if (!user) {
     rememberSession(null);
@@ -60,32 +68,36 @@ async function onUser(user: User | null) {
   set({ ...(entering ? { ...signedOut } : {}), status: "member", user: details });
   if (!entering) return;
   rememberSession(user.uid);
-  const { cloudFor } = await load();
+  // A page that could not be loaded must not leave someone looking at "Opening your account" for good.
+  const loaded = await load().catch(() => null);
   if (account.user?.uid !== user.uid) return;
+  if (!loaded) return set({ profileState: "failed" });
+  const { cloudFor } = loaded;
   // After the link in the email is opened, the saved sign-in can still say "not verified" for up to an hour, and the database would refuse everything.
-  const claims = await user.getIdTokenResult().then((t) => t.claims, () => null);
-  if (claims && claims.email_verified !== true) await user.getIdToken(true).catch(() => undefined);
+  const claims = await inTime(user.getIdTokenResult(), SLOW_PROFILE).then((t) => t.claims, () => null);
+  if (claims && claims.email_verified !== true) await inTime(user.getIdToken(true), SLOW_PROFILE).catch(() => undefined);
   if (account.user?.uid !== user.uid) return;
   void enterAccount(user.uid, cloudFor(user));
   await reloadProfile();
 }
 
 const RETURN_TO = "briefready.return";
+const WORKSPACE = "/workspace";
 /** Remembers the page someone was on when they chose to sign in. */
 export function comeBackHere() {
   try {
     sessionStorage.setItem(RETURN_TO, window.location.pathname);
   } catch {
-    // They land on the home page instead.
+    // They land in the workspace instead.
   }
 }
 export function returnPath(): string {
   try {
-    const path = sessionStorage.getItem(RETURN_TO) ?? "/";
+    const path = sessionStorage.getItem(RETURN_TO) ?? WORKSPACE;
     setTimeout(() => sessionStorage.removeItem(RETURN_TO), 2_000); // used once, but React may ask twice
-    return /^\/(?!\/)/.test(path) ? path : "/";
+    return /^\/(?!\/|\\|sign-|forgot|demo)./.test(path) ? path : WORKSPACE;
   } catch {
-    return "/";
+    return WORKSPACE;
   }
 }
 
@@ -94,8 +106,7 @@ export async function reloadProfile() {
   if (!uid) return;
   set({ profileState: "loading" });
   try {
-    const { loadProfile } = await load();
-    const found = await loadProfile(uid);
+    const found = await inTime(load().then(({ loadProfile }) => loadProfile(uid)), SLOW_PROFILE);
     if (account.user?.uid !== uid) return;
     set({ profile: found.profile ?? { ...EMPTY_PROFILE, name: account.user.name.slice(0, 80) }, memories: found.memories, profileState: "ready" });
   } catch {
@@ -106,6 +117,7 @@ export async function reloadProfile() {
 
 function start() {
   started = true;
+  if (inDemo()) return set(signedOut); // the example never opens an account
   if (!accountsConfigured) return leaveAccount({ forget: false });
   load()
     .then(async ({ auth }) => {

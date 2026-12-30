@@ -40,7 +40,14 @@ const wrongMeans = (code: string) => (err: { code?: string }) => {
 };
 
 export const signIn = (email: string, password: string) => signInWithEmailAndPassword(auth, email.trim(), password).catch(wrongMeans("auth/invalid-credential"));
-export const signInWithGoogle = () => signInWithPopup(auth, new GoogleAuthProvider());
+/** Always asks which account. Otherwise Google quietly picks the last one, and nobody could switch after signing out. */
+const google = () => {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  return provider;
+};
+// A window and not a redirect: the sign-in page is on Firebase's address, and browsers that separate storage between sites lose the answer on the way back.
+export const signInWithGoogle = () => signInWithPopup(auth, google());
 export const sendVerification = () => withReturnLink((s) => sendEmailVerification(current(), s));
 
 /** Returns false when the account was made but the email could not be sent, so the page can offer to send it again. */

@@ -225,7 +225,7 @@ function SignOut() {
   const router = useRouter();
   const { busy, error, run } = useTask();
   const [unsaved, setUnsaved] = useState(false);
-  const leave = (evenIfUnsaved: boolean) => void run(async () => ((await signOut(evenIfUnsaved)) ? router.push("/") : setUnsaved(true)));
+  const leave = (evenIfUnsaved: boolean) => void run(async () => ((await signOut(evenIfUnsaved)) ? router.push("/workspace") : setUnsaved(true)));
   return (
     <div className="space-y-3">
       {unsaved ? (
@@ -263,7 +263,7 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (hasPassword && !password) return setError("Enter your password to confirm.");
-        void run(() => deleteAccount(hasPassword ? password : null)).then((ok) => ok && router.push("/"));
+        void run(() => deleteAccount(hasPassword ? password : null)).then((ok) => ok && router.push("/workspace"));
       }}
     >
       <div>

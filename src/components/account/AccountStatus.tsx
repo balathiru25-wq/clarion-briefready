@@ -1,4 +1,5 @@
 "use client";
+import { inDemo } from "@/lib/demo/mode";
 import Link from "next/link";
 import { comeBackHere, useAccount } from "@/lib/account/session";
 import { useStore } from "@/lib/store/store";
@@ -14,17 +15,18 @@ export function StorageNote() {
   if (status === "off") return <p>Projects are stored in this browser only.</p>;
   return (
     <p>
-      Projects are stored in this browser only.{" "}
-      <Link href={status === "unverified" ? "/sign-in" : "/sign-up"} className="font-medium text-accent-ink underline-offset-4 hover:underline">{status === "unverified" ? "Confirm your email" : "Create a free account"}</Link> to keep them.
+      Your projects are saved in this browser.{" "}
+      <Link href={status === "unverified" ? "/sign-in" : "/sign-up"} className="font-medium text-accent-ink underline-offset-4 hover:underline">{status === "unverified" ? "Confirm your email" : "Create a free account"}</Link> to access them on other devices.
     </p>
   );
 }
 
 export function SignInToShare() {
   const { status } = useAccount();
+  if (inDemo()) return <p className="text-sm text-muted">In your own projects, an account also lets you send this as a link the client can answer.</p>;
   return (
     <p className="rounded-lg bg-accent-tint px-3 py-2.5 text-[15px]">
-      <Link href="/sign-in" onClick={comeBackHere} className="font-medium text-accent-ink underline underline-offset-4">{status === "unverified" ? "Confirm your email" : "Sign in"}</Link> to send the client a link to this preview. Your project comes with you.
+      <Link href="/sign-in" onClick={comeBackHere} className="font-medium text-accent-ink underline underline-offset-4">{status === "unverified" ? "Confirm your email" : "Sign in"}</Link> to send your client a link they can answer. The link belongs to an account, so only you can change what it shows. Your work here is kept and comes with you.
     </p>
   );
 }

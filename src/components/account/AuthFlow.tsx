@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
+import { UserRound } from "lucide-react";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { emailProblem, passwordProblem } from "@/lib/account/errors";
 import { refreshUser, reloadProfile, returnPath, signOut, updateProfile, useAccount, type Account } from "@/lib/account/session";
@@ -31,18 +32,49 @@ export function AuthFlow({ mode }: { mode: AuthMode }) {
         <p className="mt-3 text-base leading-relaxed text-muted">
           This copy of Brief Ready has no Firebase settings. The steps are in <code className="text-ink">docs/FIREBASE_SETUP.md</code>. Until then you can use everything as a guest, and your projects stay in this browser.
         </p>
-        <Link href="/" className={`${textLink} mt-4`}>Continue as a guest</Link>
+        <GuestWay />
       </>
     );
   }
-  if (account.status === "loading" || done) return <p role="status" className="text-[15px] text-muted">Checking your sign-in</p>;
+  if (account.status === "loading" || done) return <Wait>Checking your sign-in</Wait>;
   if (account.status === "unverified") return <Verify email={account.user!.email} unsent={unsent} onSent={() => setUnsent(false)} />;
   if (account.status === "member") {
-    if (account.profileState === "loading") return <p role="status" className="text-[15px] text-muted">Opening your account</p>;
+    if (account.profileState === "loading") return <Wait>Opening your account</Wait>;
     if (account.profileState === "failed") return <ProfileFailed />;
     return <Welcome account={account} />;
   }
   return mode === "forgot" ? <Forgot /> : <Credentials key={mode} mode={mode} onUnsent={() => setUnsent(true)} />;
+}
+
+/** Work without an account, said as plainly as the other ways in. */
+function GuestWay() {
+  return (
+    <div className="mt-6 border-t border-line pt-6">
+      <Link href="/workspace" className={`${buttonClass()} ${fullButton}`}><UserRound className="size-4" aria-hidden /> Continue as Guest</Link>
+      <p className="mt-2 text-sm leading-relaxed text-muted">No account required. Your projects are saved in this browser, and move with you if you create an account later.</p>
+    </div>
+  );
+}
+
+const SLOW = 7_000;
+/** Nobody is left waiting without a way on. */
+function Wait({ children }: { children: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <>
+      <p role="status" className="text-[15px] text-muted">{slow ? "This is taking longer than usual. Your work is safe in this browser." : children}</p>
+      {slow && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button variant="primary" onClick={() => window.location.reload()}>Try again</Button>
+          <Link href="/workspace" className={buttonClass()}>Go to my workspace</Link>
+        </div>
+      )}
+    </>
+  );
 }
 
 export function ErrorNote({ children }: { children: string }) {
@@ -52,10 +84,10 @@ export function ErrorNote({ children }: { children: string }) {
 export function ProfileFailed() {
   return (
     <div className="space-y-4">
-      <ErrorNote>Your profile could not be loaded. Check your connection. If this is a new Firebase project, publish firestore.rules first.</ErrorNote>
+      <ErrorNote>Your profile could not be loaded. Check your connection and try again. Your projects are not affected.</ErrorNote>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button onClick={() => void reloadProfile()}>Try again</Button>
-        <Link href="/" className={textLink}>Go to my projects</Link>
+        <Link href="/workspace" className={textLink}>Go to my workspace</Link>
       </div>
     </div>
   );
@@ -123,6 +155,7 @@ function Credentials({ mode, onUnsent }: { mode: "sign-in" | "sign-up"; onUnsent
           </>
         )}
       </div>
+      <GuestWay />
     </>
   );
 }
@@ -226,6 +259,7 @@ function Welcome({ account }: { account: Account }) {
         <Field label="What do you do?" list="roles" maxLength={80} value={role} disabled={busy} placeholder="Web developer" onChange={(e) => setRole(e.target.value)} hint="Helps the AI make sensible choices for your kind of work" />
         <datalist id="roles">{ROLES.map((r) => <option key={r} value={r} />)}</datalist>
         <ErrorNote>{error}</ErrorNote>
+        {error && <Link href="/workspace" className={textLink}>Go on without saving this</Link>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="primary" disabled={busy} className="sm:min-h-11">Save and continue</Button>
           <Button variant="ghost" disabled={busy} className="sm:min-h-11" onClick={() => void run(() => updateProfile({ onboarded: true }))}>Skip</Button>
