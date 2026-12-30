@@ -1,4 +1,5 @@
 "use client";
+import { inDemo } from "@/lib/demo/mode";
 import { briefProblem } from "@/lib/agent/propose";
 import { Download, Plus, Printer, X } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -40,7 +41,7 @@ export function BriefView({ project, busy }: { project: Project; busy?: Busy }) 
     <div className="mx-auto max-w-[820px] px-4 pt-6 pb-16 sm:px-8 sm:pt-8 print:max-w-none print:p-0">
       <div className="mb-5 print:hidden">
           <div className="flex flex-wrap gap-2">
-            {project.revision > 0 && (!brief || stale || (brief.by === "evidence" && briefProblem(project) === null)) && (
+            {project.revision > 0 && (!brief || stale || (brief.by === "evidence" && briefProblem(project) === null && !inDemo())) && (
               <Button variant="primary" disabled={Boolean(busy)} onClick={() => actions.writeBrief(project.id)}>
                 {!brief ? "Write the brief" : stale ? "Update the brief" : "Improve with AI"}
               </Button>

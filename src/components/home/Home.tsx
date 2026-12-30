@@ -18,7 +18,6 @@ import { actions, useStore } from "@/lib/store/store";
 import { useUi } from "@/lib/store/ui";
 import { ago } from "@/lib/time";
 import { NewRequest } from "./NewRequest";
-import { MarkedLetter } from "./MarkedLetter";
 
 export function Home() {
   const { ready, projects } = useStore();
@@ -32,26 +31,19 @@ export function Home() {
 function FirstVisit({ hasOld }: { hasOld: boolean }) {
   const { status } = useAccount();
   return (
-    <div className="mx-auto grid w-full max-w-[1400px] lg:min-h-[calc(100dvh-7.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)]">
-      <div className="flex min-w-0 flex-col justify-center px-4 pt-6 pb-10 sm:px-8 lg:py-12 lg:pl-14">
-        <div className="w-full max-w-[680px]">
+    <div className="mx-auto w-full max-w-[744px] px-4 pt-8 pb-14 sm:px-8 sm:pt-[9vh]">
           <h1 className="text-[30px] leading-[1.12] font-semibold tracking-[-0.03em] sm:text-[42px]">What did your client ask for?</h1>
           <p className="mt-3 mb-6 max-w-[54ch] text-base leading-relaxed text-muted sm:text-[17px]">
             Paste their message. You get what they confirmed, what is vague, what to ask, and a brief where every line points back to their words.
           </p>
-          <DemoLink className="-mt-2 mb-6">Watch how it works</DemoLink>
           <Recover />
           <NewRequest />
           <p className="mt-8 text-sm leading-relaxed text-muted">
-            {status === "guest" && <>No account needed. Your work stays in this browser until you <Link href="/sign-up" className="font-medium text-accent-ink underline-offset-4 hover:underline">create a free one</Link>. </>}
+            {status === "guest" && <>Your projects are saved in this browser. <Link href="/sign-up" className="font-medium text-accent-ink underline-offset-4 hover:underline">Create an account</Link> to access them on other devices. </>}
             {hasOld && <NavLink href="/projects" className="font-medium text-accent-ink underline-offset-4 hover:underline">See archived and deleted projects</NavLink>}{" "}
             <Link href="/privacy" className="font-medium text-accent-ink underline-offset-4 hover:underline">What happens to client messages</Link>
           </p>
-        </div>
-      </div>
-      <div className="flex items-center border-line px-4 pb-10 max-lg:border-t max-lg:pt-8 sm:px-8 lg:bg-raised lg:px-12 lg:py-12">
-        <MarkedLetter />
-      </div>
+          <DemoLink plain newTab className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent-ink underline-offset-4 hover:underline" />
     </div>
   );
 }
@@ -193,7 +185,7 @@ function Desk({ projects }: { projects: Project[] }) {
           )}
           {!member && account.status === "guest" && (
             <section className="text-sm leading-relaxed text-muted">
-              <p>Your projects are in this browser only. A free account keeps them safe, opens them on other devices and lets you send clients a preview link.</p>
+              <p>Your projects are saved in this browser. Create an account to access them on other devices and to send clients a link.</p>
               <Link href="/sign-up" className="mt-1 inline-flex min-h-11 items-center font-medium text-accent-ink hover:underline">Create a free account</Link>
             </section>
           )}

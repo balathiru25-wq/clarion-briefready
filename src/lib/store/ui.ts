@@ -1,6 +1,7 @@
 "use client";
 // How this person has arranged the app. Layout choices stay in this browser. What is open right now is not saved.
 import { useSyncExternalStore } from "react";
+import { inDemo } from "@/lib/demo/mode";
 import type { NoticeKind } from "@/lib/agent/events";
 
 const KEY = "briefready.ui.v1";
@@ -37,6 +38,7 @@ let started = false;
 const listeners = new Set<() => void>();
 
 function persist() {
+  if (inDemo()) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.keys(saved).map((k) => [k, ui[k as keyof Saved]]))));
   } catch {
@@ -52,6 +54,7 @@ export function setUi(patch: Partial<Ui>) {
 
 function start() {
   started = true;
+  if (inDemo()) return setUi({ ready: true });
   let found: Partial<Saved> = {};
   try {
     found = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Saved>;

@@ -78,8 +78,8 @@ export function RequirementsView({ project, busy }: { project: Project; busy?: B
   const toggle = (id: typeof side, label: string) => <button key={id} type="button" aria-pressed={side === id} onClick={() => setSide(id)} className={`min-h-11 flex-1 rounded-md text-sm font-medium ${side === id ? "bg-raised shadow-sm" : "text-muted"}`}>{label}</button>;
 
   return (
-    <Page width="full" title="Requirements" intro={`Every point rests on ${clientMessages(project).some((m) => m.notes) ? "your notes or the client's own words" : "the client's own words"}. Press one to see where it came from.`}>
-      <div className="mb-4 flex gap-0.5 rounded-lg bg-panel p-0.5 @4xl:hidden">{toggle("points", "Requirements")}{toggle("words", "Client's words")}</div>
+    <Page width="full" title="Request" intro={`Every point rests on ${clientMessages(project).some((m) => m.notes) ? "your notes or the client's own words" : "the client's own words"}. Press one to see where it came from.`}>
+      <div className="mb-4 flex gap-0.5 rounded-lg bg-panel p-0.5 @4xl:hidden">{toggle("points", "What it says")}{toggle("words", "Client's words")}</div>
       <div className="grid items-start gap-x-10 gap-y-8 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <section aria-label="What the client wrote" className={`min-w-0 @4xl:sticky @4xl:top-20 @4xl:block @4xl:max-h-[calc(100dvh-6.5rem)] @4xl:overflow-y-auto @4xl:pr-4 ${side === "words" ? "" : "hidden"}`}>
           <Messages messages={clientMessages(project)} large />

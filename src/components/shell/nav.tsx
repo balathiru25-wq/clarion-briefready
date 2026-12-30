@@ -2,20 +2,23 @@
 import type { ComponentProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Ban, FileText, GitCompareArrows, History, LayoutDashboard, ListChecks, MessagesSquare, Wrench } from "lucide-react";
+import { FileText, GitCompareArrows, History, LayoutDashboard, ListChecks, MessagesSquare, ScanSearch, Wrench } from "lucide-react";
+import { DEMO_ID, inDemo } from "@/lib/demo/mode";
 import { currentUi } from "@/lib/store/ui";
 
 export const SECTIONS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "requirements", label: "Requirements", icon: ListChecks },
-  { id: "alignment", label: "Alignment", icon: GitCompareArrows },
-  { id: "clarifications", label: "Clarifications", icon: MessagesSquare },
-  { id: "preview", label: "Not That! preview", icon: Ban },
+  { id: "requirements", label: "Request", icon: ListChecks },
+  { id: "clarifications", label: "Questions", icon: MessagesSquare },
+  { id: "preview", label: "Review", icon: ScanSearch },
+  { id: "brief", label: "Brief", icon: FileText },
+  { id: "alignment", label: "Check my understanding", icon: GitCompareArrows },
   { id: "engineering", label: "Engineering", icon: Wrench },
-  { id: "brief", label: "Project brief", icon: FileText },
   { id: "history", label: "History", icon: History },
 ] as const;
 export type SectionId = (typeof SECTIONS)[number]["id"];
+/** Useful now and then, so they wait under "More" and the four steps stay in view. */
+export const MORE: readonly SectionId[] = ["alignment", "engineering", "history"];
 
 const isSection = (id: string | undefined): id is SectionId => SECTIONS.some((s) => s.id === id);
 function parse(path: string): { projectId: string | null; section: SectionId } {
@@ -41,6 +44,13 @@ export const bindRouter = (to: (path: string) => void) => {
 
 /** Everything under /projects is one page, so moving around in it needs no request and also works offline. */
 export function navigate(path: string) {
+  // The example shows the same sections on its own page.
+  if (inDemo()) {
+    const { projectId, section } = parse(path);
+    if (projectId) window.location.hash = section;
+    else window.location.assign(path);
+    return;
+  }
   if (/^\/projects(\/|$)/.test(window.location.pathname) && /^\/projects(\/|$)/.test(path)) {
     if (path !== window.location.pathname) window.history.pushState(null, "", path);
     window.scrollTo(0, 0);
@@ -49,7 +59,7 @@ export function navigate(path: string) {
 
 /** Opens a section of the project on screen. */
 export const go = (section: SectionId) => {
-  const { projectId } = currentRoute();
+  const projectId = inDemo() ? DEMO_ID : currentRoute().projectId;
   if (projectId) navigate(sectionPath(projectId, section));
 };
 

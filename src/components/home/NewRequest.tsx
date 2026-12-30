@@ -54,8 +54,8 @@ export function NewRequest({ rows = 5 }: { rows?: number }) {
       <div className="mt-2 flex flex-wrap items-center gap-x-1">
         <input ref={file} type="file" accept=".txt,.md,.eml,.csv,text/plain" aria-label="Choose a text file" className="hidden" onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ""; }} />
         <button type="button" className={`${extra} -ml-2.5`} onClick={() => file.current?.click()}><FileText className="size-4" aria-hidden /> Add an email or text file</button>
-        {!showReading && <button type="button" className={extra} onClick={() => setAdding(true)}><MessageSquarePlus className="size-4" aria-hidden /> Add your own reading</button>}
-        <button type="button" className={extra} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}><SlidersHorizontal className="size-4" aria-hidden /> How the agent works</button>
+        {!showReading && <button type="button" className={`${extra} max-sm:-ml-2.5`} onClick={() => setAdding(true)}><MessageSquarePlus className="size-4" aria-hidden /> Add your own reading</button>}
+        <button type="button" className={`${extra} max-sm:-ml-2.5`} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}><SlidersHorizontal className="size-4" aria-hidden /> How the agent works</button>
       </div>
       {problem && <p role="alert" className="mt-1 text-sm text-warn">{problem}</p>}
       {showReading && (

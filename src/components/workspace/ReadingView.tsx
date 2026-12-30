@@ -39,7 +39,7 @@ export function ReadingView({ project, busy }: { project: Project; busy?: Busy }
   const rows = open.length + (project.interpretation ? matches.length : 0);
 
   return (
-    <Page title="Alignment" intro="Write what you plan to deliver, in your own words. It is compared with what the client said, and never treated as something they confirmed.">
+    <Page title="Check my understanding" intro="Write what you plan to deliver, in your own words. It is compared with what the client said, and never treated as something they confirmed.">
       <Composer
         key={project.interpretation}
         initial={project.interpretation}

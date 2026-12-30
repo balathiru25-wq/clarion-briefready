@@ -31,7 +31,7 @@ export function ClarificationsView({ project, busy }: { project: Project; busy?:
   const closed = project.questions.filter((q) => q.status !== "open");
   const earlier = project.messages.length - RECENT;
   return (
-    <Page width="full" title="Clarifications" intro="Ask once, ask what matters, and keep the client's answers with the questions.">
+    <Page width="full" title="Questions" intro="Ask once, ask what matters, and keep the client's answers with the questions.">
       {busy && <div className="mb-6"><Working projectId={project.id} busy={busy} /></div>}
       {!busy && project.pending && <div className="mb-6"><Unread project={project} /></div>}
       <ReviewSummary project={project} />

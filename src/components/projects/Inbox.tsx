@@ -62,7 +62,7 @@ export function Inbox() {
   const select = "min-h-11 rounded-lg border border-line bg-raised px-2.5 text-sm sm:min-h-9";
 
   return (
-    <Page title="Projects" actions={<NavLink href="/" className={buttonClass("primary")}><Plus className="size-4" /> New project</NavLink>}>
+    <Page title="Projects" actions={<NavLink href="/workspace" className={buttonClass("primary")}><Plus className="size-4" /> New project</NavLink>}>
       <div className="flex flex-wrap gap-1 border-b border-line pb-3" role="group" aria-label="Show">
         {FILTERS.map((f) => {
           const count = projects.filter(inside[f.id]).length;

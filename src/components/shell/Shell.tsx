@@ -2,13 +2,15 @@
 import { Suspense, useEffect, type ReactNode } from "react";
 import { MotionConfig } from "motion/react";
 import { useRouter } from "next/navigation";
-import { Activity, Briefcase, FolderKanban, House, MessageSquareText, Minimize2, X } from "lucide-react";
+import { Activity, Briefcase, Ellipsis, FolderKanban, House, MessageSquareText, Minimize2, Settings, X } from "lucide-react";
 import Link from "next/link";
+import { DemoLink } from "@/components/demo/DemoLink";
 import { Button, buttonClass, IconButton } from "@/components/ui/Button";
+import { menuItem, Popover } from "@/components/ui/Popover";
 import { Skeleton } from "@/components/ui/Working";
 import { comeBackHere, useAccount } from "@/lib/account/session";
 import { useOnline } from "@/lib/store/online";
-import { actions, useStore } from "@/lib/store/store";
+import { actions, holdsExample, useStore } from "@/lib/store/store";
 import { currentUi, setUi, useUi } from "@/lib/store/ui";
 import { Assistant } from "./Assistant";
 import { Boundary } from "./Boundary";
@@ -20,12 +22,12 @@ import { SelectionMenu } from "./SelectionMenu";
 import { TopNav } from "./TopNav";
 
 export const PAGES = [
-  { href: "/", label: "Home", icon: House },
+  { href: "/workspace", label: "Home", icon: House },
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/portfolio", label: "Portfolio", icon: Briefcase },
   { href: "/activity", label: "AI activity", icon: Activity },
 ] as const;
-export const isCurrent = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+export const isCurrent = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 
 /** The address is only known in the browser for a project page, so the frame shows first and fills in. */
 export function Shell({ children }: { children: ReactNode }) {
@@ -52,6 +54,10 @@ function Frame({ children }: { children: ReactNode }) {
   const project = projects.find((p) => p.id === projectId && !p.shelf.deletedAt);
 
   useEffect(() => bindRouter((to) => router.push(to)), [router]);
+  // The example and real work never share a page. A new page reads the real projects.
+  useEffect(() => {
+    if (holdsExample()) window.location.reload();
+  }, []);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
@@ -71,11 +77,11 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
       <a href="#main" className="sr-only z-50 rounded-lg bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to the page</a>
-      {!wide && <TopNav />}
+      {!wide && <TopNav path={path} assistant={ui.assistant} />}
       <Banners projectId={project?.id} />
       <div className="flex">
         {project && !wide && <ProjectNav project={project} />}
-        <main id="main" tabIndex={-1} data-askable className="@container min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none">
+        <main id="main" tabIndex={-1} data-askable className="@container min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none md:pb-0">
           <Boundary key={path} title="This page hit a problem">{children}</Boundary>
         </main>
         {ui.assistant && <Boundary title="The assistant hit a problem"><Assistant /></Boundary>}
@@ -93,23 +99,40 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
+/** The same places as in the top bar, within reach of a thumb. Only on phones. */
 function BottomNav({ path, assistant }: { path: string; assistant: boolean }) {
   const item = "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium";
   const link = (p: (typeof PAGES)[number]) => (
     <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={`${item} ${isCurrent(path, p.href) ? "text-accent-ink" : "text-muted"}`}>
-      <p.icon className="size-5" aria-hidden /> {p.href === "/activity" ? "Activity" : p.label}
+      <p.icon className="size-5" aria-hidden /> {p.label}
     </NavLink>
   );
   return (
-    <nav aria-label="Main" className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-raised px-1 pb-[env(safe-area-inset-bottom)] print:hidden ${assistant ? "max-xl:hidden" : ""}`}>
-      <div className="mx-auto flex max-w-[720px]">
+    <nav aria-label="Main" className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-raised px-1 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden ${assistant ? "max-xl:hidden" : ""}`}>
+      <div className="flex">
       {PAGES.slice(0, 2).map(link)}
       <button type="button" aria-pressed={assistant} title="Ask AI (Ctrl /)" onClick={() => setUi({ assistant: !assistant })} className={`${item} ${assistant ? "text-accent-ink" : "text-muted"}`}>
         <MessageSquareText className="size-5" aria-hidden /> Ask AI
       </button>
-      {[PAGES[3], PAGES[2]].map(link)}
+      <div className="min-w-0 flex-1 [&>div]:h-full">
+        <Popover label="More" className="top-auto! right-0 bottom-full mb-2 w-60 p-1.5" button={(p) => <button type="button" className={`${item} w-full ${isMore(path) ? "text-accent-ink" : "text-muted"}`} {...p}><Ellipsis className="size-5" aria-hidden /> More</button>}>
+          {(close) => <div onClick={close}><MoreLinks path={path} /></div>}
+        </Popover>
+      </div>
       </div>
     </nav>
+  );
+}
+
+const isMore = (path: string) => PAGES.slice(2).some((p) => isCurrent(path, p.href)) || path === "/settings";
+/** Pages that are useful now and then. They stay out of the main bar. */
+export function MoreLinks({ path }: { path: string }) {
+  return (
+    <>
+      {PAGES.slice(2).map((p) => <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={menuItem}><p.icon className="size-4 text-muted" aria-hidden /> {p.label}</NavLink>)}
+      <Link href="/settings" className={menuItem}><Settings className="size-4 text-muted" aria-hidden /> Settings</Link>
+      <DemoLink plain newTab className={menuItem} />
+    </>
   );
 }
 

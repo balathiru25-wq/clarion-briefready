@@ -33,13 +33,13 @@
   color-scheme: light;
   --page: #fbf7ef;
   --panel: #f1eadc;
-  --raised: #fffdf8;
+  --raised: #fffefa;
   --line: #e2d8c5;
   --ink: #1f1b16;
   --muted: #665d50;
   --accent: #1e5b4f;
   --accent-hover: #17483f;
-  --on-accent: #fffdf8;
+  --on-accent: #fffefa;
   --accent-ink: #1e5b4f;
   --accent-tint: #e3eee8;
   --good: #3f6212;
@@ -50,7 +50,7 @@
   --bad-tint: #fae8e4;
   --mark: #ffe27a;
   --on-mark: #1f1b16;
-  --vague: #c47a00;
+  --vague: #b45309;
   --pop: 0 1px 2px rgb(31 27 22 / 0.08), 0 12px 32px -8px rgb(31 27 22 / 0.2);
 }
 
@@ -116,6 +116,20 @@
 @utility wavy {
   text-decoration: underline wavy var(--vague) 1.5px;
   text-underline-offset: 4px;
+}
+
+/* The headline is something a client said, so the highlighter goes over it once. */
+@keyframes sweep {
+  from { background-size: 0% 100%; }
+}
+.swept {
+  padding: 0 0.08em;
+  /* The band stops short of the line box, so lines keep a gap between them. */
+  background: linear-gradient(transparent 15%, var(--mark) 15% 85%, transparent 85%) no-repeat 0 0 / 100% 100%;
+  color: var(--on-mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: sweep 0.9s 0.25s cubic-bezier(0.6, 0, 0.2, 1) backwards;
 }
 
 @keyframes thinking {

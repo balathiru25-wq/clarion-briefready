@@ -203,7 +203,7 @@ function Ask({ item, number, of, current, onAnswer, onSkip, onBack }: { item: As
 }
 
 /** Is this guess right? Turning it down counts at once. Saying what they want instead is optional. */
-function Sheet({ flaw, current, onAnswer, onClose }: { flaw: SharedFlaw; current: string | null | undefined; onAnswer: (value: string | null | undefined, first: boolean) => void; onClose: () => void }) {
+export function Sheet({ flaw, current, onAnswer, onClose }: { flaw: SharedFlaw; current: string | null | undefined; onAnswer: (value: string | null | undefined, first: boolean) => void; onClose: () => void }) {
   const mine = current && isChange(current, flaw.bad) && !flaw.options.includes(current) ? current : "";
   const [own, setOwn] = useState(mine);
   const [stage, setStage] = useState<"ask" | "instead" | "own">(mine ? "own" : isChange(current, flaw.bad) ? "instead" : "ask");

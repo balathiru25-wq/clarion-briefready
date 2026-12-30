@@ -6,15 +6,17 @@ Brief Ready helps freelancers turn a vague client request into a project brief w
 
 ## How it works
 
-Paste a request on the home page. No account is needed. Each project then has eight screens:
+The front page is public. **Try as Guest** opens the workspace at `/workspace` without an account, and **See how it works** opens an example project at `/demo` that you can explore in any order. The example uses the app's own screens and rules with prepared answers. It is labelled as example data, never calls Gemini and never touches real projects.
+
+The main path is Request, Questions, Review and Brief. The other screens are under **More**:
 
 1. **Overview:** what needs you now, changes waiting for your approval, open decisions and readiness.
-2. **Requirements:** the client's messages beside every point found in them. Press a point to see its source.
-3. **Alignment:** what you think the project is, side by side with what the client said.
-4. **Clarifications:** one short message with only what the client must answer, the open questions and the conversation.
-5. **Not That! preview:** a version that is wrong on purpose, so the client can point at what they do not mean.
+2. **Request:** the client's messages beside every point found in them. Press a point to see its source.
+3. **Check my understanding:** what you think the project is, side by side with what the client said.
+4. **Questions:** one short message with only what the client must answer, the open questions and the conversation.
+5. **Review, "Spot what's wrong":** a version that is wrong on purpose, so the client can point at what they do not mean.
 6. **Engineering:** agreed scope, kept apart from technical choices that are still open.
-7. **Project brief:** an editable brief with deliverables and acceptance checks. Copy it, download it or print it to PDF.
+7. **Brief:** an editable brief with deliverables and acceptance checks. Copy it, download it or print it to PDF.
 8. **History:** every decision and message in order, and the saved versions of what was agreed. You can see what changed between them and go back to one.
 
 **Any kind of work.** A request can be a message, an email or `.eml` file, a whole chat, or your own description of a call. The kind of work and the project details are found by the AI and can be edited. Neither comes from a list. Points taken from your own notes are always labelled as yours, in the brief too.
@@ -59,7 +61,7 @@ npm install
 cp .env.example .env.local   # add GEMINI_API_KEY, never commit it
 npm run dev                  # http://localhost:3000
 npm test                     # unit tests
-npm run test:live            # the full workflow for five businesses, with real Gemini calls
+npm run test:live            # real Gemini calls. Refuses to run unless ALLOW_REAL_GEMINI=1 is set
 curl "localhost:3000/api/health?models=1"   # asks each Gemini model for a small answer, once an hour at most
 npm run test:accounts        # security rules, in the local Firebase emulators (needs Java)
 npm run test:e2e              # browser tests with a stand-in for Gemini and the Firebase emulators (needs Edge and Java)

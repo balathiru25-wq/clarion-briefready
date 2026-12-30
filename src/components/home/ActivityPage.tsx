@@ -28,8 +28,8 @@ export function ActivityPage() {
   return (
     <Page title="AI activity" intro="What the agent did, what you decided and what clients sent. Only things that really happened are listed.">
       {!ready ? <Skeleton lines={6} /> : (
-        <div className="grid items-start gap-x-12 gap-y-9 @4xl:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="space-y-9 @4xl:order-last">
+        <div className="grid grid-cols-1 items-start gap-x-12 gap-y-9 @4xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 space-y-9 @4xl:order-last">
             <section aria-labelledby="now">
               <Heading id="now">Right now</Heading>
               {running.length === 0 && stopped.length === 0 && <p className="flex items-center gap-2 text-[15px]"><CircleCheck className="size-4 text-good" aria-hidden /> Nothing is running</p>}
@@ -51,7 +51,7 @@ export function ActivityPage() {
                   {live.slice(0, 8).map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-3 py-1">
                       <span className="min-w-0 truncate text-[15px]">{p.title}</span>
-                      <select aria-label={`How the agent works on ${p.title}`} value={p.agent.mode} onChange={(e) => actions.setMode(p.id, e.target.value as "manual")} className="min-h-11 rounded-lg bg-transparent px-1 text-sm text-muted hover:text-ink sm:min-h-9">
+                      <select aria-label={`How the agent works on ${p.title}`} value={p.agent.mode} onChange={(e) => actions.setMode(p.id, e.target.value as "manual")} className="min-h-11 min-w-0 max-w-[65%] rounded-lg bg-transparent px-1 text-sm text-muted hover:text-ink sm:min-h-9">
                         {Object.entries(MODES).map(([id, m]) => <option key={id} value={id}>{m.label}</option>)}
                       </select>
                     </li>

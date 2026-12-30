@@ -30,7 +30,9 @@ import type { PreviewOutput } from "@/lib/preview/contract";
 import { saveProblem } from "@/lib/account/errors";
 import type { Preferences } from "@/lib/account/preferences";
 import type { BriefOutput, TurnOutput } from "@/lib/agent/contract";
+import { inDemo } from "@/lib/demo/mode";
 import { chatActions, dropChats, moveChats, openChats } from "./chat";
+import { GUEST_KEY as KEY, SESSION_HINT } from "./keys";
 import { forgetProjects } from "./ui";
 import { dropDrafts, dropDraftsOf } from "./drafts";
 import { addGuestProjects, EMPTY_COPY, guestCopyId, mergeCloud, type LocalCopy } from "@/lib/cloud/merge";
@@ -38,10 +40,8 @@ import type { Cloud } from "@/lib/cloud/types";
 import type { Mode, Risk, Stage } from "@/lib/state/agent";
 import { blankProject, MAX_MESSAGES, pendingProposals, Project, withAgent, type Brief, type Message, type PlanItem, type Route, type TurnEvent } from "@/lib/state/project";
 
-const KEY = "briefready.projects.v1";
 const accountKey = (uid: string) => `briefready.account.v1.${uid}`;
 const DAMAGED_KEY = "briefready.damaged";
-export const SESSION_HINT = "briefready.session"; // set while someone is signed in, so their next visit does not flash the guest view
 const LEFT_KEY = "briefready.left"; // whose sign-in ended without signing out
 const MAX_SAVED = 1_000_000; // Firestore refuses a project above 1 MiB
 const NEARLY_FULL = 850_000;
@@ -73,6 +73,7 @@ const initial: State = { ready: false, projects: [], activeId: null, busy: {}, s
 let state = initial;
 const listeners = new Set<() => void>();
 let started = false;
+let example = false; // this page shows the example project, so nothing here is read from or kept in the browser
 
 const newId = () => crypto.randomUUID();
 const stamp = () => ({ newId, now: new Date().toISOString() });
@@ -179,6 +180,7 @@ function takeIn(raw: string | null) {
 }
 
 function save() {
+  if (example) return;
   try {
     const now = localStorage.getItem(storageKey());
     if (now !== null) takeIn(now);
@@ -270,6 +272,7 @@ const stillThere = (projects: Project[], id: string | null) => (projects.some((p
 function start() {
   if (started) return;
   started = true;
+  if (inDemo()) return void (example = true); // the demo page puts its own project in, with showExample
   let lastMember: string | null = null;
   try {
     lastMember = localStorage.getItem(SESSION_HINT);
@@ -315,6 +318,17 @@ function start() {
     .then((h: { aiConfigured: boolean }) => set({ aiConfigured: h.aiConfigured }))
     .catch(() => undefined);
 }
+
+/** Fills the example page. It does nothing anywhere else, so an example can never end up among real projects. */
+export function showExample(project: Project) {
+  start();
+  if (!example) return false;
+  jobs.forEach((c) => c.abort());
+  set({ ...initial, projects: [project], ready: true, aiConfigured: true });
+  return true;
+}
+/** True when this page's memory belongs to the example, after a move to the real app without a new page. */
+export const holdsExample = () => example;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -568,6 +582,12 @@ function problemOf(status: number, error: { code?: string; message?: string } | 
 
 /** One request to an AI route. `signal` stops it when the freelancer cancels. */
 export async function request<T>(route: string, project: Project, signal: AbortSignal, extra: Record<string, unknown> = {}): Promise<T> {
+  if (example || inDemo()) {
+    const { exampleAnswer } = await import("@/lib/demo/answers");
+    const found = exampleAnswer(route, project);
+    if (!found) throw new RequestError("The example only has prepared answers. Try your own request to have the AI read it.", "example");
+    return found as T;
+  }
   if (navigator.onLine === false) throw new RequestError("You are offline. Try again when the connection is back.", "offline");
   let response: Response;
   const limit = AbortSignal.timeout(REQUEST_LIMIT);
@@ -697,7 +717,7 @@ const ACT: Partial<Record<Move, (id: string) => Promise<boolean>>> = { extract: 
 async function goOn(id: string): Promise<void> {
   // New approved points go into the draft in code. That needs no call, and keeps what the freelancer wrote.
   const now = find(id);
-  if (now?.brief && now.brief.revision < now.revision && !now.pending && pendingProposals(now).length === 0 && mayStartAlone(now.agent.mode, "draft_brief")) update(id, (p) => refreshBrief(p, stamp()));
+  if (now?.brief && now.brief.revision < now.revision && !now.pending && pendingProposals(now).length === 0 && (example || mayStartAlone(now.agent.mode, "draft_brief"))) update(id, (p) => refreshBrief(p, stamp()));
   const tried = new Set<Move>();
   let stopped = "";
   while (!stopped) {
@@ -973,7 +993,7 @@ export const actions = {
   createPreview(id: string) {
     void runJob(id, "preview", async (project, signal) => {
       const { output } = await request<{ output: PreviewOutput }>("preview", project, signal, { again: project.preview?.revision === project.revision });
-      merge(id, project, (p) => log(applyPreview(p, output, stamp()), "agent", "Made a Not That! preview because you asked for it.", stamp()));
+      merge(id, project, (p) => log(applyPreview(p, output, stamp()), "agent", "Made a preview to check for misunderstandings, because you asked for it.", stamp()));
     });
   },
   createPlan(id: string) {

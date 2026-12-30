@@ -11,7 +11,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
       <p className="mt-2 text-[15px] leading-relaxed text-muted">Your projects are saved. Try once more, or go back to the home page.</p>
       <div className="mt-5 flex gap-2">
         <Button variant="primary" onClick={() => retry()}>Try again</Button>
-        <Link href="/" className={buttonClass()}>Home page</Link>
+        <Link href="/workspace" className={buttonClass()}>Go to your workspace</Link>
       </div>
     </main>
   );

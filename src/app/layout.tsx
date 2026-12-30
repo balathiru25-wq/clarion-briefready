@@ -4,9 +4,9 @@ import { THEME_SCRIPT } from "@/lib/store/theme-script";
 import "./globals.css";
 
 const sans = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
-const serif = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const serif = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin"] });
 
-const description = "Turn a vague client request into a project brief where every line is backed by the client's own words. By Team Clarion.";
+const description = "Turn messy client messages into clear questions, agreed requirements and a project brief backed by the client's own words. By Team Clarion.";
 export const metadata: Metadata = {
   title: "Brief Ready",
   description,

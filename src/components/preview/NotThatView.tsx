@@ -34,14 +34,14 @@ export function NotThatView({ project, busy }: { project: Project; busy?: Busy }
   return (
     <Page
       width="full"
-      title="Not That! preview"
+      title="Spot what's wrong"
       intro="A version that obeys every word of the request but may not be what the client meant. They tap what is wrong, and each tap settles a decision."
       actions={preview && <>{preview.flaws.length > 0 && <FullView />}{canCreate && <Button disabled={Boolean(busy)} onClick={() => actions.createPreview(project.id)}>Make a new one</Button>}</>}
     >
       <ReviewSummary project={project} />
       {busy && <Working projectId={project.id} busy={busy} />}
       {!busy && project.pending && <div className="mb-6"><Unread project={project} /></div>}
-      {!preview && !busy && !(project.pending && project.revision === 0) && (canCreate ? <Button variant="primary" onClick={() => actions.createPreview(project.id)}>Make the wrong version</Button> : <p className="text-[15px]">Every decision is settled, so there is nothing left to show.</p>)}
+      {!preview && !busy && !(project.pending && project.revision === 0) && (canCreate ? <Button variant="primary" onClick={() => actions.createPreview(project.id)}>Check for misunderstandings</Button> : <p className="text-[15px]">Every decision is settled, so there is nothing left to show.</p>)}
       {preview && preview.flaws.length === 0 && !busy && (
         <div className="space-y-3 text-[15px]">
           <p>Nothing here is worth showing. Asking the client directly will work better.</p>
@@ -148,7 +148,7 @@ function Share({ surface, layout, flaws, reference }: { surface: Preview["surfac
         </div>
       )}
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        Anyone with the link can read the quotes shown here. Your own reading and notes are never included. The client sends their answers back as a message, and you paste it under Clarifications.
+        Anyone with the link can read the quotes shown here. Your own reading and notes are never included. The client sends their answers back as a message, and you paste it under Questions.
       </p>
       {link && isLocal() && <p className="mt-2 text-sm leading-relaxed text-warn">This link only opens on this computer until Brief Ready is deployed.</p>}
     </section>

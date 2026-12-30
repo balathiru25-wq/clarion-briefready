@@ -1,10 +1,8 @@
 "use client";
 import Link from "next/link";
-import { Cloud, CloudOff, HardDrive, LogIn, Monitor, Moon, RefreshCw, Search, Settings, Sun, UserRound } from "lucide-react";
+import { Cloud, CloudOff, HardDrive, LogIn, MessageSquareText, Monitor, Moon, RefreshCw, Search, Sun, UserRound } from "lucide-react";
 import { StorageNote } from "@/components/account/AccountStatus";
-import { DemoLink } from "@/components/demo/DemoLink";
 import { Avatar } from "@/components/account/Avatar";
-import { IconButton } from "@/components/ui/Button";
 import { Brand } from "@/components/ui/Brand";
 import { menuItem, Popover } from "@/components/ui/Popover";
 import { useAccount } from "@/lib/account/session";
@@ -13,14 +11,21 @@ import { setTheme, THEMES, useTheme, type Theme } from "@/lib/store/theme";
 import { setUi } from "@/lib/store/ui";
 import { NavLink } from "./nav";
 import { Bell } from "./Notifications";
+import { isCurrent, MoreLinks, PAGES } from "./Shell";
 
-export function TopNav() {
+const place = "hidden min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors md:flex";
+const tone = (on: boolean) => (on ? "bg-accent-tint text-accent-ink" : "text-muted hover:bg-panel hover:text-ink");
+
+export function TopNav({ path, assistant }: { path: string; assistant: boolean }) {
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-line bg-raised print:hidden">
       <div className="flex h-full items-center gap-1 px-3 sm:px-4">
-        <NavLink href="/" aria-label="Brief Ready, home" className="mr-1 rounded-md px-1 py-2 sm:mr-3"><Brand /></NavLink>
+        <NavLink href="/workspace" aria-label="Brief Ready, home" className="mr-1 rounded-md px-1 py-2 sm:mr-3"><Brand /></NavLink>
+        <nav aria-label="Pages" className="flex items-center gap-1">
+          {PAGES.slice(0, 2).map((p) => <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={`${place} ${tone(isCurrent(path, p.href))}`}><p.icon className="size-4" aria-hidden /> {p.label}</NavLink>)}
+          <button type="button" aria-pressed={assistant} title="Ask AI (Ctrl /)" onClick={() => setUi({ assistant: !assistant })} className={`${place} ${tone(assistant)}`}><MessageSquareText className="size-4" aria-hidden /> Ask AI</button>
+        </nav>
         <div className="ml-auto flex items-center gap-1">
-          <DemoLink className="max-sm:px-0 max-sm:w-11 sm:mr-1" short />
           <SyncState />
           <button type="button" onClick={() => setUi({ palette: true })} aria-label="Search" className="flex size-11 items-center justify-center gap-2 rounded-lg text-sm text-muted transition-colors hover:bg-panel sm:size-9 lg:w-56 lg:justify-start lg:border lg:border-line lg:bg-page lg:px-3 lg:hover:border-muted/50">
             <Search className="size-4 shrink-0" />
@@ -28,7 +33,7 @@ export function TopNav() {
             <kbd className="ml-auto hidden font-mono text-xs lg:inline">Ctrl K</kbd>
           </button>
           <Bell />
-          <Profile />
+          <Profile path={path} />
         </div>
       </div>
     </header>
@@ -72,7 +77,7 @@ export function ThemePicker() {
   );
 }
 
-function Profile() {
+function Profile({ path }: { path: string }) {
   const account = useAccount();
   const member = account.status === "member";
   return (
@@ -83,7 +88,7 @@ function Profile() {
         member ? (
           <button type="button" aria-label="Profile and settings" className="grid size-11 place-items-center rounded-lg hover:bg-panel sm:size-9" {...p}><Avatar account={account} /></button>
         ) : (
-          <IconButton label="Profile and settings" {...p}><UserRound className="size-[18px]" /></IconButton>
+          <button type="button" aria-label="Profile and settings" title="Your projects are saved in this browser" className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:bg-panel hover:text-ink sm:min-h-9 sm:border sm:border-line sm:px-2.5" {...p}><UserRound className="size-4" aria-hidden /> {account.status === "loading" ? <span className="sr-only">Account</span> : "Guest"}</button>
         )
       }
     >
@@ -96,7 +101,7 @@ function Profile() {
           </div>
           <ThemePicker />
           <div onClick={close}>
-            <Link href="/settings" className={menuItem}><Settings className="size-4 text-muted" /> Settings</Link>
+            <MoreLinks path={path} />
             {!member && account.status !== "off" && account.status !== "loading" && (
               <Link href="/sign-in" className={menuItem}><LogIn className="size-4 text-muted" /> {account.status === "unverified" ? "Confirm your email" : "Sign in or create an account"}</Link>
             )}

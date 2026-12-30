@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
-import { CornerDownLeft, FolderOpen, ListChecks, MessageSquareText, Monitor, Moon, Plus, Search, Settings, Sun } from "lucide-react";
+import { Compass, CornerDownLeft, FolderOpen, ListChecks, MessageSquareText, Monitor, Moon, Plus, Search, Settings, Sun } from "lucide-react";
 import { isLive } from "@/lib/agent/events";
 import { useStore } from "@/lib/store/store";
 import { setTheme } from "@/lib/store/theme";
@@ -39,7 +39,8 @@ export function Palette() {
       ...live.filter((p) => p.id !== projectId).map((p): Entry => ({ id: p.id, group: "Projects", label: p.title, note: p.kind, icon: FolderOpen, run: () => navigate(resumePath(p.id)) })),
       ...PAGES.map((p): Entry => ({ id: p.href, group: "Go to", label: p.label, icon: p.icon, run: () => navigate(p.href) })),
       { id: "settings", group: "Go to", label: "Settings", icon: Settings, run: () => router.push("/settings") },
-      { id: "new", group: "Commands", label: "New project", icon: Plus, run: () => navigate("/") },
+      { id: "example", group: "Go to", label: "See how it works", icon: Compass, run: () => void window.open("/demo", "_blank", "noopener") },
+      { id: "new", group: "Commands", label: "New project", icon: Plus, run: () => navigate("/workspace") },
       { id: "light", group: "Commands", label: "Use the light theme", icon: Sun, run: () => setTheme("light") },
       { id: "dark", group: "Commands", label: "Use the dark theme", icon: Moon, run: () => setTheme("dark") },
       { id: "system", group: "Commands", label: "Use the system theme", icon: Monitor, run: () => setTheme("system") },

@@ -1,103 +1,122 @@
 "use client";
-// A guided walk through the app with one example project. Nothing here signs in, calls the AI or saves anything.
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Pause, Play, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { FileText, ListChecks, MessagesSquare, RotateCcw, ScanSearch, X } from "lucide-react";
+import { Boundary } from "@/components/shell/Boundary";
 import { Brand } from "@/components/ui/Brand";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { Scene, STEPS } from "./scenes";
+import { Skeleton } from "@/components/ui/Working";
+import { BriefView } from "@/components/workspace/BriefView";
+import { RequirementsView } from "@/components/workspace/RequirementsView";
+import { exampleProject } from "@/lib/demo/answers";
+import { DEMO_ID } from "@/lib/demo/mode";
+import { showExample, useStore } from "@/lib/store/store";
+import { setUi, useUi } from "@/lib/store/ui";
+import { Clarify } from "./Clarify";
+import { Spot } from "./Spot";
 
-const TOUR: { name: string; title: string; text: string }[] = [
-  { name: "Paste", title: "Paste what the client sent", text: "Clients write short, vague messages. Copy the message in as it is. No forms to fill." },
-  { name: "Understand", title: "The AI sorts what they really said", text: "Every confirmed point is tied to the client's exact words. What they never mentioned is listed as open, not guessed." },
-  { name: "Compare", title: "It catches your wrong assumptions", text: "Write how you understood the job. If your reading goes against the client's words, you see it before you build it." },
-  { name: "Plan", title: "The agent plans one message", text: "It sorts each open point: decide it yourself, show it to the client, or ask. You check the message before you send it." },
-  { name: "Not That!", title: "The client reacts to a rough version", text: "People find it hard to say what they want, but easy to say “not that!”. They open a link, tap what is wrong, and pick what they want instead." },
-  { name: "Approve", title: "Nothing changes until you approve", text: "The client's answer comes back as a suggested change. You approve it or turn it down." },
-  { name: "Brief", title: "You get a brief you can both trust", text: "Each line shows where it came from. If the client changes their mind later, the old approval no longer counts." },
-  { name: "Keep it", title: "Keep it safe, if you want", text: "You can do all of this without an account. A free one saves your projects, opens them on other devices and lets you send clients a preview link." },
-];
+const STAGES = [
+  { id: "requirements", label: "Understand", short: "Understand", icon: ListChecks, hint: "Press any point to see the words it came from. The Pongal question stays open, because asking is not agreeing." },
+  { id: "clarifications", label: "Clarify", short: "Clarify", icon: MessagesSquare, hint: "Pick the questions, change the message, then see what one reply settles." },
+  { id: "preview", label: "Spot what's wrong", short: "Spot", icon: ScanSearch, hint: "This early version fits the request and still gets it wrong. Find the checkout nobody asked for and correct it." },
+  { id: "brief", label: "Brief", short: "Brief", icon: FileText, hint: "Everything here can be edited, copied and downloaded. Open points stay listed as open." },
+] as const;
+type Stage = (typeof STAGES)[number]["id"];
 
-const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const useStill = () => useSyncExternalStore(() => () => undefined, reduced, () => false);
+/** The app's own links name a section. The example has four of them. */
+const stageOf = (hash: string): Stage => STAGES.find((s) => s.id === hash.slice(1))?.id ?? "requirements";
+const useStage = () =>
+  useSyncExternalStore(
+    (l) => {
+      window.addEventListener("hashchange", l);
+      return () => window.removeEventListener("hashchange", l);
+    },
+    () => stageOf(window.location.hash),
+    () => "requirements" as const,
+  );
 
+const begin = () => showExample(exampleProject({ newId: () => crypto.randomUUID(), now: new Date().toISOString() }));
+
+/** An example project to try out. It uses the app's own screens and rules with prepared answers, and it keeps nothing. */
 export function Demo() {
-  const still = useStill();
-  const [at, setAt] = useState({ scene: 0, step: 0 });
-  const [playing, setPlaying] = useState(true);
-  const ended = at.scene === TOUR.length;
-  const running = playing && !still && !ended;
+  const stage = useStage();
+  const store = useStore();
+  const { wide } = useUi();
+  const [round, setRound] = useState(0);
+  const [hints, setHints] = useState(true);
+  const main = useRef<HTMLElement>(null);
+  const project = store.projects.find((p) => p.id === DEMO_ID);
+  const now = STAGES.find((s) => s.id === stage)!;
 
   useEffect(() => {
-    if (!running) return;
-    const waits = STEPS[at.scene];
-    const timer = setTimeout(() => setAt(at.step < waits.length - 1 ? { ...at, step: at.step + 1 } : { scene: at.scene + 1, step: 0 }), waits[at.step]);
-    return () => clearTimeout(timer);
-  }, [at, running]);
-
-  const go = (scene: number) => setAt({ scene: Math.max(0, Math.min(TOUR.length, scene)), step: 0 });
-  useEffect(() => {
-    const press = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const by = e.key === "ArrowRight" ? 1 : -1;
-      setAt((now) => ({ scene: Math.max(0, Math.min(TOUR.length, now.scene + by)), step: 0 }));
-    };
-    window.addEventListener("keydown", press);
-    return () => window.removeEventListener("keydown", press);
+    // This page's memory already holds real projects, so the example starts on a new page.
+    if (!begin()) window.location.reload();
   }, []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    return () => setUi({ wide: false });
+  }, [stage]);
 
+  const reset = () => {
+    begin();
+    setHints(true);
+    setRound(round + 1);
+    window.location.hash = "requirements";
+  };
+  const own = (className: string) => (
+     
+    <a href="/workspace" className={`${buttonClass("primary")} ${className}`}>Try with your own request</a>
+  );
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-line bg-raised">
-        <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-8">
-          <Link href="/" aria-label="Brief Ready, home" className="rounded-md py-2"><Brand /></Link>
-          <p className="ml-auto text-sm text-muted">Example data<span className="max-sm:hidden">, no real login</span></p>
-          <Link href="/" className={buttonClass("ghost")}>Close demo</Link>
-        </div>
-      </header>
-
-      <main className="mx-auto grid w-full max-w-[1240px] flex-1 content-start gap-6 px-4 pt-6 pb-32 sm:px-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:content-center lg:gap-14 lg:pt-10">
-        {ended ? (
-          <div className="py-12 lg:col-span-2 lg:text-center">
-            <h1 className="text-[30px] leading-tight font-semibold tracking-[-0.03em] sm:text-[42px]">From a vague message to a clear brief</h1>
-            <p className="mx-auto mt-3 max-w-[54ch] text-[17px] leading-relaxed text-muted">That is Brief Ready. Paste a real message and try it.</p>
-            <div className="mt-6 flex flex-wrap gap-3 lg:justify-center">
-              <Link href="/" className={buttonClass("primary")}>Try it yourself</Link>
-              <Button onClick={() => { go(0); setPlaying(true); }}><RotateCcw className="size-4" /> Watch again</Button>
-            </div>
+    <div className="min-h-dvh">
+      <a href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }} className="sr-only z-50 rounded-lg bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to the example</a>
+      {!wide && (
+        <header className="sticky top-0 z-30 border-b border-line bg-raised print:hidden">
+          <div className="mx-auto flex max-w-[1400px] items-center gap-1 px-3 pt-2 sm:px-6 lg:px-8">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/" aria-label="Brief Ready, home" className="rounded-md py-2 max-sm:hidden"><Brand /></a>
+            <p className="mr-auto rounded-md bg-panel px-2.5 py-1 text-sm font-medium text-muted sm:ml-3">Example data</p>
+            <Button variant="ghost" onClick={reset}><RotateCcw className="size-4" aria-hidden /> <span>Reset<span className="max-sm:sr-only"> example</span></span></Button>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/" className={buttonClass("ghost")}><X className="size-4" aria-hidden /> <span>Exit<span className="max-sm:sr-only"> demo</span></span></a>
+            {own("ml-1 max-md:hidden")}
           </div>
+          <nav aria-label="Example" className="mx-auto flex max-w-[1400px] px-1 sm:gap-2 sm:px-4 lg:px-6">
+            {STAGES.map((s) => (
+              <a key={s.id} href={`#${s.id}`} aria-label={s.label} aria-current={s.id === stage ? "page" : undefined} className={`flex min-h-11 flex-1 items-center justify-center gap-2 border-b-2 px-1 text-sm font-medium transition-colors sm:flex-none sm:px-3 ${s.id === stage ? "border-accent text-accent-ink" : "border-transparent text-muted hover:text-ink"}`}>
+                <s.icon className="size-4 max-sm:hidden" aria-hidden /> <span className="sm:hidden">{s.short}</span><span className="max-sm:hidden">{s.label}</span>
+              </a>
+            ))}
+          </nav>
+        </header>
+      )}
+      {wide && <Button className="fixed right-4 bottom-4 z-30 shadow-pop print:hidden" onClick={() => setUi({ wide: false })}>Leave full view</Button>}
+      {store.notice && <p role="status" className="border-b border-line bg-panel px-4 py-2 text-center text-sm print:hidden">{store.notice}</p>}
+      <main id="main" ref={main} tabIndex={-1} className="@container outline-none">
+        {!project ? (
+          <div role="status" aria-label="Opening the example" className="mx-auto max-w-[1120px] px-4 pt-16"><Skeleton lines={7} /></div>
         ) : (
           <>
-            <div aria-live="polite">
-              <p className="text-sm text-muted">Step {at.scene + 1} of {TOUR.length}</p>
-              <h1 className="mt-1 text-[26px] leading-tight font-semibold tracking-[-0.025em] sm:text-[32px]">{TOUR[at.scene].title}</h1>
-              <p className="mt-3 max-w-[54ch] text-base leading-relaxed text-muted sm:text-[17px]">{TOUR[at.scene].text}</p>
-            </div>
-            <Stage key={at.scene}><Scene n={at.scene} step={still ? STEPS[at.scene].length - 1 : at.step} still={still} /></Stage>
+            {hints && !wide && (
+              <div className="mx-auto mt-4 max-w-[1400px] px-4 sm:px-6 lg:px-8 print:hidden">
+                <p className="flex items-center gap-3 rounded-lg bg-accent-tint py-1.5 pr-1.5 pl-4 text-[15px] leading-snug"><span className="flex-1">{now.hint}</span><Button variant="ghost" onClick={() => setHints(false)}>Hide tips</Button></p>
+              </div>
+            )}
+            <Boundary key={`${stage}${round}`} title="The example hit a problem">
+              {stage === "requirements" && <RequirementsView project={project} />}
+              {stage === "clarifications" && <Clarify project={project} busy={store.busy[project.id]} />}
+              {stage === "preview" && <Spot project={project} />}
+              {stage === "brief" && <BriefView project={project} busy={store.busy[project.id]} />}
+            </Boundary>
           </>
         )}
       </main>
-
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto flex max-w-[1240px] items-center gap-2 px-4 py-2.5 sm:px-8">
-          <nav aria-label="Demo steps" className="mr-auto flex min-w-0 gap-1">
-            {TOUR.map((s, i) => (
-              <button key={s.name} type="button" aria-label={s.name} aria-current={i === at.scene ? "step" : undefined} onClick={() => go(i)} className={`flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm sm:px-1.5 font-medium transition-colors lg:px-2.5 ${i === at.scene ? "bg-accent-tint text-accent-ink" : "text-muted hover:bg-panel hover:text-ink"}`}>
-                <span className="hidden lg:inline">{s.name}</span>
-                {i < at.scene ? <Check className="size-3.5 text-good" aria-hidden /> : <span className={`size-2 rounded-full lg:hidden ${i === at.scene ? "bg-accent" : "bg-muted/40"}`} />}
-              </button>
-            ))}
-          </nav>
-          <Button variant="ghost" className="max-sm:hidden" aria-label="Previous step" disabled={at.scene === 0} onClick={() => go(at.scene - 1)}><ArrowLeft className="size-4" /></Button>
-          {!still && !ended && <Button aria-label={playing ? "Pause" : "Play"} onClick={() => setPlaying(!playing)}>{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</Button>}
-          <Button variant="primary" aria-label="Next step" disabled={ended} onClick={() => go(at.scene + 1)}><span className="max-sm:hidden">Next</span><ArrowRight className="size-4" /></Button>
-        </div>
-      </div>
+      {!wide && (
+        <footer className="border-t border-line bg-raised px-4 py-10 text-center print:hidden">
+          <p className="font-serif text-xl font-semibold">Have a client message of your own?</p>
+          <p className="mx-auto mt-1.5 mb-5 max-w-[52ch] text-[15px] text-muted">This example uses prepared answers. With your own request, the AI reads the message and the same rules apply. No account required.</p>
+          {own("")}
+        </footer>
+      )}
     </div>
   );
 }
-
-/** Looks like the app, but cannot be used. The words beside it tell the same story to a screen reader. */
-const Stage = ({ children }: { children: ReactNode }) => (
-  <div inert aria-hidden="true" className="enter min-w-0 overflow-hidden rounded-xl border border-line bg-page p-4 shadow-sm sm:p-7 lg:min-h-[520px]">{children}</div>
-);

@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { ChevronDown, ChevronsUpDown, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 import { menuItem, Popover } from "@/components/ui/Popover";
 import { isLive, waitingNow } from "@/lib/agent/events";
@@ -6,7 +7,7 @@ import { openMismatches, openQuestions } from "@/lib/export/text";
 import type { Project } from "@/lib/state/project";
 import { useStore } from "@/lib/store/store";
 import { setUi, useUi } from "@/lib/store/ui";
-import { NavLink, resumePath, sectionPath, SECTIONS, useRoute, type SectionId } from "./nav";
+import { NavLink, resumePath, sectionPath, MORE, SECTIONS, useRoute, type SectionId } from "./nav";
 
 const countsOf = (p: Project): Partial<Record<SectionId, number>> => ({ overview: waitingNow(p).length, alignment: openMismatches(p).length, clarifications: openQuestions(p).length });
 
@@ -20,23 +21,52 @@ function Switcher({ project, close }: { project: Project; close: () => void }) {
       {others.length === 0 && <p className="px-2.5 py-2 text-sm text-muted">This is your only project.</p>}
       <div className="mt-1 border-t border-line pt-1">
         {others.length > 8 && <NavLink href="/projects" className={`${menuItem} text-muted`}>All projects</NavLink>}
-        <NavLink href="/" className={menuItem}><Plus className="size-4 text-muted" /> New project</NavLink>
+        <NavLink href="/workspace" className={menuItem}><Plus className="size-4 text-muted" /> New project</NavLink>
       </div>
     </div>
   );
 }
 
 /** A full sidebar on wide screens, icons on a tablet, and one menu above the page on a phone. */
+/** The sections needed less often. Open while one of them is on screen. */
+const More = ({ inside, className, children }: { inside: boolean; className: string; children: ReactNode }) => (
+  <details open={inside || undefined} className="mt-2 border-t border-line pt-2">
+    <summary className={className}>More</summary>
+    {children}
+  </details>
+);
+
 export function ProjectNav({ project }: { project: Project }) {
   const { section } = useRoute();
   const { sidebar } = useUi();
   const counts = countsOf(project);
   const current = SECTIONS.find((s) => s.id === section)!;
   const text = sidebar ? "hidden lg:inline" : "hidden";
+  const inside = MORE.includes(section);
+  const main = SECTIONS.filter((s) => !MORE.includes(s.id));
+  const more = SECTIONS.filter((s) => MORE.includes(s.id));
+  const sideLink = (s: (typeof SECTIONS)[number]) => {
+    const active = s.id === section;
+    const count = counts[s.id];
+    return (
+      <NavLink key={s.id} href={sectionPath(project.id, s.id)} title={s.label} aria-label={count ? `${s.label}, ${count} open` : s.label} aria-current={active ? "page" : undefined} className={`relative flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors lg:min-h-9 ${active ? "bg-accent-tint font-medium text-accent-ink" : "text-muted hover:bg-panel hover:text-ink"}`}>
+        <s.icon className="size-4 shrink-0" aria-hidden />
+        <span className={`flex-1 truncate ${text}`}>{s.label}</span>
+        {count ? <span className={`text-[13px] tabular-nums ${sidebar ? "hidden lg:inline" : "hidden"}`}>{count}</span> : null}
+        {count ? <span className={`absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent ${sidebar ? "lg:hidden" : ""}`} aria-hidden /> : null}
+      </NavLink>
+    );
+  };
+  const menuLink = (s: (typeof SECTIONS)[number]) => (
+    <NavLink key={s.id} href={sectionPath(project.id, s.id)} aria-current={s.id === section ? "page" : undefined} className={`${menuItem} ${s.id === section ? "bg-accent-tint font-medium text-accent-ink" : ""}`}>
+      <s.icon className="size-4 shrink-0" aria-hidden /> <span className="flex-1">{s.label}</span>
+      {counts[s.id] ? <span className="tabular-nums">{counts[s.id]}</span> : null}
+    </NavLink>
+  );
 
   return (
     <>
-      <aside className={`sticky top-14 hidden h-[calc(100dvh-7rem)] shrink-0 flex-col border-r border-line bg-raised md:flex print:hidden ${sidebar ? "w-14 lg:w-60" : "w-14"}`}>
+      <aside className={`sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col border-r border-line bg-raised md:flex print:hidden ${sidebar ? "w-14 lg:w-60" : "w-14"}`}>
         <div className="border-b border-line p-2">
           <Popover
             label="Switch project"
@@ -52,18 +82,8 @@ export function ProjectNav({ project }: { project: Project }) {
           </Popover>
         </div>
         <nav aria-label="Project" className="flex-1 space-y-0.5 overflow-y-auto p-2">
-          {SECTIONS.map((s) => {
-            const active = s.id === section;
-            const count = counts[s.id];
-            return (
-              <NavLink key={s.id} href={sectionPath(project.id, s.id)} title={s.label} aria-label={count ? `${s.label}, ${count} open` : s.label} aria-current={active ? "page" : undefined} className={`relative flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors lg:min-h-9 ${active ? "bg-accent-tint font-medium text-accent-ink" : "text-muted hover:bg-panel hover:text-ink"}`}>
-                <s.icon className="size-4 shrink-0" aria-hidden />
-                <span className={`flex-1 truncate ${text}`}>{s.label}</span>
-                {count ? <span className={`text-[13px] tabular-nums ${sidebar ? "hidden lg:inline" : "hidden"}`}>{count}</span> : null}
-                {count ? <span className={`absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent ${sidebar ? "lg:hidden" : ""}`} aria-hidden /> : null}
-              </NavLink>
-            );
-          })}
+          {main.map(sideLink)}
+          <More inside={inside} className="min-h-9 content-center rounded-lg px-1.5 text-[13px] text-muted hover:text-ink">{more.map(sideLink)}</More>
         </nav>
         <div className="hidden border-t border-line p-2 lg:block">
           <button type="button" onClick={() => setUi({ sidebar: !sidebar })} aria-label={sidebar ? "Collapse the sidebar" : "Expand the sidebar"} className="flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted hover:bg-panel hover:text-ink">
@@ -87,13 +107,9 @@ export function ProjectNav({ project }: { project: Project }) {
         >
           {(close) => (
             <>
-              <nav aria-label="Project" className="p-1.5" onClick={close}>
-                {SECTIONS.map((s) => (
-                  <NavLink key={s.id} href={sectionPath(project.id, s.id)} aria-current={s.id === section ? "page" : undefined} className={`${menuItem} ${s.id === section ? "bg-accent-tint font-medium text-accent-ink" : ""}`}>
-                    <s.icon className="size-4 shrink-0" aria-hidden /> <span className="flex-1">{s.label}</span>
-                    {counts[s.id] ? <span className="tabular-nums">{counts[s.id]}</span> : null}
-                  </NavLink>
-                ))}
+              <nav aria-label="Project" className="p-1.5" onClick={(e) => (e.target as Element).closest("a") && close()}>
+                {main.map(menuLink)}
+                <More inside={inside} className="min-h-11 content-center px-2.5 text-sm text-muted">{more.map(menuLink)}</More>
               </nav>
               <div className="border-t border-line"><p className="px-4 pt-3 text-[13px] text-muted">Switch project</p><Switcher project={project} close={close} /></div>
             </>

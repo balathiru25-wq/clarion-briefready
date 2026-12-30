@@ -2,6 +2,8 @@
 // Text someone has typed and not submitted yet. It survives a reload, a closed tab and a change of screen.
 import { useSyncExternalStore } from "react";
 
+import { inDemo } from "@/lib/demo/mode";
+
 const PREFIX = "briefready.draft.";
 const listeners = new Set<() => void>();
 const texts = new Map<string, string>(); // what is on screen, also when storage is full or blocked
@@ -10,7 +12,7 @@ function read(key: string): string {
   let text = texts.get(key);
   if (text === undefined) {
     try {
-      text = localStorage.getItem(PREFIX + key) ?? "";
+      text = inDemo() ? "" : (localStorage.getItem(PREFIX + key) ?? "");
     } catch {
       text = "";
     }
@@ -22,7 +24,8 @@ function read(key: string): string {
 export function saveDraft(key: string, text: string) {
   texts.set(key, text);
   try {
-    if (text.trim()) localStorage.setItem(PREFIX + key, text);
+    if (inDemo()) texts.set(key, text);
+    else if (text.trim()) localStorage.setItem(PREFIX + key, text);
     else localStorage.removeItem(PREFIX + key);
   } catch {
     // Storage is full or blocked. The text stays on screen.

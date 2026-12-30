@@ -82,7 +82,7 @@ export function Assistant() {
       initial={{ opacity: 0, x: 16 }}
       animate={{ opacity: 1, x: 0 }}
       onKeyDown={(e) => e.key === "Escape" && !e.defaultPrevented && setUi({ assistant: false })}
-      className="fixed inset-0 z-40 flex h-dvh flex-col border-l border-line bg-raised sm:left-auto sm:w-[400px] sm:shadow-pop xl:sticky xl:top-14 xl:z-10 xl:h-[calc(100dvh-7rem)] xl:shrink-0 xl:shadow-none print:hidden"
+      className="fixed inset-0 z-40 flex h-dvh flex-col border-l border-line bg-raised sm:left-auto sm:w-[400px] sm:shadow-pop xl:sticky xl:top-14 xl:z-10 xl:h-[calc(100dvh-3.5rem)] xl:shrink-0 xl:shadow-none print:hidden"
     >
       <div className="flex items-center gap-1 border-b border-line py-1.5 pr-1.5 pl-4">
         <h2 className="flex-1 text-[15px] font-semibold">Ask AI</h2>
