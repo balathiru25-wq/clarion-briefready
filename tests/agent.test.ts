@@ -9,7 +9,7 @@ import { assumptions, briefMarkdown, questionsMessage } from "@/lib/export/text"
 import type { Project } from "@/lib/state/project";
 import { isEvidence } from "@/lib/validation/evidence";
 
-const request = "I need nice photos of 12 products for our store. We start in March.";
+const request = "I need clear photos of 12 products for our store. We start in March.";
 const project = (over: Partial<Project> = {}): Project => ({
   id: "p", schemaVersion: 1, kind: "", details: [], versions: [], shelf: { pinned: false, archivedAt: null, deletedAt: null }, title: "Photos", titleEdited: false,
   messages: [{ id: "m1", kind: "request", text: request, at: "" }],
@@ -92,7 +92,7 @@ describe("applying a turn", () => {
   });
 
   const first = applyTurn(project(), "request", turn({
-    found: [found("style", "nice photos", "unclear")],
+    found: [found("style", "clear photos", "unclear")],
     gaps: [{ topic: "budget", category: "budget", text: "Budget", importance: "important", why: "" }],
     questions: [question("style")],
   }), stamp);

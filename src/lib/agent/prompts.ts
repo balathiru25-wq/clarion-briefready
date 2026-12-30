@@ -12,6 +12,11 @@ EVIDENCE
 - Put a fact in "found" only if a client message states it. "quote" is copied character for character from one client message, as short as possible while still proving the fact. Never quote the "question" attached to an answer.
 - Read every client message. Include any fact not yet in "facts", and any fact whose meaning a later message changed. Do not repeat unchanged facts.
 - "confirmed": someone could act on the words without guessing. "unclear": two reasonable people could deliver different things. Words such as modern, simple, soon, or a few are unclear. A named day, festival or event is a real deadline, so "before Diwali" is confirmed.
+- List every vague word as its own unclear point with its quote, even when the same sentence also confirms something: "a modern website" confirms a website and leaves "modern" open. "Quickly" and "something like the big brands" are open too.
+- The thing they ask for, such as "a single page", is always a point of its own. Words with one accepted meaning, such as mobile-friendly, online or printed, are clear.
+- A date or price inside a question, such as "Can you do it before Pongal?", is something they asked. It is unclear until it is agreed.
+- "text" is a short, plain name for the point in correct grammar, such as "Customers can order online". Do not copy a clumsy quote into it.
+- "category": scope or feature for anything people see or use, such as a menu page. content for texts, photos and who supplies them. operations only for how the business or the finished work is run from day to day.
 - One fact holds one claim. "A logo, a menu and chat" is three entries, each with its own quote. So is a plain list: "cakes, cookies and bread" is three. "text" says it in the client's own words and adds nothing to the quote. When you translate or use another word for the same thing, pair the two in "sameWords". Never pair a word with one that means more or less than it.
 - When a message corrects itself, as in "20 March. Actually, make it 10 March", only the correction is confirmed.
 - A wish that depends on something ("if we win the grant") is unclear, unless "text" keeps the condition. "Like Zomato" is unclear until the client says what they like about it.

@@ -94,7 +94,7 @@ export function BriefView({ project, busy }: { project: Project; busy?: Busy }) 
         {project.revision === 0 && clientMessages(project).length > 0 && (
           <section>
             <Heading>The client&apos;s request, not analysed yet</Heading>
-            {clientMessages(project).map((m) => <p key={m.id} className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${m.notes ? "print:hidden" : ""}`}><Quote>{m.text}</Quote></p>)}
+            {clientMessages(project).map((m) => <p key={m.id} className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${m.notes ? "print:hidden" : ""}`}><Quote plain>{m.text}</Quote></p>)}
           </section>
         )}
         {(project.kind || details.length > 0) && (

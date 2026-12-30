@@ -2,9 +2,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-mono: ui-monospace, monospace;
   --color-page: var(--page);
   --color-panel: var(--panel);
   --color-raised: var(--raised);
@@ -22,51 +22,60 @@
   --color-warn-tint: var(--warn-tint);
   --color-bad: var(--bad);
   --color-bad-tint: var(--bad-tint);
+  --color-mark: var(--mark);
+  --color-on-mark: var(--on-mark);
+  --color-vague: var(--vague);
   --shadow-pop: var(--pop);
 }
 
-/* Cobalt means one thing here: something you can press, or something you picked. Status has its own colours. */
+/* A client's letter, marked up. Yellow means one thing: the client's own words. Green means something you can press, or something you picked. */
 :root {
   color-scheme: light;
-  --page: #f7f8fa;
-  --panel: #eef0f4;
-  --raised: #ffffff;
-  --line: #e3e5e9;
-  --ink: #141519;
-  --muted: #626872;
-  --accent: #315efb;
-  --accent-hover: #244bd9;
-  --on-accent: #ffffff;
-  --accent-ink: #2a52e4;
-  --accent-tint: #ebf0ff;
-  --good: #17754a;
-  --good-tint: #e9f5ef;
-  --warn: #8a5700;
-  --warn-tint: #fcf4e3;
-  --bad: #b92d26;
-  --bad-tint: #fcefee;
-  --pop: 0 1px 2px rgb(20 21 25 / 0.06), 0 12px 32px -8px rgb(20 21 25 / 0.18);
+  --page: #fbf7ef;
+  --panel: #f1eadc;
+  --raised: #fffdf8;
+  --line: #e2d8c5;
+  --ink: #1f1b16;
+  --muted: #665d50;
+  --accent: #1e5b4f;
+  --accent-hover: #17483f;
+  --on-accent: #fffdf8;
+  --accent-ink: #1e5b4f;
+  --accent-tint: #e3eee8;
+  --good: #3f6212;
+  --good-tint: #eef3dd;
+  --warn: #8a5000;
+  --warn-tint: #fbeed3;
+  --bad: #a8322a;
+  --bad-tint: #fae8e4;
+  --mark: #ffe27a;
+  --on-mark: #1f1b16;
+  --vague: #c47a00;
+  --pop: 0 1px 2px rgb(31 27 22 / 0.08), 0 12px 32px -8px rgb(31 27 22 / 0.2);
 }
 
 .dark {
   color-scheme: dark;
-  --page: #0d0e11;
-  --panel: #202227;
-  --raised: #17181c;
-  --line: #292b32;
-  --ink: #f2f3f5;
-  --muted: #a1a7b2;
-  --accent: #7895ff;
-  --accent-hover: #93abff;
-  --on-accent: #0d0e11;
-  --accent-ink: #92a9ff;
-  --accent-tint: #1d2440;
-  --good: #67cc98;
-  --good-tint: #14261d;
-  --warn: #e5b454;
-  --warn-tint: #2a2214;
-  --bad: #ff948b;
-  --bad-tint: #2f1a1a;
+  --page: #1a1713;
+  --panel: #2c2720;
+  --raised: #231f1a;
+  --line: #3b342a;
+  --ink: #f4eee2;
+  --muted: #b3a894;
+  --accent: #7cc4b2;
+  --accent-hover: #95d3c4;
+  --on-accent: #14201d;
+  --accent-ink: #8fd0bf;
+  --accent-tint: #20332e;
+  --good: #b1cf74;
+  --good-tint: #272e17;
+  --warn: #ecb75c;
+  --warn-tint: #342814;
+  --bad: #ff9c8f;
+  --bad-tint: #3a1f1b;
+  --mark: #6b5410;
+  --on-mark: #fff4cf;
+  --vague: #ecb75c;
   --pop: 0 1px 2px rgb(0 0 0 / 0.5), 0 16px 40px -8px rgb(0 0 0 / 0.7);
 }
 
@@ -94,6 +103,21 @@
   }
 }
 
+/* The client's words, as if someone went over them with a highlighter. */
+@utility marked {
+  padding: 0.08em 0.2em;
+  border-radius: 2px;
+  background: var(--mark);
+  color: var(--on-mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Words two people could read differently. */
+@utility wavy {
+  text-decoration: underline wavy var(--vague) 1.5px;
+  text-underline-offset: 4px;
+}
+
 @keyframes thinking {
   0%, 80%, 100% { opacity: 0.25; }
   40% { opacity: 1; }
@@ -115,7 +139,7 @@
 
 /* The client's words light up when something points at them, then settle. */
 @keyframes found {
-  from { background-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  from { background-color: var(--vague); }
 }
 .found {
   animation: found 0.9s ease-out;
@@ -165,8 +189,10 @@
     color-scheme: light;
     --page: #ffffff;
     --raised: #ffffff;
-    --ink: #141519;
-    --muted: #4b505a;
-    --line: #d5d8de;
+    --ink: #1f1b16;
+    --muted: #554d42;
+    --line: #ddd5c6;
+    --mark: #fff1b8;
+    --on-mark: #1f1b16;
   }
 }

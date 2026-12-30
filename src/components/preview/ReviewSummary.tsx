@@ -3,10 +3,17 @@ import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Page";
 import { go } from "@/components/shell/nav";
 import { lastReview, type Reviewed, type Verdict } from "@/lib/share/summary";
+import { keyWords } from "@/lib/validation/claims";
 import type { Project } from "@/lib/state/project";
 
 const SAID: Record<Verdict, string> = { changed: "", refused: "Turned down, no alternative yet", right: "", unsure: "Not sure yet" };
 const STATUS = { waiting: ["Waiting for you", "text-warn"], approved: ["Approved", "text-good"], rejected: ["You turned this down", "text-muted"], none: ["", ""] } as const;
+
+/** Older previews could show a quote about something else, so only words on the same subject are shown. */
+const about = ({ flaw }: Reviewed) => {
+  const subject = new Set(keyWords(`${flaw.label} ${flaw.topic.replaceAll("-", " ")} ${flaw.bad} ${flaw.ask}`));
+  return Boolean(flaw.quote) && keyWords(flaw.quote).some((w) => subject.has(w));
+};
 
 function Item({ x }: { x: Reviewed }) {
   const [status, tone] = STATUS[x.status];
@@ -20,7 +27,7 @@ function Item({ x }: { x: Reviewed }) {
         {x.verdict === "changed" ? <><del className="text-muted">{x.flaw.bad}</del> <ins className="font-medium no-underline">{x.wants}</ins></> : x.verdict === "refused" ? <del className="text-muted">{x.flaw.bad}</del> : x.flaw.bad}
       </p>
       {SAID[x.verdict] && <p className="text-sm font-medium text-warn">{SAID[x.verdict]}</p>}
-      <p className="text-sm text-muted">{x.flaw.quote ? <>From their words <q>{x.flaw.quote}</q></> : "They had not mentioned this before"}</p>
+      <p className="text-sm text-muted">{about(x) ? <>From their words <q>{x.flaw.quote}</q></> : "They had not mentioned this before"}</p>
       {x.clash && <p className="text-sm font-medium text-bad">This goes against something already recorded. Compare both before you approve.</p>}
       {x.check.length > 0 && <p className="text-sm font-medium text-warn">Look again at: {x.check.join(", ")}</p>}
     </li>

@@ -62,6 +62,7 @@ npm test                     # unit tests
 npm run test:live            # the full workflow for five businesses, with real Gemini calls
 curl "localhost:3000/api/health?models=1"   # asks each Gemini model for a small answer, once an hour at most
 npm run test:accounts        # security rules, in the local Firebase emulators (needs Java)
+npm run test:e2e              # browser tests with a stand-in for Gemini and the Firebase emulators (needs Edge and Java)
 ```
 
 Accounts need a free Firebase project: [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).

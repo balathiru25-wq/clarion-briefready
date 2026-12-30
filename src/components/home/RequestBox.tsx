@@ -27,7 +27,7 @@ export function RequestBox({ draftKey, rows, onCreate }: { draftKey: string; row
       {notes ? (
         <Composer {...box} label="What the client told you" placeholder="Describe what the client asked for, in a call or a meeting. Any kind of work" hint="Marked as your notes, never as the client's words" onSubmit={(text) => create(text, { notes: true })} />
       ) : (
-        <ReplyBox {...box} label="What your client wrote" placeholder="Paste the client's message, email or whole chat, exactly as they wrote it" hint="Phone numbers and emails are removed first" onText={(text) => create(text, {})} onThread={(thread, client, original) => create(linesOf(thread, client), { thread: original })} />
+        <ReplyBox {...box} label="What your client wrote" placeholder="Paste the client's message, email or whole chat, exactly as they wrote it" hint="Phone numbers and emails are removed before this is sent to the AI" onText={(text) => create(text, {})} onThread={(thread, client, original) => create(linesOf(thread, client), { thread: original })} />
       )}
     </>
   );

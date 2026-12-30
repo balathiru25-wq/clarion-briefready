@@ -39,7 +39,7 @@ export function RequirementsView({ project, busy }: { project: Project; busy?: B
         <span className="mt-0.5 block text-[15px] leading-snug font-medium [overflow-wrap:anywhere]">{f.text}</span>
         {askedWith(project, f) && <span className="mt-0.5 block text-sm leading-snug text-muted">You asked: {askedWith(project, f)}</span>}
         {f.meaning && <span className="mt-0.5 block text-sm text-muted">AI reads this as: {f.meaning}</span>}
-        {f.quote && <span className="mt-0.5 block"><Quote>{f.quote}</Quote></span>}
+        {f.quote && <span className="mt-0.5 block leading-relaxed"><Quote vague={status === "unclear"}>{f.quote}</Quote></span>}
         {f.why && <span className="mt-0.5 block text-sm leading-snug text-muted">{f.why}</span>}
         {fromNotes(project, f) && <span className="mt-0.5 block text-sm text-warn">From your notes, not written by the client</span>}
         {f.source === "client_choice" && <span className="mt-0.5 block text-sm text-good">Chosen by the client</span>}

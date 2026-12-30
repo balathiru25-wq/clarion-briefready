@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:accounts": "npx -y firebase-tools@14 emulators:exec --project demo-briefready --only auth,firestore \"vitest run --config vitest.accounts.config.ts\"",
     "test:live": "vitest run --config vitest.live.config.ts",
-    "emulators": "npx -y firebase-tools@14 emulators:start --project demo-briefready --only auth,firestore"
+    "emulators": "npx -y firebase-tools@14 emulators:start --project demo-briefready --only auth,firestore",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
@@ -27,6 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

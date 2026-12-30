@@ -94,7 +94,7 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 function BottomNav({ path, assistant }: { path: string; assistant: boolean }) {
-  const item = "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium";
+  const item = "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium";
   const link = (p: (typeof PAGES)[number]) => (
     <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={`${item} ${isCurrent(path, p.href) ? "text-accent-ink" : "text-muted"}`}>
       <p.icon className="size-5" aria-hidden /> {p.href === "/activity" ? "Activity" : p.label}
@@ -123,7 +123,7 @@ function Banners({ projectId }: { projectId?: string }) {
     <div aria-live="polite" className="print:hidden">
       {!online && <div className={`${row} bg-warn-tint text-warn`}><p>You are offline. You can keep writing and editing. The AI will be back when the connection is.</p></div>}
       {store.aiConfigured === false && (
-        <div className={`${row} bg-warn-tint text-warn`}><p>Gemini is not connected, so requests cannot be analysed yet. Add <code className="font-mono">GEMINI_API_KEY</code> to <code className="font-mono">.env.local</code> and restart the server.</p></div>
+        <div className={`${row} bg-warn-tint text-warn`}><p>The AI is not connected, so requests cannot be analysed yet. Your text is saved. If you run this copy, add <code className="font-mono">GEMINI_API_KEY</code> to its server settings and restart it.</p></div>
       )}
       {store.unreadable > 0 && <div className={`${row} bg-warn-tint text-warn`}><p>{store.unreadable === 1 ? "1 saved project" : `${store.unreadable} saved projects`} cannot be opened by this version. Nothing was deleted: the data stays in this browser.</p></div>}
       {store.notice && (

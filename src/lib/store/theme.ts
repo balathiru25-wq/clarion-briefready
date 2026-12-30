@@ -13,9 +13,9 @@ function read(): Theme {
   if (chosen) return chosen;
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    chosen = saved === "dark" || saved === "light" ? saved : "system";
+    chosen = saved === "dark" || saved === "system" ? saved : "light";
   } catch {
-    chosen = "system";
+    chosen = "light";
   }
   return chosen;
 }
@@ -36,7 +36,7 @@ export const useTheme = () =>
       return () => listeners.delete(l);
     },
     read,
-    () => "system",
+    () => "light",
   );
 
 export function setTheme(theme: Theme) {

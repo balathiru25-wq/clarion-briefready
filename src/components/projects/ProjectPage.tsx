@@ -47,6 +47,19 @@ function Route() {
     actions.select(projectId);
     markOpened(projectId, section);
   }, [projectId, section, found]);
+  // Each project and section has its own name in the browser's tabs and history.
+  const title = !projectId ? "Projects" : project ? `${project.title}: ${SECTIONS.find((s) => s.id === section)!.label}` : "Project";
+  useEffect(() => {
+    const name = `${title} | Brief Ready`;
+    const apply = () => {
+      if (document.title !== name) document.title = name;
+    };
+    apply();
+    // Next writes the page's own title a moment later, after a move from another page.
+    const watch = new MutationObserver(apply);
+    watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => watch.disconnect();
+  }, [title]);
   // The full view belongs to the page it was opened on.
   useEffect(() => () => setUi({ wide: false }), [projectId, section]);
 

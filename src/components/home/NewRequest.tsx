@@ -17,7 +17,7 @@ const READING_DRAFT = "reading";
 const MODE_DRAFT = "request.mode";
 
 /** Only the client's request is needed. Everything else can wait. */
-export function NewRequest({ samples = true, rows = 5 }: { samples?: boolean; rows?: number }) {
+export function NewRequest({ rows = 5 }: { rows?: number }) {
   const [reading, setReading] = useDraft(READING_DRAFT);
   const [adding, setAdding] = useState(false);
   const [savedMode, setMode] = useDraft(MODE_DRAFT); // a reload must not turn Manual back into one that reads by itself
@@ -65,16 +65,14 @@ export function NewRequest({ samples = true, rows = 5 }: { samples?: boolean; ro
         </div>
       )}
       {choosing && <div className="mt-3"><ModePicker value={mode} onChange={setMode} /></div>}
-      {samples && (
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted">No request at hand? Try one:</span>
-          {SAMPLES.map((s) => (
-            <button key={s.label} type="button" onClick={() => { saveDraft(REQUEST_DRAFT, s.text); saveDraft(authorKey(REQUEST_DRAFT), ""); document.querySelector<HTMLTextAreaElement>("main textarea")?.focus(); }} className="min-h-11 rounded-lg border border-line bg-raised px-3 font-medium transition-colors hover:border-accent-ink hover:text-accent-ink sm:min-h-8">
-              {s.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted">No request at hand? Try one:</span>
+        {SAMPLES.map((s) => (
+          <button key={s.label} type="button" onClick={() => { saveDraft(REQUEST_DRAFT, s.text); saveDraft(authorKey(REQUEST_DRAFT), ""); document.querySelector<HTMLTextAreaElement>("main textarea")?.focus(); }} className="min-h-11 rounded-lg border border-line bg-raised px-3 font-medium transition-colors hover:border-accent-ink hover:text-accent-ink sm:min-h-8">
+            {s.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

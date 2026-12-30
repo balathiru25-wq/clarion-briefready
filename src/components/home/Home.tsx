@@ -14,12 +14,11 @@ import { useAccount } from "@/lib/account/session";
 import { plural } from "@/lib/agent/activity";
 import { approvalQueue, changesSince, isLive, stepQueue } from "@/lib/agent/events";
 import type { Project } from "@/lib/state/project";
-import { useDraft } from "@/lib/store/drafts";
 import { actions, useStore } from "@/lib/store/store";
 import { useUi } from "@/lib/store/ui";
 import { ago } from "@/lib/time";
-import { NewRequest, REQUEST_DRAFT } from "./NewRequest";
-import { Threads } from "./Threads";
+import { NewRequest } from "./NewRequest";
+import { MarkedLetter } from "./MarkedLetter";
 
 export function Home() {
   const { ready, projects } = useStore();
@@ -32,8 +31,6 @@ export function Home() {
 
 function FirstVisit({ hasOld }: { hasOld: boolean }) {
   const { status } = useAccount();
-  const [draft] = useDraft(REQUEST_DRAFT);
-  const words = draft.split(/\s+/).filter(Boolean).length;
   return (
     <div className="mx-auto grid w-full max-w-[1400px] lg:min-h-[calc(100dvh-7.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)]">
       <div className="flex min-w-0 flex-col justify-center px-4 pt-6 pb-10 sm:px-8 lg:py-12 lg:pl-14">
@@ -45,16 +42,15 @@ function FirstVisit({ hasOld }: { hasOld: boolean }) {
           <DemoLink className="-mt-2 mb-6">Watch how it works</DemoLink>
           <Recover />
           <NewRequest />
-          {(status === "guest" || hasOld) && (
-            <p className="mt-8 text-sm leading-relaxed text-muted">
-              {status === "guest" && <>No account needed. Your work stays in this browser until you <Link href="/sign-up" className="font-medium text-accent-ink underline-offset-4 hover:underline">create a free one</Link>. </>}
-              {hasOld && <NavLink href="/projects" className="font-medium text-accent-ink underline-offset-4 hover:underline">See archived and deleted projects</NavLink>}
-            </p>
-          )}
+          <p className="mt-8 text-sm leading-relaxed text-muted">
+            {status === "guest" && <>No account needed. Your work stays in this browser until you <Link href="/sign-up" className="font-medium text-accent-ink underline-offset-4 hover:underline">create a free one</Link>. </>}
+            {hasOld && <NavLink href="/projects" className="font-medium text-accent-ink underline-offset-4 hover:underline">See archived and deleted projects</NavLink>}{" "}
+            <Link href="/privacy" className="font-medium text-accent-ink underline-offset-4 hover:underline">What happens to client messages</Link>
+          </p>
         </div>
       </div>
-      <div className="relative order-first h-28 overflow-hidden sm:h-36 lg:order-none lg:h-auto">
-        <Threads order={Math.min(1, words / 45)} className="absolute inset-0 size-full [mask-image:linear-gradient(to_right,transparent,black_14%)]" />
+      <div className="flex items-center border-line px-4 pb-10 max-lg:border-t max-lg:pt-8 sm:px-8 lg:bg-raised lg:px-12 lg:py-12">
+        <MarkedLetter />
       </div>
     </div>
   );
@@ -155,7 +151,7 @@ function Desk({ projects }: { projects: Project[] }) {
 
           <section aria-labelledby="new">
             <Heading id="new">New request</Heading>
-            <NewRequest samples={projects.length < 3} rows={3} />
+            <NewRequest rows={3} />
           </section>
         </div>
 

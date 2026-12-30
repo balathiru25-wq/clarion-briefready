@@ -8,7 +8,6 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Scene, STEPS } from "./scenes";
 
 const TOUR: { name: string; title: string; text: string }[] = [
-  { name: "Sign in", title: "First, you sign in", text: "Use Google or your email. Your projects are saved to your own account, so nobody else can open them. You can also try it as a guest." },
   { name: "Paste", title: "Paste what the client sent", text: "Clients write short, vague messages. Copy the message in as it is. No forms to fill." },
   { name: "Understand", title: "The AI sorts what they really said", text: "Every confirmed point is tied to the client's exact words. What they never mentioned is listed as open, not guessed." },
   { name: "Compare", title: "It catches your wrong assumptions", text: "Write how you understood the job. If your reading goes against the client's words, you see it before you build it." },
@@ -16,6 +15,7 @@ const TOUR: { name: string; title: string; text: string }[] = [
   { name: "Not That!", title: "The client reacts to a rough version", text: "People find it hard to say what they want, but easy to say “not that!”. They open a link, tap what is wrong, and pick what they want instead." },
   { name: "Approve", title: "Nothing changes until you approve", text: "The client's answer comes back as a suggested change. You approve it or turn it down." },
   { name: "Brief", title: "You get a brief you can both trust", text: "Each line shows where it came from. If the client changes their mind later, the old approval no longer counts." },
+  { name: "Keep it", title: "Keep it safe, if you want", text: "You can do all of this without an account. A free one saves your projects, opens them on other devices and lets you send clients a preview link." },
 ];
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

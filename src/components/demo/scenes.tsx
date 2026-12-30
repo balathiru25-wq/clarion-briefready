@@ -8,7 +8,6 @@ import sample from "./sample.json";
 
 /** How long each moment of a scene stays, in milliseconds. */
 export const STEPS = [
-  [2200, 1900, 1000, 2400],
   [7200, 1200, 2000],
   [1800, 2200, 2200, 4200],
   [3800, 5000],
@@ -16,6 +15,7 @@ export const STEPS = [
   [4200, 3600, 2200, 5000],
   [3200, 1000, 3800],
   [2600, 2600, 5000],
+  [2200, 1900, 1000, 2400],
 ];
 
 const REQUEST = "I run a badminton academy. People should book a court online. We have three courts. Fees are collected offline.";
@@ -46,7 +46,7 @@ const Box = ({ label, children }: { label: string; children: ReactNode }) => (
   <div><p className="mb-1.5 text-sm font-medium">{label}</p><div className="flex min-h-11 items-center rounded-lg border border-line bg-raised px-3">{children}</div></div>
 );
 const card = "rounded-lg border border-line bg-raised p-4 sm:p-5";
-const Q = ({ children }: { children: ReactNode }) => <span className="block font-serif text-[15px] text-muted italic">“{children}”</span>;
+const Q = ({ children }: { children: ReactNode }) => <span className="mt-1 block font-serif text-[15px] leading-relaxed"><span className="marked">“{children}”</span></span>;
 
 function SignIn({ step, still }: Props) {
   return (
@@ -164,7 +164,7 @@ const Brief = ({ step }: Props) => (
   </article>
 );
 
-const SCENES = [SignIn, Paste, Understand, Compare, Plan, NotThat, Approve, Brief];
+const SCENES = [Paste, Understand, Compare, Plan, NotThat, Approve, Brief, SignIn];
 export function Scene({ n, ...props }: Props & { n: number }) {
   const Now = SCENES[n];
   return <Now {...props} />;

@@ -113,6 +113,34 @@ export const isNotSet = (s: string) => NOT_SET.test(s.replace(/['’]/g, ""));
 export const openParts = (source: string): string[] =>
   clausesOf(source).filter((c) => !c.other && !c.asked && (c.uncertain || isNotSet(c.text))).map((c) => c.text.trim().replace(/[.!;]+$/, ""));
 
+/** True when every sentence with these words is a question. "Can you do it before Pongal?" asks for a date, it does not set one. */
+export const isAsked = (source: string, quote: string) => {
+  const around = source.split(/(?<=[.!?;\n])\s+/).filter((s) => isEvidence(s, quote));
+  return around.length > 0 && around.every((s) => /\?\s*$/.test(s));
+};
+
+const STYLE = /(?:\b(?:an?|the|some)\s+)?(?:\b(?:very|really|more|super|quite)\s+)?\b(?:modern|simple|clean|sleek|stylish|elegant|premium|professional|attractive|beautiful|nice|fancy|trendy|classy|catchy|minimal(?:ist)?|cool|user[- ]friendly|eye[- ]catching|good[- ]looking|high[- ]end|world[- ]class)\b(?:\s+(?!(?:and|or|but|for|with|in|on|to|so|if|that|which|as|because|please|by|from)\b)[\p{L}-]+)?/iu;
+const LIKE = /\b(?:something|anything|some|it|one|app|site|website|page|design|logo|look|looks|feel|feels)\s+(?:just\s+|exactly\s+|a bit\s+)?(?:like|similar to)\s+(?!(?:i|we|you|to|this|that)\b)[^.!?;,\n]+/i;
+const HURRIED = /\b(?:as soon as possible|asap|quickly|urgently|very soon|soon)\b(?:\s+(?:if possible|please|as possible))?/i;
+const SOME_KIND = /\bsome (?:kind|sort|type) of [^.!?;,\n]{3,40}?(?=\s+(?:that|which|they|we|so|for|to|and)\b|[.!?;,\n]|$)/i;
+export type Vague = { kind: "reference" | "style" | "hurry" | "scope"; quote: string };
+/** Words two people would read differently, in the client's own words. At most one of each kind. */
+export function vagueParts(source: string): Vague[] {
+  const clauses = clausesOf(source);
+  const all: Vague[] = [];
+  let left = source;
+  for (const [kind, pattern] of [["reference", LIKE], ["style", STYLE], ["hurry", HURRIED], ["scope", SOME_KIND]] as const) {
+    for (const s of left.split(/(?<=[.!?;\n])\s+/)) {
+      const quote = pattern.exec(s)?.[0].trim();
+      if (!quote || holding(clauses, quote).some((c) => c.negative || c.other)) continue;
+      all.push({ kind, quote });
+      left = left.replace(quote, " ");
+      break;
+    }
+  }
+  return all.toSorted((a, b) => source.indexOf(a.quote) - source.indexOf(b.quote));
+}
+
 /** The clause a quote was taken from. */
 export const clauseWith = (source: string, quote: string) => holding(clausesOf(source), quote)[0]?.text.trim() ?? quote;
 

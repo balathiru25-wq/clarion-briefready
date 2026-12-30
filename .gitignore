@@ -58,3 +58,7 @@ next-env.d.ts
 .agents/
 .claude/
 skills-lock.json
+
+# browser tests
+/test-results/
+/playwright-report/

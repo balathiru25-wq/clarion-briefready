@@ -1,6 +1,8 @@
 "use client";
 // Guests' projects live in this browser. A member's projects are kept here too, and saved to their account after each change.
 import { useSyncExternalStore } from "react";
+import { redactBody } from "@/lib/ai/redact";
+import { firstWords, tidy } from "@/lib/agent/wording";
 import { log, track } from "@/lib/agent/activity";
 import { editDetail, settleDetail } from "@/lib/agent/details";
 import { restoreVersion, saveVersion } from "@/lib/agent/versions";
@@ -579,7 +581,7 @@ export async function request<T>(route: string, project: Project, signal: AbortS
       signal: AbortSignal.any([signal, limit]),
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       // Saved versions are for the freelancer. The AI only needs the project as it is now.
-      body: JSON.stringify({ project: { ...project, versions: [] }, ...extra, ...(token && preferences ? { preferences } : {}) }),
+      body: JSON.stringify(redactBody({ project: { ...project, versions: [] }, ...extra, ...(token && preferences ? { preferences } : {}) })),
     });
   };
   try {
@@ -597,7 +599,7 @@ export async function request<T>(route: string, project: Project, signal: AbortS
   const configured = body?.error?.code === "missing_key" ? false : response.ok ? true : state.aiConfigured;
   if (configured !== state.aiConfigured) set({ aiConfigured: configured });
   if (!response.ok || !body || typeof body !== "object" || Object.keys(body).length === 0) throw problemOf(response.status, body?.error);
-  return body as T;
+  return tidy(body as T);
 }
 
 /** Two tabs on one project would pay for the same answer twice. The browser frees the lock when a tab closes. */
@@ -764,11 +766,6 @@ function addClientMessage(id: string, message: Pick<Message, "kind" | "text" | "
 }
 
 /** The first words of a request, until the AI has a better title. */
-const firstWords = (text: string) => {
-  const line = text.replace(/\s+/g, " ").trim();
-  return line.length <= 48 ? line : `${line.slice(0, 48).replace(/\s+\S*$/, "")}…`;
-};
-
 export const actions = {
   createProject(request: string, { mode = "assisted", thread, interpretation = "", notes }: { mode?: Mode; thread?: string; interpretation?: string; notes?: boolean } = {}): string {
     const now = new Date().toISOString();

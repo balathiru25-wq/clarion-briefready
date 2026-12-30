@@ -23,6 +23,15 @@ const PHONE_PATTERNS: RegExp[] = [
 const PROTECTED_CURRENCY_OR_DATE =
   /(?:(?:Rs\.?|INR|USD|EUR|GBP|₹|\$|€|£)\s*\d[\d,]*(?:\.\d+)?|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|\b\d{1,3}(?:,\d{2,3})+\b)/gi;
 
+const NOT_TEXT = /^(?:id|at|revision|createdAt|updatedAt|.*Id|.*At)$/;
+/** The same rule for everything in a request, so private details never leave the browser. */
+export function redactBody<T>(value: T, key = ''): T {
+  if (typeof value === 'string') return (NOT_TEXT.test(key) ? value : redactPii(value)) as T;
+  if (Array.isArray(value)) return value.map((v) => redactBody(v, key)) as T;
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redactBody(v, k)])) as T;
+  return value;
+}
+
 export function redactPii(text: string): string {
   if (!text) return '';
 

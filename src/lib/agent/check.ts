@@ -1,7 +1,7 @@
 // Rules the AI's answer must pass before it can change a project. Plain code only, no AI.
 import { bareReply, optionText } from "@/lib/plan/reply";
 import { dropsLimit, explained, inventedInTitle, keyWords, separateThings, unsupported } from "@/lib/validation/claims";
-import { clauseWith, correctedBy, doubtAbout, isNegative, plainParts, isNotSet, openParts, plainRefusal, rulesOut, type Doubt } from "@/lib/validation/meaning";
+import { clauseWith, correctedBy, doubtAbout, isNegative, plainParts, isNotSet, openParts, plainRefusal, rulesOut, isAsked, vagueParts, type Doubt, type Vague } from "@/lib/validation/meaning";
 import { isPreviewReply, wantedText } from "@/lib/share/reply";
 import { clientMessages, putOff, type Fact, type Message, type Project } from "@/lib/state/project";
 import { findSource, isEvidence, quotesOverlap } from "@/lib/validation/evidence";
@@ -43,7 +43,7 @@ const PEOPLE = /(?:s|people|men|women|children|parents|families|youth)$/i;
 /** "North Star Badminton" is who asks, not who it is for. Every word of a name starts with a capital in the client's own text. */
 const isNameOnly = (words: string) => {
   const list = words.replace(/^\s*(?:it is |this is )?for\s+/i, "").split(/\s+/).filter((w) => /\p{L}/u.test(w) && !/^(?:in|at|of|the|and|&|near|from)$/i.test(w));
-  return list.length > 1 && list.every((w) => /^\p{Lu}/u.test(w)) && !list.some((w) => PEOPLE.test(w));
+  return (list.length > 1 || /^\s*(?:in|at|near|from)\s/i.test(words)) && list.length > 0 && list.every((w) => /^\p{Lu}/u.test(w)) && !list.some((w) => PEOPLE.test(w));
 };
 const AUDIENCE = /audience|customer|visitor|users?\b/i;
 
@@ -60,6 +60,29 @@ function forgotten(project: Project, messages: Message[], seen: string[], raw: T
     const listed = raw.gaps.find((g) => (category !== "feature" && g.category === category) || topicKey(g.topic).split("-").some((w) => words.includes(w)));
     return [{ topic: topicKey(listed?.topic ?? words.slice(0, 4).join("-")), category, text: quote, status: "unclear" as const, quote, why: category === "feature" ? HELD.uncertain : "The client has not settled this yet.", nature: "requirement" as const, relation: "answers" as const, impact: "", sameWords: [] }];
   }).slice(0, 4);
+}
+
+const VAGUE_WORD = /^(?:modern|simpl|clean|sleek|premium|profession|attract|nice|fanc|quick|soon|brand)/;
+const VAGUE: Record<Vague["kind"], { about: RegExp; topic: string; category: Fact["category"]; why: string; ask: (quote: string) => string; risk: string }> = {
+  style: { about: /\b(?:style|look|design|feel)\b/i, topic: "look-and-feel", category: "design", why: "Two people would picture this differently.", ask: (q) => `You wrote “${q}”. What should it look or feel like, and is there an example you like?`, risk: "The design may have to be done again." },
+  reference: { about: /\b(?:example|reference|like about|similar)\b/i, topic: "example-to-follow", category: "design", why: "They named an example, but not what they like about it.", ask: (q) => `You wrote “${q}”. What exactly do you like about it?`, risk: "You may copy the wrong part of the example." },
+  hurry: { about: /\b(?:deadline|date|when|timeline|how soon)\b/i, topic: "how-soon", category: "timeline", why: "The client is in a hurry but gave no date.", ask: (q) => `You wrote “${q}”. Which date do you need it by?`, risk: "You and the client may have different dates in mind." },
+  scope: { about: /\bwhat (?:kind|sort|type)\b/i, topic: "what-kind", category: "scope", why: "They did not say which kind.", ask: (q) => `You wrote “${q}”. What should it do, in one or two sentences?`, risk: "You may build something they did not mean." },
+};
+type Question = TurnOutput["questions"][number];
+/** Vague words in the first message that the AI read past. Each one stays open and gets a question the client can answer. */
+function readPast(project: Project, messages: Message[], found: { quote: string; status: string; category: string }[], raw: TurnOutput): { found: TurnOutput["found"]; questions: Question[] } {
+  if (project.revision > 0) return { found: [], questions: [] };
+  const open = found.filter((f) => f.status === "unclear").map((f) => f.quote);
+  const missed = uniqueBy(messages.filter((m) => !m.notes).flatMap((m) => vagueParts(m.text)), (v) => v.kind)
+    .filter((v) => !open.some((q) => quotesOverlap(q, v.quote)) && !(v.kind === "hurry" && found.some((f) => f.category === "timeline")));
+  // The AI may already ask about it under a name of its own. Then the point takes that name.
+  const asked = ({ kind, quote }: Vague) => raw.questions.find((q) => VAGUE[kind].about.test(`${q.topic.replaceAll("-", " ")} ${q.question}`) || keyWords(q.question).some((w) => VAGUE_WORD.test(w) && keyWords(quote).includes(w)));
+  const topicOf = (v: Vague) => topicKey(asked(v)?.topic ?? "") || VAGUE[v.kind].topic;
+  return {
+    found: missed.map(({ kind, quote }) => ({ topic: topicOf({ kind, quote }), category: VAGUE[kind].category, text: quote, status: "unclear" as const, quote, why: VAGUE[kind].why, nature: "requirement" as const, relation: "answers" as const, impact: "", sameWords: [] })),
+    questions: missed.filter((v) => !asked(v)).map(({ kind, quote }) => ({ topic: VAGUE[kind].topic, question: VAGUE[kind].ask(quote), why: VAGUE[kind].why, risk: VAGUE[kind].risk, importance: "important" as const, options: [] })),
+  };
 }
 
 /** What counts as confirmed is decided by quotes and approvals. The AI's own note may not announce that the client confirmed or agreed to something. */
@@ -143,7 +166,7 @@ export function checkTurn(project: Project, answer: TurnOutput): { output: TurnO
     const earlier = f.nature === "exclusion" || f.relation === "corrects" ? messages.map((m) => m.text).join(". ") : confirmedRequirements(project).map((x) => x.text).join(". ");
     if (unsupported(f.text, `${support(from, f.quote)}. ${earlier}`).length) f = { ...f, ...(explained(claimed, f.quote, f.sameWords) && isNegative(claimed) === isNegative(f.quote) ? { meaning: claimed } : {}), text: (from.context && bare !== null ? optionText(from.context, bare) : f.quote).slice(0, 400) };
     if (f.category === "budget" && bare === null && dropsLimit(f.text, clauseWith(from.text, f.quote))) f = { ...f, text: clauseWith(from.text, f.quote).slice(0, 400) };
-    if ((f.nature === "requirement" || f.nature === "exclusion") && bare === null && isNotSet(f.quote)) return { ...f, nature: "requirement" as const, status: "unclear" as const, text: f.quote, why: "The client has not settled this yet." };
+    if (f.nature !== "reference" && bare === null && isNotSet(f.quote)) return { ...f, topic: f.topic.replace(/^background-/, ""), nature: "requirement" as const, status: "unclear" as const, text: f.quote, why: "The client has not settled this yet." };
     // How the business works today never settles what it wants next, so it gets a topic of its own.
     if (f.nature === "practice" || f.nature === "reference") return { ...f, topic: f.topic.startsWith("background-") ? f.topic : `background-${f.topic}` };
     const source = findSource(messages, f.quote)!;
@@ -165,6 +188,7 @@ export function checkTurn(project: Project, answer: TurnOutput): { output: TurnO
     const open = project.facts.find((x) => x.topic === f.topic && x.status === "unclear");
     // Words that were too vague before are still too vague, unless the client has just settled a clash between two of them.
     if (settles && open?.quote && project.revision > 0 && source.id !== messages.at(-1)?.id && quotesOverlap(open.quote, f.quote) && (bareReply(messages.at(-1)!.text) !== null || !project.mismatches.some((m) => m.kind === "client_conflict" && m.status === "open" && (quotesOverlap(m.clientQuote, f.quote) || quotesOverlap(m.otherClientQuote, f.quote))))) return { ...f, status: "unclear" as const, why: open.why };
+    if (settles && (f.category === "timeline" || f.category === "budget") && isAsked(source.text, f.quote)) return { ...f, status: "unclear" as const, why: `The client asked whether this ${f.category === "budget" ? "price" : "date"} is possible. Nothing is agreed yet.` };
     const doubt = settles ? (doubtAbout(source.text, f.quote, claimed) ?? doubtAbout(source.text, f.quote, claim)) : null;
     const refusal = doubt === "negated" ? plainRefusal(source.text, f.quote) : null;
     if (refusal) return { ...f, nature: "exclusion" as const, text: refusal, quote: refusal };
@@ -174,6 +198,19 @@ export function checkTurn(project: Project, answer: TurnOutput): { output: TurnO
     return doubt ? { ...f, status: "unclear" as const, why: HELD[doubt] } : f;
   });
 
+  // "No online booking or payments" rules out two things, even when the AI names only one.
+  if (project.revision === 0) for (const f of found.filter((x) => x.nature === "exclusion" && x.status === "confirmed")) {
+    const clause = clauseWith(findSource(messages, f.quote)!.text, f.quote).replace(/[.!;]+$/, "").trim();
+    const things = /^(?:and |also |please )?no\s+(.+)$/i.exec(clause)?.[1].split(/\s*,\s*|\s+(?:or|and)\s+/) ?? [];
+    if (things.length < 2 || things.some((t) => t.split(/\s+/).length > 4)) continue;
+    for (const thing of things) {
+      const topic = topicKey(thing);
+      const named = found.some((x) => x.nature === "exclusion" && keyWords(thing).every((w) => keyWords(x.text).includes(w)));
+      if (topic && !named && !found.some((x) => x.topic === topic)) found.push({ ...f, topic, text: `No ${thing}`, quote: clause, meaning: undefined });
+    }
+  }
+  const past = readPast(project, messages, found, raw);
+  for (const f of past.found) if (!found.some((x) => x.topic === f.topic)) found.push({ ...f, sameWords: [], meaning: undefined });
   const covered = [...found.map((f) => f.quote), ...undecided.map((u) => u.quote)];
   for (const f of forgotten(project, messages, covered, raw)) if (!found.some((x) => x.topic === f.topic) && !undecided.some((u) => u.topic === f.topic)) found.push({ ...f, sameWords: [], meaning: undefined });
 
@@ -252,7 +289,7 @@ export function checkTurn(project: Project, answer: TurnOutput): { output: TurnO
 
   // What the client contradicted comes first, then what would mean doing the work again.
   const weight = (q: { topic: string; importance: "blocker" | "important" | "nice" }) => (conflicts.some((c) => c.topic === q.topic) ? 0 : { blocker: 1, important: 2, nice: 3 }[q.importance]);
-  const questions = uniqueBy(withTopic(raw.questions), (q) => q.topic)
+  const questions = uniqueBy(withTopic([...raw.questions, ...past.questions]), (q) => q.topic)
     .filter((q) => q.question && !closed.has(q.topic) && !alreadyAnswered(project, q.question))
     // Two wordings of one question are one question.
     .filter((q, i, all) => !all.slice(0, i).some((x) => sameQuestion(x.question, q.question)))
@@ -265,6 +302,7 @@ export function checkTurn(project: Project, answer: TurnOutput): { output: TurnO
   // The cover sheet is a summary, so a line without proof is left out quietly.
   const details = raw.details.filter((d) => {
     const source = findSource(messages, d.quote);
+    if (source && /date|deadline|when|time|budget|price|cost/i.test(d.label) && isAsked(source.text, d.quote)) return false;
     return d.label && d.value && source && !messages.some((m) => isOwnView(m, d.quote)) && !doubtAbout(source.text, d.quote, d.value) && !correctedBy(source.text, d.quote, d.value);
   }).map((d) => (unsupported(d.value, support(findSource(messages, d.quote)!, d.quote)).length ? { ...d, value: d.quote.slice(0, 200) } : d)).slice(0, 8);
 
