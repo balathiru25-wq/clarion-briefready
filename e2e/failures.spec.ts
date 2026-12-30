@@ -4,10 +4,10 @@ import { analysed, callsFor, done, expect, reply, REQUEST, saved, section, submi
 
 const unread = (page: Page) => page.locator("main").getByRole("status").filter({ hasText: "has not been read yet" });
 const recover = async (page: Page) => {
-  await section(page, "Preview");
+  await section(page, "Review");
   await expect(unread(page)).toBeVisible();
   await unread(page).getByRole("button").click();
-  await expect(page.getByRole("button", { name: "Make the wrong version" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Check for misunderstandings" })).toBeVisible({ timeout: 20_000 });
 };
 
 for (const [name, answer, message] of [
@@ -29,7 +29,7 @@ for (const [name, answer, message] of [
 }
 
 test("offline: keeps the text and works once the connection is back", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto("/workspace");
   await page.getByLabel("What your client wrote").fill(REQUEST);
   await page.route("**/api/extract", (route) => route.abort("internetdisconnected"), { times: 1 });
   await page.getByRole("button", { name: "Analyse request" }).click();
@@ -37,7 +37,7 @@ test("offline: keeps the text and works once the connection is back", async ({ p
   await expect(page.getByText("could not be reached").first()).toBeVisible();
   await context.setOffline(true);
   await expect(page.getByText("You are offline.").first()).toBeVisible();
-  await section(page, "Preview");
+  await section(page, "Review");
   await unread(page).getByRole("button").click();
   await expect(unread(page)).toContainText("offline");
   await context.setOffline(false);
@@ -52,9 +52,9 @@ test("Stop, then reload: shows it is unread and nothing runs by itself", async (
   await page.reload();
   await expect(page.getByRole("button", { name: "Analyse now" })).toBeVisible();
   expect((await saved(page))[0]).toMatchObject({ pending: "request", revision: 0 });
-  await section(page, "Preview");
+  await section(page, "Review");
   await unread(page).getByRole("button", { name: "Read the request" }).dblclick();
-  await expect(page.getByRole("button", { name: "Make the wrong version" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Check for misunderstandings" })).toBeVisible({ timeout: 20_000 });
   expect((await callsFor(mark)).filter((c) => c.task === "turn").length).toBeLessThanOrEqual(2); // the stopped one and one more
 });
 

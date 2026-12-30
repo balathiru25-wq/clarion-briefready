@@ -1,24 +1,24 @@
 // Every other screen a guest can open, and the four widths. Each test checks the effect, not only the click.
 import { analysed, box, callsFor, expect, REQUEST, saved, section, tag, test } from "./helpers";
 
-for (const width of [360, 390, 768, 1440]) {
+for (const width of [320, 360, 375, 390, 430, 768, 1024, 1366, 1440, 1920]) {
   test(`${width}px: no page is wider than the screen and no label is cut off`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 800 });
     await analysed(page);
     const project = new URL(page.url()).pathname.replace("/overview", "");
-    const paths = ["/", "/projects", "/portfolio", "/activity", "/settings", "/demo", "/sign-in", "/sign-up", "/privacy", ...["overview", "requirements", "alignment", "clarifications", "preview", "engineering", "brief", "history"].map((s) => `${project}/${s}`)];
+    const paths = ["/", "/workspace", "/projects", "/portfolio", "/activity", "/settings", ...["requirements", "clarifications", "preview", "brief"].map((s) => `/demo#${s}`), "/sign-in", "/sign-up", "/privacy", ...["overview", "requirements", "alignment", "clarifications", "preview", "engineering", "brief", "history"].map((s) => `${project}/${s}`)];
     for (const path of paths) {
       await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
-      const wide = await page.evaluate(() => ({ page: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll('nav[aria-label="Main"] a, nav[aria-label="Main"] button')].filter((e) => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().right > innerWidth).length }));
+      const wide = await page.evaluate(() => ({ page: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll('nav[aria-label="Main"] a, nav[aria-label="Main"] button, nav[aria-label="Example"] a, nav[aria-label="Pages"] a')].filter((e) => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().right > innerWidth).length }));
       expect(wide, path).toEqual({ page: 0, cut: 0 });
     }
   });
 }
 
 test("home: samples, both modes, own reading, agent mode and drafts survive a reload", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/workspace");
   for (const name of ["Bakery", "Logistics", "Dental clinic", "Badminton academy", "Online shop"]) {
     await page.getByRole("button", { name, exact: true }).click();
     expect((await box(page).inputValue()).length).toBeGreaterThan(50);
@@ -39,12 +39,12 @@ test("home: samples, both modes, own reading, agent mode and drafts survive a re
   await page.waitForURL(/overview/);
   await expect(page.getByRole("button", { name: "Analyse now" })).toBeVisible(); // Manual reads nothing by itself
   expect((await saved(page))[0]).toMatchObject({ revision: 0, messages: [{ notes: true }] });
-  await page.goto("/");
+  await page.goto("/workspace");
   await expect(page.getByRole("button", { name: "Bakery", exact: true })).toBeVisible(); // samples stay after the first project
 });
 
 test("files: text and email are read, others are refused with a reason", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/workspace");
   const pick = page.getByLabel("Choose a text file");
   await pick.setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("We need a cake for 40 people.") });
   await expect(box(page)).toHaveValue("We need a cake for 40 people.");
@@ -68,7 +68,7 @@ test("phone numbers and emails never leave the browser, and never name the proje
 
 test("Ctrl and Enter sends, and a double press starts one job", async ({ page }) => {
   const mark = tag();
-  await page.goto("/");
+  await page.goto("/workspace");
   await box(page).fill(`${REQUEST} ${mark}`);
   await box(page).press("Control+Enter");
   await page.waitForURL(/overview/);
@@ -77,33 +77,11 @@ test("Ctrl and Enter sends, and a double press starts one job", async ({ page })
   expect((await callsFor(mark)).filter((c) => c.task === "turn")).toHaveLength(1);
 });
 
-test("demo: eight steps, keys, autoplay, and it does not start with a login", async ({ page }) => {
-  await page.goto("/demo");
-  const steps = page.getByRole("navigation", { name: "Demo steps" }).getByRole("button");
-  await expect(steps).toHaveCount(8);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Paste what the client sent");
-  await page.getByRole("button", { name: "Pause" }).click();
-  for (let i = 0; i < 8; i++) {
-    await steps.nth(i).click();
-    await expect(page.getByText(`Step ${i + 1} of 8`)).toBeVisible();
-  }
-  await page.getByRole("button", { name: "Previous step" }).click();
-  await expect(page.getByText("Step 7 of 8")).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await page.getByRole("button", { name: "Next step" }).click();
-  await expect(page.getByRole("link", { name: "Try it yourself" })).toBeVisible();
-  await page.getByRole("button", { name: "Watch again" }).click();
-  await expect(page.getByText("Step 1 of 8")).toBeVisible();
-  await expect(page.getByText("Step 2 of 8")).toBeVisible({ timeout: 15_000 }); // plays by itself
-  await page.getByRole("link", { name: "Close demo" }).click();
-  await expect(box(page)).toBeVisible();
-});
-
 test("search, keyboard, theme, notifications, sidebar, back and tab titles", async ({ page }) => {
   await analysed(page);
   await expect(page).toHaveTitle(/North Star.*Overview \| Brief Ready/);
-  await section(page, "Requirements");
-  await expect(page).toHaveTitle(/Requirements \| Brief Ready/);
+  await section(page, "Request");
+  await expect(page).toHaveTitle(/Request \| Brief Ready/);
   await page.goBack();
   await expect(page).toHaveURL(/overview$/);
   await page.goForward();
@@ -180,7 +158,7 @@ test("projects: pin, rename, duplicate, archive, trash, delete for good, search 
 
 test("a reading that goes against the client is shown with both quotes", async ({ page }) => {
   await analysed(page);
-  await section(page, "Alignment");
+  await section(page, "Understanding");
   await page.getByLabel("Your reading").fill("I will build online booking for the courts.");
   await page.locator("main form").getByRole("button").last().click();
   await expect(page.getByText("Goes against what the client said")).toBeVisible();

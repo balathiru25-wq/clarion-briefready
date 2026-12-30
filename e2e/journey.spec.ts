@@ -1,20 +1,25 @@
 // The journey from the release test: request, preview, reply, approvals. In Assisted mode, as a guest.
 import { analysed, callsFor, done, expect, reply, REPLY, REQUEST, saved, section, submit, tag, test } from "./helpers";
 
-test("reading survives History, Preview, Demo and Continue, with one job", async ({ page }) => {
+test("reading survives History, Review, the example and Continue, with one job", async ({ page, context }) => {
   const mark = tag();
   await submit(page, `${REQUEST} SLOWREAD ${mark}`);
   await expect(page.getByRole("status").filter({ hasText: "Reading the request" })).toBeVisible();
   await section(page, "History");
-  await section(page, "Preview");
+  await section(page, "Review");
   await expect(page.getByText("Reading the request")).toBeVisible();
   await page.getByRole("link", { name: "Brief Ready, home" }).first().click();
-  await page.getByRole("link", { name: /Demo/ }).first().click();
-  await expect(page).toHaveURL(/\/demo$/);
-  await page.getByRole("link", { name: "Close demo" }).click();
+  await expect(page).toHaveURL(/\/workspace$/);
+  await page.getByRole("button", { name: "Profile and settings" }).click();
+  // The example opens beside the app, so the reading that is under way goes on.
+  const [example] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: /See how it works/ }).first().click()]);
+  await expect(example).toHaveURL(/\/demo$/);
+  await expect(example.getByText("Example data")).toBeVisible();
+  await example.close();
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/preview$/);
-  await expect(page.getByRole("button", { name: "Make the wrong version" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Check for misunderstandings" })).toBeVisible({ timeout: 15_000 });
   await section(page, "Overview");
   await done(page);
   expect((await callsFor(mark)).filter((c) => c.task === "turn")).toHaveLength(1);
@@ -22,7 +27,7 @@ test("reading survives History, Preview, Demo and Continue, with one job", async
 
 test("scope, exclusions, deferred gallery and open budget rest on the client's words", async ({ page }) => {
   await analysed(page);
-  await section(page, "Requirements");
+  await section(page, "Request");
   const points = page.locator("main");
   for (const text of ["A WhatsApp enquiry button", "No online booking", "No payments", "Maybe add a gallery later", "We have no fixed budget yet"]) await expect(points.getByText(text).first()).toBeVisible();
   const [project] = await saved(page) as unknown as { facts: { status: string; category: string; quote?: string; nature: string }[]; details: { label: string }[]; messages: { text: string }[] }[];
@@ -38,8 +43,8 @@ test("scope, exclusions, deferred gallery and open budget rest on the client's w
 
 test("preview quotes only what a decision rests on, and survives switches, views and a remake", async ({ page }) => {
   await analysed(page);
-  await section(page, "Preview");
-  await page.getByRole("button", { name: "Make the wrong version" }).click();
+  await section(page, "Review");
+  await page.getByRole("button", { name: "Check for misunderstandings" }).click();
   const list = page.locator("main li").filter({ has: page.getByRole("switch") });
   await expect(list.first()).toBeVisible();
   const row = (label: string) => list.filter({ hasText: label });
@@ -67,8 +72,8 @@ test("preview quotes only what a decision rests on, and survives switches, views
 
 test("a preview saved by the live version loses its unrelated quotes", async ({ page }) => {
   await analysed(page);
-  await section(page, "Preview");
-  await page.getByRole("button", { name: "Make the wrong version" }).click();
+  await section(page, "Review");
+  await page.getByRole("button", { name: "Check for misunderstandings" }).click();
   await expect(page.getByRole("switch").first()).toBeVisible();
   await page.evaluate(() => {
     const [key, raw] = Object.entries(localStorage).find(([, v]) => v.startsWith('{"projects":['))!;
@@ -86,7 +91,7 @@ test("a preview saved by the live version loses its unrelated quotes", async ({ 
 
 test("the reply is recorded once, waits for approval, and the exclusion does not argue with itself", async ({ page }) => {
   await analysed(page);
-  await section(page, "Clarifications");
+  await section(page, "Questions");
   await page.getByRole("button", { name: /Draft the message|Plan|message/i }).first().click();
   await page.getByRole("button", { name: "Copy message" }).first().click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -149,14 +154,14 @@ for (const [name, text] of [["Don't", "Don't leave the gallery out of this versi
 
 test("a settled decision leaves the preview", async ({ page }) => {
   await analysed(page);
-  await section(page, "Preview");
-  await page.getByRole("button", { name: "Make the wrong version" }).click();
+  await section(page, "Review");
+  await page.getByRole("button", { name: "Check for misunderstandings" }).click();
   await expect(page.getByRole("switch", { name: "Show completion date" })).toBeVisible();
   await reply(page);
   await section(page, "Overview");
   const item = page.getByRole("region", { name: "Waiting for your approval" }).getByRole("listitem").filter({ hasText: "Launch by 15 March 2027" });
   await item.getByRole("button", { name: "Approve", exact: true }).click();
-  await section(page, "Preview");
+  await section(page, "Review");
   await expect(page.getByText("The project has changed since this was made")).toBeVisible();
   await expect(page.getByRole("switch", { name: "Show completion date" })).toHaveCount(0);
   await expect(page.locator("main li").filter({ hasText: "completion date" }).filter({ hasText: "Settled" })).toBeVisible();

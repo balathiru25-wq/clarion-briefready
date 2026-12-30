@@ -25,7 +25,7 @@ export { expect };
 
 export const box = (page: Page) => page.getByLabel("What your client wrote");
 export async function submit(page: Page, text = REQUEST) {
-  await page.goto("/");
+  await page.goto("/workspace");
   await box(page).fill(text);
   await page.getByRole("button", { name: "Analyse request" }).click();
   await page.waitForURL(/\/projects\/.+\/overview/);
@@ -35,16 +35,20 @@ export async function analysed(page: Page, text = REQUEST) {
   await submit(page, text);
   await done(page);
 }
-export const section = async (page: Page, name: string) => {
-  const id = { Overview: "overview", Requirements: "requirements", Alignment: "alignment", Clarifications: "clarifications", Preview: "preview", Engineering: "engineering", Brief: "brief", History: "history" }[name];
+export const section = async (page: Page, name: "Overview" | "Request" | "Understanding" | "Questions" | "Review" | "Engineering" | "Brief" | "History") => {
+  const id = { Overview: "overview", Request: "requirements", Understanding: "alignment", Questions: "clarifications", Review: "preview", Engineering: "engineering", Brief: "brief", History: "history" }[name];
   const wide = (page.viewportSize()?.width ?? 1440) >= 768;
   if (!wide) await page.locator("div.fixed.top-14 button").first().click();
-  await page.locator(`${wide ? "aside nav" : "div.fixed.top-14"} a[href$="/${id}"]`).first().click();
+  const nav = page.locator(wide ? "aside nav" : "div.fixed.top-14");
+  const link = nav.locator(`a[href$="/${id}"]`).first();
+  // The sections needed less often wait under More.
+  if (!(await link.isVisible())) await nav.getByText("More", { exact: true }).click();
+  await link.click();
   await page.waitForURL(new RegExp(`/${id}$`));
 };
 export const saved = (page: Page) => page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([, v]) => v.startsWith('{"projects":['))?.[1] ?? '{"projects":[]}').projects as Record<string, never>[]);
 export async function reply(page: Page, text = REPLY) {
-  await section(page, "Clarifications");
+  await section(page, "Questions");
   await page.getByLabel("Add the client's reply").fill(text);
   await page.getByRole("button", { name: "Update project" }).click();
 }

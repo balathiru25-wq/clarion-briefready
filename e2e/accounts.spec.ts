@@ -103,8 +103,8 @@ test("a real client link: a signed-out phone answers, the freelancer imports onc
   await synced(page);
   await page.goto("/projects");
   await page.locator("main").getByRole("link", { name: /North Star/ }).first().click();
-  await section(page, "Preview");
-  await page.getByRole("button", { name: "Make the wrong version" }).click();
+  await section(page, "Review");
+  await page.getByRole("button", { name: "Check for misunderstandings" }).click();
   await expect(page.getByRole("heading", { name: "Send it to your client" })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Copy link" }).click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -132,7 +132,7 @@ test("a real client link: a signed-out phone answers, the freelancer imports onc
   expect(answers).toContain("I want: The first way");
   await phone.close();
 
-  await section(page, "Clarifications");
+  await section(page, "Questions");
   await page.getByLabel("Add the client's reply").fill(answers);
   await page.getByRole("button", { name: "Update project" }).click();
   await section(page, "Overview");
@@ -141,8 +141,101 @@ test("a real client link: a signed-out phone answers, the freelancer imports onc
   await queue.getByRole("button", { name: "Approve", exact: true }).first().click();
   await section(page, "Brief");
   await expect(page.locator("main")).toContainText("The first way");
-  await section(page, "Clarifications");
+  await section(page, "Questions");
   await page.getByLabel("Add the client's reply").fill(answers);
   await page.getByRole("button", { name: "Update project" }).click();
   await expect(page.getByText(/already (?:recorded|been added|added)/)).toBeVisible();
+});
+
+test("sign-in stays after a refresh, in a second tab and with Back, and ends in every tab", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  const email = mail();
+  await join(page, email);
+  await page.goto("/workspace");
+  await expect(page.getByRole("button", { name: "Profile and settings" })).not.toHaveText("Guest", { timeout: 15_000 });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Profile and settings" })).not.toHaveText("Guest", { timeout: 15_000 });
+  // A signed-in person has no use for the sign-in page, and Back does not loop.
+  await page.goto("/sign-in");
+  await expect(page).toHaveURL(/\/workspace$/, { timeout: 15_000 });
+  await page.goto("/");
+  await page.locator("main").getByRole("link", { name: "Open workspace" }).click();
+  await expect(page).toHaveURL(/\/workspace$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/3100\/$/);
+  const second = await context.newPage();
+  await second.goto("/settings");
+  await expect(second.getByRole("button", { name: "Sign out" })).toBeVisible({ timeout: 15_000 });
+  await signOut(page);
+  await expect(second.getByRole("button", { name: "Sign out" })).toHaveCount(0, { timeout: 15_000 });
+});
+
+test("the next person on the same browser sees nothing of the one before", async ({ page }) => {
+  test.setTimeout(120_000);
+  const first = mail();
+  await analysed(page);
+  await join(page, first);
+  await synced(page);
+  await signOut(page);
+  await join(page, mail());
+  await page.goto("/projects");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: /North Star/ })).toHaveCount(0);
+  await signOut(page);
+  // Signing in again brings the work back once, not twice.
+  await signIn(page, first);
+  await page.waitForURL((u) => !u.pathname.startsWith("/sign"));
+  await synced(page);
+  await page.goto("/projects");
+  await expect(page.locator("main").getByRole("link", { name: /North Star/ }).first()).toBeVisible({ timeout: 15_000 });
+  await page.reload();
+  await expect(page.locator("main").getByRole("button", { name: /^Options for/ })).toHaveCount(1);
+});
+
+test("mistakes in the form are explained, and a double press creates one account", async ({ page }) => {
+  test.setTimeout(90_000);
+  const email = mail();
+  await page.goto("/sign-up");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/sign-up/);
+  let created = 0;
+  page.on("request", (r) => { if (r.url().includes("accounts:signUp")) created++; });
+  await page.getByLabel("Full name").fill("Test Person");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).dblclick();
+  await expect(page.getByRole("heading", { name: "Confirm your email" })).toBeVisible();
+  expect(created).toBe(1);
+  await page.evaluate(() => new Promise((ok) => { const all = indexedDB.deleteDatabase("firebaseLocalStorageDb"); all.onsuccess = all.onerror = all.onblocked = ok; }));
+  await page.evaluate(() => localStorage.clear());
+  await page.context().clearCookies();
+  const again = await (await page.context().browser()!.newContext()).newPage();
+  await again.goto("/sign-up");
+  await again.getByLabel("Full name").fill("Test Person");
+  await again.getByLabel("Email").fill(email);
+  await again.getByLabel("Password").fill(PASSWORD);
+  await again.getByRole("button", { name: "Create account" }).click();
+  await expect(again.locator("main").getByRole("alert").filter({ hasText: /\w/ })).toContainText(/already/i);
+  // No connection to the sign-in service: a plain message, and the form is usable again.
+  await again.goto("/sign-in");
+  await again.route("**/identitytoolkit.googleapis.com/**", (r) => r.abort());
+  await again.getByLabel("Email").fill(email);
+  await again.getByLabel("Password").fill(PASSWORD);
+  await again.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(again.locator("main").getByRole("alert").filter({ hasText: /\w/ })).toContainText(/connection|reach|network/i, { timeout: 20_000 });
+  await expect(again.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
+  await again.context().close();
+});
+
+test("Google: a closed window and a blocked window leave a usable page", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.waitForTimeout(1500);
+  const google = page.getByRole("button", { name: "Continue with Google" });
+  const [popup] = await Promise.all([page.waitForEvent("popup"), google.click()]);
+  await popup.close();
+  await expect(google).toBeEnabled({ timeout: 20_000 });
+  await page.evaluate(() => { window.open = () => null; });
+  await google.click();
+  await expect(page.locator("main").getByRole("alert").filter({ hasText: /\w/ })).toContainText(/pop-?up|window/i);
+  await expect(google).toBeEnabled();
 });
