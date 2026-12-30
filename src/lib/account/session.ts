@@ -5,6 +5,7 @@ import type { User } from "firebase/auth";
 import { accountsConfigured } from "@/lib/firebase/config";
 import { inDemo } from "@/lib/demo/mode";
 import { SESSION_HINT } from "@/lib/store/keys";
+import { inTime, SLOW_ANSWER } from "./in-time";
 import { actions as projects, enterAccount, leaveAccount, setPreferences } from "@/lib/store/store";
 import { toPreferences } from "./preferences";
 import { EMPTY_PROFILE, MAX_MEMORIES, type Memory, type Profile } from "./profile";
@@ -42,10 +43,6 @@ function rememberSession(uid: string | null) {
 }
 
 const SLOW_PROFILE = 12_000;
-const inTime = <T,>(work: Promise<T>, ms: number) => new Promise<T>((resolve, reject) => {
-  const timer = setTimeout(() => reject({ code: "auth/timeout" }), ms);
-  work.then(resolve, reject).finally(() => clearTimeout(timer));
-});
 
 async function onUser(user: User | null) {
   if (!user) {
@@ -145,8 +142,8 @@ export const canShare = (a: Account) => a.status === "member" || a.status === "o
 export async function refreshUser(): Promise<boolean> {
   const { auth } = await load();
   if (!auth.currentUser) return false;
-  await auth.currentUser.reload();
-  await auth.currentUser.getIdToken(true); // the old token still says the email is not verified
+  await inTime(auth.currentUser.reload(), SLOW_ANSWER);
+  await inTime(auth.currentUser.getIdToken(true), SLOW_ANSWER); // the old token still says the email is not verified
   await onUser(auth.currentUser);
   return auth.currentUser.emailVerified;
 }

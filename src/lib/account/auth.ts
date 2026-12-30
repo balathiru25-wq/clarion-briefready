@@ -15,6 +15,7 @@ import {
   type User,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
+import { inTime, SLOW_ANSWER } from "./in-time";
 import { AFTER_REFUSED, AFTER_SENT, waitBeforeResend } from "./resend";
 
 const current = (): User => {
@@ -40,7 +41,7 @@ const wrongMeans = (code: string) => (err: { code?: string }) => {
   throw WRONG.includes(err?.code ?? "") ? { code } : err;
 };
 
-export const signIn = (email: string, password: string) => signInWithEmailAndPassword(auth, email.trim(), password).catch(wrongMeans("auth/invalid-credential"));
+export const signIn = (email: string, password: string) => inTime(signInWithEmailAndPassword(auth, email.trim(), password), SLOW_ANSWER).catch(wrongMeans("auth/invalid-credential"));
 /** Always asks which account. Otherwise Google quietly picks the last one, and nobody could switch after signing out. */
 const google = () => {
   const provider = new GoogleAuthProvider();
@@ -52,7 +53,7 @@ export const signInWithGoogle = () => signInWithPopup(auth, google());
 export async function sendVerification() {
   const user = current();
   try {
-    await withReturnLink((s) => sendEmailVerification(user, s));
+    await inTime(withReturnLink((s) => sendEmailVerification(user, s)), SLOW_ANSWER);
     waitBeforeResend(user.uid, AFTER_SENT);
   } catch (err) {
     if ((err as { code?: string }).code !== "auth/too-many-requests") throw err;
@@ -63,13 +64,14 @@ export async function sendVerification() {
 
 /** Returns false when the account was made but the email could not be sent, so the page can offer to send it again. */
 export async function register(name: string, email: string, password: string): Promise<boolean> {
-  const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
-  await updateProfile(user, { displayName: name.trim() }).catch(() => undefined);
+  const { user } = await inTime(createUserWithEmailAndPassword(auth, email.trim(), password), SLOW_ANSWER);
+  await inTime(updateProfile(user, { displayName: name.trim() }), SLOW_ANSWER).catch(() => undefined);
   return sendVerification().then(() => true, () => false);
 }
 
 export const requestPasswordReset = (email: string) =>
-  withReturnLink((s) => sendPasswordResetEmail(auth, email.trim(), s)).catch((err) => {
+  inTime(withReturnLink((s) => sendPasswordResetEmail(auth, email.trim(), s)), SLOW_ANSWER).catch((err) => {
+    if (err?.code === "auth/too-many-requests") throw { code: "auth/too-many-resets" };
     if (err?.code !== "auth/user-not-found") throw err;
   });
 

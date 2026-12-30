@@ -48,11 +48,11 @@ export function AuthFlow({ mode }: { mode: AuthMode }) {
 }
 
 /** Work without an account, said as plainly as the other ways in. */
-function GuestWay() {
+function GuestWay({ children = "No account required. Your projects are saved in this browser, and move with you if you create an account later." }: { children?: string }) {
   return (
     <div className="mt-6 border-t border-line pt-6">
       <Link href="/workspace" className={`${buttonClass()} ${fullButton}`}><UserRound className="size-4" aria-hidden /> Continue as Guest</Link>
-      <p className="mt-2 text-sm leading-relaxed text-muted">No account required. Your projects are saved in this browser, and move with you if you create an account later.</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{children}</p>
     </div>
   );
 }
@@ -225,7 +225,7 @@ function Verify({ uid, email, unsent, onSent }: { uid: string; email: string; un
     <>
       <h1 className="text-[26px] leading-tight font-semibold tracking-tight">Confirm your email</h1>
       <p className="mt-2 mb-6 text-base leading-relaxed text-muted">
-        {unsent ? "The email could not be sent. Press “Send the link again” when it is available. It goes to" : "Open the link sent to"} <span className="break-words text-ink">{email}</span>. It comes from <span className="break-words text-ink">noreply@{firebaseConfig.projectId}.firebaseapp.com</span> and often lands in spam. Your projects stay in this browser until your email is confirmed.
+        {unsent ? "The email could not be sent. Press “Send the link again” when it is available. It goes to" : "Open the link sent to"} <span className="break-words text-ink">{email}</span>. It comes from <span className="break-words text-ink">noreply@{firebaseConfig.projectId}.firebaseapp.com</span> and often lands in spam.
       </p>
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
@@ -247,6 +247,7 @@ function Verify({ uid, email, unsent, onSent }: { uid: string; email: string; un
         </Button>
         <Button variant="ghost" disabled={busy} className={fullButton} onClick={() => void run(() => signOut(true))}>Use a different account</Button>
       </div>
+      <GuestWay>No need to wait for the email. Your projects are saved in this browser, and move to your account once it is confirmed.</GuestWay>
     </>
   );
 }
