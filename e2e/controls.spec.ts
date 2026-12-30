@@ -195,6 +195,8 @@ test("engineering, Ask AI, brief printing and activity", async ({ page }) => {
 test("link tags and security headers are sent", async ({ page }) => {
   const reply = await page.goto("/");
   expect(reply!.headers()).toMatchObject({ "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin" });
+  const policy = reply!.headers()["content-security-policy"];
+  for (const rule of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'"]) expect(policy).toContain(rule);
   const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");
   expect((await page.request.get(new URL(image!).pathname)).headers()["content-type"]).toBe("image/png");
 });

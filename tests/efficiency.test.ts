@@ -33,6 +33,7 @@ const ROUTES = import.meta.glob("../src/app/api/*/route.ts");
 const kept = new Map<string, string>();
 beforeEach(() => {
   vi.resetModules();
+  vi.clearAllMocks();
   calls.length = 0;
   kept.clear();
   script = { investigate: look, plan: ask, brief: write };

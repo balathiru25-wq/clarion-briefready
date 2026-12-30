@@ -146,7 +146,7 @@ function Banners({ projectId }: { projectId?: string }) {
     <div aria-live="polite" className="print:hidden">
       {!online && <div className={`${row} bg-warn-tint text-warn`}><p>You are offline. You can keep writing and editing. The AI will be back when the connection is.</p></div>}
       {store.aiConfigured === false && (
-        <div className={`${row} bg-warn-tint text-warn`}><p>The AI is not connected, so requests cannot be analysed yet. Your text is saved. If you run this copy, add <code className="font-mono">GEMINI_API_KEY</code> to its server settings and restart it.</p></div>
+        <div className={`${row} bg-warn-tint text-warn`}><p>The AI is not connected, so requests cannot be analysed yet. Your text is saved.</p></div>
       )}
       {store.unreadable > 0 && <div className={`${row} bg-warn-tint text-warn`}><p>{store.unreadable === 1 ? "1 saved project" : `${store.unreadable} saved projects`} cannot be opened by this version. Nothing was deleted: the data stays in this browser.</p></div>}
       {store.notice && (

@@ -81,6 +81,39 @@ describe("another freelancer", () => {
   });
 });
 
+describe("someone who tries to get more rights than they have", () => {
+  beforeAll(async () => void (await as("bob")));
+  const own = async () => {
+    const id = crypto.randomUUID();
+    await cloudFor(auth.currentUser!).save(project(id), 0);
+    return id;
+  };
+  it("cannot give their project to someone else, or let others in later", async () => {
+    const id = await own();
+    await refused(updateDoc(doc(db, "projects", id), { ownerId: alice, memberIds: [alice], version: 2 }));
+    await refused(updateDoc(doc(db, "projects", id), { memberIds: [bob, alice], version: 2 }));
+  });
+  it("cannot add fields, skip a version or store another project's content", async () => {
+    const id = await own();
+    await refused(updateDoc(doc(db, "projects", id), { admin: true, version: 2 }));
+    await refused(updateDoc(doc(db, "projects", id), { version: 9 }));
+    await refused(updateDoc(doc(db, "projects", id), { "content.id": aliceProject, version: 2 }));
+  });
+  it("cannot give themselves a role in their profile", () => refused(setDoc(doc(db, "users", bob), { ...EMPTY_PROFILE, admin: true })));
+  it("cannot use any other collection", async () => {
+    for (const path of ["admin", "config", "links", "shares"]) {
+      await refused(getDocs(collection(db, path)));
+      await refused(setDoc(doc(db, path, "x"), { a: 1 }));
+    }
+    await refused(getDocs(collection(db, "users")));
+    await refused(getDocs(query(collection(db, "projects"), where("memberIds", "array-contains", alice))));
+  });
+  it("leaves the victim's project exactly as it was", async () => {
+    const user = await as("alice");
+    expect((await cloudFor(user).list()).map((c) => [c.project!.id, c.project!.title])).toEqual([[aliceProject, "Bakery"]]);
+  });
+});
+
 describe("someone without a verified account", () => {
   it("has no access when signed out", async () => {
     await signOut(auth);

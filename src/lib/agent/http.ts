@@ -23,17 +23,19 @@ const SINGLE_CALL = "x-brief-ready-single-call";
 const LIMIT_MESSAGES = {
   minute: ["rate_limited", "Too many requests. Wait a minute and try again."],
   guest_day: ["guest_limit", "You have used today's free guest requests. Sign in to keep going, or come back tomorrow."],
+  guests_day: ["guest_limit", "Free guest requests are used up for today. Sign in to keep going, or come back tomorrow."],
   member_day: ["member_limit", "You have reached today's request limit. Try again tomorrow."],
 } as const;
 
+// Visitors read these, so they never name settings. The server log says which of them happened.
 const AI_ERRORS: Record<AiErrorCode, [status: number, message: string]> = {
-  missing_key: [503, "The AI is not connected to this site yet. Your text is saved. The owner needs to add GEMINI_API_KEY to the server settings."],
-  bad_key: [503, "Gemini rejected the API key. Check GEMINI_API_KEY in the server environment and restart the server."],
-  model_missing: [503, "This API key cannot use the chosen Gemini model. Check GEMINI_MODEL and GEMINI_BACKUP_MODEL in the server environment, or remove them to use the defaults, and restart the server."],
-  bad_request: [502, "Gemini did not accept this request. If it happens again, check GEMINI_MODEL in the server environment."],
-  rate_limit: [503, "Too many Gemini requests in one minute for this API key. Wait a minute and try again."],
+  missing_key: [503, "The AI is not connected to this site yet. Your text is saved."],
+  bad_key: [503, "The AI connection of this site needs attention from its owner."],
+  model_missing: [503, "The AI model of this site is not available. Its owner needs to choose another one."],
+  bad_request: [502, "Gemini did not accept this request. Try again."],
+  rate_limit: [503, "Too many AI requests in one minute. Wait a minute and try again."],
   busy: [503, "Gemini is busy. Wait a minute and try again."],
-  daily_limit: [503, "Today's Gemini allowance for this API key is used up. Try again tomorrow, or raise the limit in Google AI Studio."],
+  daily_limit: [503, "Today's AI allowance for this site is used up. Try again tomorrow."],
   timeout: [504, "Gemini took too long to answer. Try again."],
   bad_output: [502, "Gemini returned an answer that could not be read. Try again."],
   unavailable: [502, "Gemini could not be reached. Try again."],
@@ -46,6 +48,8 @@ export async function handleProject<T>(
   run: (project: Project, preferences: Preferences | undefined, question: string, around: Around) => Promise<T>,
   problem: (project: Project, question: string) => string | undefined = () => undefined,
 ): Promise<Response> {
+  // Browsers mark requests that another website started. Those would spend this visitor's allowance.
+  if (request.headers.get("sec-fetch-site") === "cross-site") return fail(403, "other_site", "This request came from another website.");
   const body = await request.text();
   if (body.length > MAX_BODY) return fail(413, "too_large", "This project is too large to process.");
   let caller: Caller;

@@ -62,7 +62,7 @@ cp .env.example .env.local   # add GEMINI_API_KEY, never commit it
 npm run dev                  # http://localhost:3000
 npm test                     # unit tests
 npm run test:live            # real Gemini calls. Refuses to run unless ALLOW_REAL_GEMINI=1 is set
-curl "localhost:3000/api/health?models=1"   # asks each Gemini model for a small answer, once an hour at most
+curl "localhost:3000/api/health?models=1"   # asks each Gemini model for a small answer, once an hour at most. Only with npm run dev
 npm run test:accounts        # security rules, in the local Firebase emulators (needs Java)
 npm run test:e2e              # browser tests with a stand-in for Gemini and the Firebase emulators (needs Edge and Java)
 ```

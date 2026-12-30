@@ -9,10 +9,11 @@ const fromEnv = (name: string, fallback: number) => {
 };
 
 const GUEST_COOKIE = "br_guest";
+const GUESTS = "guests";
 const hits = new Map<string, number[]>();
 let cleaned = 0;
 
-export type LimitResult = { ok: true; cookie?: string } | { ok: false; reason: "minute" | "guest_day" | "member_day" };
+export type LimitResult = { ok: true; cookie?: string } | { ok: false; reason: "minute" | "guest_day" | "guests_day" | "member_day" };
 
 const within = (key: string, span: number, now: number) => (hits.get(key) ?? []).filter((t) => now - t < span).length;
 
@@ -39,7 +40,9 @@ export function takeRequest(request: Request, caller: Caller, now = Date.now()):
   const daily = fromEnv("GUEST_DAILY_AI_REQUESTS", 30);
   if (within(person, MINUTE, now) >= 10 || within(network, MINUTE, now) >= 30) return { ok: false, reason: "minute" };
   if (within(person, DAY, now) >= daily || within(network, DAY, now) >= daily * 5) return { ok: false, reason: "guest_day" };
-  record([person, network]);
+  // All guests together, so changing addresses cannot use up the Gemini allowance that members share.
+  if (within(GUESTS, DAY, now) >= fromEnv("GUEST_TOTAL_DAILY_AI_REQUESTS", 500)) return { ok: false, reason: "guests_day" };
+  record([person, network, GUESTS]);
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
   return { ok: true, ...(known ? {} : { cookie: `${GUEST_COOKIE}=${id}; Path=/api; Max-Age=86400; HttpOnly; SameSite=Lax${secure}` }) };
 }
