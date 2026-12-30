@@ -15,6 +15,7 @@ import {
   type User,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
+import { AFTER_REFUSED, AFTER_SENT, waitBeforeResend } from "./resend";
 
 const current = (): User => {
   if (!auth.currentUser) throw { code: "auth/user-token-expired" };
@@ -48,7 +49,17 @@ const google = () => {
 };
 // A window and not a redirect: the sign-in page is on Firebase's address, and browsers that separate storage between sites lose the answer on the way back.
 export const signInWithGoogle = () => signInWithPopup(auth, google());
-export const sendVerification = () => withReturnLink((s) => sendEmailVerification(current(), s));
+export async function sendVerification() {
+  const user = current();
+  try {
+    await withReturnLink((s) => sendEmailVerification(user, s));
+    waitBeforeResend(user.uid, AFTER_SENT);
+  } catch (err) {
+    if ((err as { code?: string }).code !== "auth/too-many-requests") throw err;
+    waitBeforeResend(user.uid, AFTER_REFUSED);
+    throw { code: "auth/too-many-emails" };
+  }
+}
 
 /** Returns false when the account was made but the email could not be sent, so the page can offer to send it again. */
 export async function register(name: string, email: string, password: string): Promise<boolean> {

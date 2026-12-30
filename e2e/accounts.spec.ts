@@ -67,6 +67,39 @@ test("guest work moves into the account, survives signing out, and stays out of 
   await other.context().close();
 });
 
+test("the confirmation email can be sent again and again, and a refusal by Firebase is waited out", async ({ page }) => {
+  await page.clock.install();
+  const email = mail();
+  const sent = async () => ((await (await fetch(`${AUTH}/emulator/v1/projects/demo-briefready/oobCodes`)).json()) as { oobCodes: Code[] }).oobCodes.filter((c) => c.email === email).length;
+  await page.goto("/sign-up");
+  await page.getByLabel("Full name").fill("Test Person");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  const again = page.getByRole("button", { name: /Send the link again/ });
+  for (let emails = 1; emails <= 4; emails++) {
+    await expect.poll(sent).toBe(emails);
+    await expect(again).toBeDisabled();
+    await expect(again).toHaveText(/in [01]:\d\d/);
+    if (emails === 2) {
+      await page.reload(); // a reload does not forget the wait
+      await expect(again).toBeDisabled();
+    }
+    await page.clock.fastForward(61_000);
+    await expect(again).toBeEnabled();
+    if (emails < 4) await again.click();
+  }
+  await page.route("**/accounts:sendOobCode**", (r) => r.fulfill({ status: 400, json: { error: { code: 400, message: "TOO_MANY_ATTEMPTS_TRY_LATER" } } }));
+  await again.click();
+  await expect(page.locator("main").getByRole("alert").filter({ hasText: /\w/ })).toContainText("No new email was sent");
+  await expect(again).toBeDisabled();
+  await page.unroute("**/accounts:sendOobCode**");
+  await page.clock.fastForward(5 * 60_000 + 1_000);
+  await again.click();
+  await expect(page.getByText("A new link was sent.")).toBeVisible();
+  await expect.poll(sent).toBe(5);
+});
+
 test("password reset", async ({ page }) => {
   const email = mail();
   await join(page, email);

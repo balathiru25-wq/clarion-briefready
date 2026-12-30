@@ -6,6 +6,7 @@ import { UserRound } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { emailProblem, passwordProblem } from "@/lib/account/errors";
+import { resendIn } from "@/lib/account/resend";
 import { refreshUser, reloadProfile, returnPath, signOut, updateProfile, useAccount, type Account } from "@/lib/account/session";
 import { firebaseConfig } from "@/lib/firebase/config";
 import { useTask } from "./useTask";
@@ -37,7 +38,7 @@ export function AuthFlow({ mode }: { mode: AuthMode }) {
     );
   }
   if (account.status === "loading" || done) return <Wait>Checking your sign-in</Wait>;
-  if (account.status === "unverified") return <Verify email={account.user!.email} unsent={unsent} onSent={() => setUnsent(false)} />;
+  if (account.status === "unverified") return <Verify uid={account.user!.uid} email={account.user!.email} unsent={unsent} onSent={() => setUnsent(false)} />;
   if (account.status === "member") {
     if (account.profileState === "loading") return <Wait>Opening your account</Wait>;
     if (account.profileState === "failed") return <ProfileFailed />;
@@ -199,9 +200,21 @@ function Forgot() {
   );
 }
 
-function Verify({ email, unsent, onSent }: { email: string; unsent: boolean; onSent: () => void }) {
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+function Verify({ uid, email, unsent, onSent }: { uid: string; email: string; unsent: boolean; onSent: () => void }) {
   const { busy, error, setError, run } = useTask();
   const [note, setNote] = useState("");
+  const [wait, setWait] = useState(0);
+  useEffect(() => {
+    const tick = () => setWait(resendIn(uid));
+    const first = setTimeout(tick);
+    const timer = setInterval(tick, 500);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [uid]);
   // Coming back from the email is the usual moment to check again.
   useEffect(() => {
     const check = () => void refreshUser().catch(() => undefined);
@@ -212,7 +225,7 @@ function Verify({ email, unsent, onSent }: { email: string; unsent: boolean; onS
     <>
       <h1 className="text-[26px] leading-tight font-semibold tracking-tight">Confirm your email</h1>
       <p className="mt-2 mb-6 text-base leading-relaxed text-muted">
-        {unsent ? "The email could not be sent. Wait a minute, then press “Send the link again”. It goes to" : "Open the link sent to"} <span className="break-words text-ink">{email}</span>. It comes from <span className="break-words text-ink">noreply@{firebaseConfig.projectId}.firebaseapp.com</span> and often lands in spam. Your projects stay in this browser until your email is confirmed.
+        {unsent ? "The email could not be sent. Press “Send the link again” when it is available. It goes to" : "Open the link sent to"} <span className="break-words text-ink">{email}</span>. It comes from <span className="break-words text-ink">noreply@{firebaseConfig.projectId}.firebaseapp.com</span> and often lands in spam. Your projects stay in this browser until your email is confirmed.
       </p>
       <div className="space-y-3">
         <ErrorNote>{error}</ErrorNote>
@@ -229,7 +242,9 @@ function Verify({ email, unsent, onSent }: { email: string; unsent: boolean; onS
         >
           I have confirmed it
         </Button>
-        <Button disabled={busy} className={fullButton} onClick={() => void run(async () => (await auth()).sendVerification()).then((ok) => (ok && onSent(), setNote(ok ? "A new link was sent. Use the newest email if you have several." : "")))}>Send the link again</Button>
+        <Button disabled={busy || wait > 0} className={fullButton} onClick={() => void run(async () => (await auth()).sendVerification()).then((ok) => (setWait(resendIn(uid)), ok && onSent(), setNote(ok ? "A new link was sent. Use the newest email if you have several." : "")))}>
+          {wait > 0 ? `Send the link again in ${clock(wait)}` : "Send the link again"}
+        </Button>
         <Button variant="ghost" disabled={busy} className={fullButton} onClick={() => void run(() => signOut(true))}>Use a different account</Button>
       </div>
     </>

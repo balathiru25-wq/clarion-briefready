@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   "auth/weak-password": "Choose a longer password, with at least 8 characters.",
   "auth/password-does-not-meet-requirements": "This password does not meet the rules set for this app. Try a longer one with letters and numbers.",
   "auth/too-many-requests": "Too many attempts. Wait a few minutes, or reset your password.",
+  "auth/too-many-emails": "No new email was sent, because several were asked for in a short time. The button works again when the countdown ends. The newest email you already have may still work.",
   "auth/network-request-failed": "The connection failed. Check your internet and try again.",
   "auth/popup-blocked": "Your browser blocked the Google window. Allow pop-ups for this page and try again.",
   "auth/account-exists-with-different-credential": "This email already has an account. Sign in with your password.",
