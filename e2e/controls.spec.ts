@@ -3,7 +3,7 @@ import { analysed, box, callsFor, expect, REQUEST, saved, section, tag, test } f
 
 for (const width of [320, 360, 375, 390, 430, 768, 1024, 1366, 1440, 1920]) {
   test(`${width}px: no page is wider than the screen and no label is cut off`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000); // over twenty pages on a development server
     await page.setViewportSize({ width, height: 800 });
     await analysed(page);
     const project = new URL(page.url()).pathname.replace("/overview", "");

@@ -18,7 +18,7 @@ export function TopNav({ path }: { path: string }) {
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-line bg-page print:hidden">
       <div className="flex h-full items-center gap-1 px-3 sm:px-4">
-        <NavLink href="/workspace" aria-label="Brief Ready, home" className="mr-1 rounded-md px-1 py-2 sm:mr-3"><Brand /></NavLink>
+        <NavLink href="/workspace" aria-label="Brief Ready, home" className="mr-1 rounded-md px-1 py-2 max-[379px]:mr-0 sm:mr-3"><Brand /></NavLink>
         <div className="ml-auto flex items-center gap-1">
           <SyncState />
           <button type="button" onClick={() => setUi({ palette: true })} aria-label="Search" className="flex size-11 items-center justify-center gap-2 rounded-lg text-sm text-muted transition-colors hover:bg-panel sm:size-9 lg:w-56 lg:justify-start lg:border lg:border-line lg:bg-raised lg:px-3 lg:hover:border-muted/50">

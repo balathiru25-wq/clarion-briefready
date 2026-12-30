@@ -35,7 +35,7 @@ export function NotThat({ story }: { story: NotThatStory }) {
     <div className="mt-12 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div className="order-2 perspective-(--depth) lg:order-1">
             <Tilt degrees={4} className="day overflow-hidden rounded-xl p-2 shadow-[0_50px_80px_-40px_rgb(21_22_26/0.7)] sm:p-3">
-              <BadVersion surface={story.surface} layout={view.layout} flaws={step === "done" ? [] : view.flaws.filter((f) => f.id === story.flaw.id)} answers={step === "waiting" ? { [story.flaw.id]: option } : {}} activeId={step === "correct" ? story.flaw.id : null} onPick={step === "look" || step === "correct" ? () => go("correct") : undefined} />
+              <BadVersion surface={story.surface} layout={view.layout} flaws={step === "done" ? [] : view.flaws.filter((f) => f.id === story.flaw.id)} activeId={step === "correct" ? story.flaw.id : null} onPick={step === "look" || step === "correct" ? () => go("correct") : undefined} />
             </Tilt>
           </div>
           <div className="order-1 lg:sticky lg:top-12 lg:order-2" aria-live="polite">

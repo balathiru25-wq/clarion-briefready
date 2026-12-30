@@ -1,7 +1,7 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { Artwork, type Place } from "@/components/art/Artwork";
 import { Tilt } from "@/components/art/Tilt";
 
@@ -13,13 +13,18 @@ const place: Place = (w, h) =>
 
 export function Hero({ start, again }: { start: { href: string; label: string }; again: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "-16%"]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
-  const fade = useTransform(scrollYProgress, [0.35, 0.85], [1, 0]);
+  // The page's own scroll: a section that sticks to the top never moves past itself.
+  const { scrollY } = useScroll();
+  const left = useTransform(scrollY, (v) => Math.min(1, v / (ref.current?.offsetHeight || 900)));
+  // The opening stays behind the page, so once it is covered its drawing has to be put away to stop.
+  const [covered, setCovered] = useState(false);
+  useMotionValueEvent(left, "change", (v) => setCovered(v >= 1));
+  const y = useTransform(left, [0, 1], ["0%", "-16%"]);
+  const scale = useTransform(left, [0, 1], [1, 0.9]);
+  const fade = useTransform(left, [0.35, 0.85], [1, 0]);
   return (
     <section ref={ref} id="top" data-tone="night" aria-label="Brief Ready" className="night sticky top-0 h-svh min-h-[600px] overflow-hidden">
-      <div className="absolute inset-0"><Artwork place={place} leaves /></div>
+      <div className={`absolute inset-0 ${covered ? "hidden" : ""}`}><Artwork place={place} leaves /></div>
       {/* On a phone the words lie over the drawing, so the ground gets quieter there. */}
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-page from-55% to-transparent md:hidden" />
       <motion.div style={{ y, scale, opacity: fade }} className="fly relative flex h-full origin-top flex-col justify-between px-5 pt-20 pb-28 sm:px-8 sm:pt-22 sm:pb-30 lg:px-12">

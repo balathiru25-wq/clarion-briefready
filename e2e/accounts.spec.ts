@@ -192,7 +192,7 @@ test("sign-in stays after a refresh, in a second tab and with Back, and ends in 
   await page.goto("/sign-in#form");
   await expect(page).toHaveURL(/\/workspace$/, { timeout: 15_000 });
   await page.goto("/");
-  await page.locator("main").getByRole("link", { name: "Open workspace" }).click();
+  await page.locator("main").getByRole("link", { name: "Open workspace" }).first().click();
   await expect(page).toHaveURL(/\/workspace$/);
   await page.goBack();
   await expect(page).toHaveURL(/3100\/$/);

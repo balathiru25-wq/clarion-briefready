@@ -113,7 +113,8 @@ function Places({ path, assistant }: { path: string; assistant: boolean }) {
       <button type="button" aria-pressed={assistant} title="Ask AI (Ctrl /)" onClick={() => setUi({ assistant: !assistant })} className={dockItem(assistant)}>
         <DockIcon icon={MessageSquareText} /> Ask AI
       </button>
-      {PAGES.slice(2).map((p) => link(p, "max-md:hidden"))}
+      {link(PAGES[2])}
+      {PAGES.slice(3).map((p) => link(p, "max-md:hidden"))}
       {link({ href: "/settings", label: "Settings", icon: Settings }, "max-md:hidden")}
       <div className="md:hidden">
         <Popover label="More" className="top-auto! right-0 bottom-full mb-3 w-60 p-1.5" button={(p) => <button type="button" className={dockItem(isMore(path))} {...p}><DockIcon icon={Ellipsis} /> More</button>}>
@@ -124,7 +125,7 @@ function Places({ path, assistant }: { path: string; assistant: boolean }) {
   );
 }
 
-const isMore = (path: string) => PAGES.slice(2).some((p) => isCurrent(path, p.href)) || path === "/settings";
+const isMore = (path: string) => PAGES.slice(3).some((p) => isCurrent(path, p.href)) || path === "/settings";
 /** Pages that are useful now and then. They stay out of the main bar. */
 export function MoreLinks({ path }: { path: string }) {
   return (
