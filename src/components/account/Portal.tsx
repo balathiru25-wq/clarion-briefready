@@ -23,7 +23,7 @@ export function Portal({ always, children }: { always?: boolean; children: React
   const [opened, setOpened] = useState<"" | "slowly" | "at once">("");
   const form = useRef<HTMLDivElement>(null);
   // Somebody halfway through signing up sees their next step, not a closed door.
-  const open = always || skip || opened !== "" || (status !== "guest" && status !== "loading");
+  const open = always || skip || opened !== "" || status === "unverified" || status === "member";
   const go = (how: "slowly" | "at once") => {
     setOpened(how);
     try {

@@ -82,7 +82,7 @@ function Frame({ children }: { children: ReactNode }) {
       <Banners projectId={project?.id} />
       <div className="flex">
         {project && !wide && <ProjectNav project={project} />}
-        <main id="main" tabIndex={-1} data-askable className="@container min-w-0 flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none print:pb-0">
+        <main id="main" tabIndex={-1} data-askable className="@container min-w-0 flex-1 overflow-x-clip pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none print:pb-0">
           <Boundary key={path} title="This page hit a problem">{children}</Boundary>
         </main>
         {ui.assistant && <Boundary title="The assistant hit a problem"><Assistant /></Boundary>}
