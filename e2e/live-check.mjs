@@ -17,6 +17,7 @@ c.on("weberror", (e) => errors.push(String(e.error())));
 c.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
 const p = await c.newPage();
 p.setDefaultTimeout(15_000);
+if (process.env.OPEN_FIRST) await p.goto(process.env.OPEN_FIRST); // a share link that unlocks a protected preview
 const ok = (name, v = true) => console.log(v ? "ok  " : "FAIL", name);
 try {
   if (kind === "safe") {
@@ -29,7 +30,8 @@ try {
     await p.getByRole("link", { name: "Try as Guest" }).click(); await p.waitForURL(/workspace/);
     await p.getByRole("button", { name: "Profile and settings" }).filter({ hasText: "Guest" }).waitFor(); ok("guest label");
     await p.goto(base + "/sign-in"); await p.getByText("Continue as Guest").click(); await p.waitForURL(/workspace/); ok("continue as guest");
-    await p.goto(base + "/sign-in"); ok("Google button enabled", await p.getByRole("button", { name: "Continue with Google" }).isEnabled());
+    await p.goto(base + "/sign-in"); await p.locator("h1").first().waitFor();
+    if (await p.getByText("Accounts are not set up yet").count()) console.log("skip Google button: this deployment has no Firebase settings"); else ok("Google button enabled", await p.getByRole("button", { name: "Continue with Google" }).isEnabled());
     await p.goto(base + "/demo#clarifications");
     await p.getByRole("button", { name: "Simulate this reply" }).click(); await p.getByRole("region", { name: "Waiting for your approval" }).waitFor(); ok("example reply waits for approval");
     await p.getByRole("button", { name: /Reset/ }).click();

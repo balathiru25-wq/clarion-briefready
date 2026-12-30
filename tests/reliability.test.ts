@@ -1,5 +1,7 @@
 // The sentences freelancers really receive: what is vague, what is only asked, and what is said plainly. No AI is called.
 import { describe, expect, it } from "vitest";
+import yoga from "./fixtures/live-yoga.json";
+import { takeTurn } from "@/lib/agent/apply";
 import { checkTurn } from "@/lib/agent/check";
 import { TurnOutput } from "@/lib/agent/contract";
 import { redactPii } from "@/lib/ai/redact";
@@ -44,6 +46,20 @@ describe("asked, said and maybe", () => {
   it("leaves out both things in one refusal", () => {
     const { found } = claims("No online booking or payments.", { topic: "booking", category: "feature", quote: "No online booking or payments", nature: "exclusion", text: "No online booking" });
     expect(found.filter((f) => f.nature === "exclusion" && f.status === "confirmed").map((f) => f.text)).toEqual(["No online booking", "No payments"]);
+  });
+});
+
+describe("the answer Gemini gave on the live site (2026-12-30)", () => {
+  const text = "Hi, I run a small yoga studio in Chennai. I need a simple website with our class timings and a WhatsApp button. No online payments please. Can you finish it before Pongal?";
+  it("keeps the unagreed date out of the brief, although the draft promised it", () => {
+    let n = 0;
+    const p = project(text);
+    const done = takeTurn(p, "request", checkTurn(p, TurnOutput.parse(yoga)).output, { now: at, newId: () => `id${n++}` });
+    expect(yoga.draft.overview).toContain("before Pongal");
+    expect(done.brief!.overview).not.toMatch(/Pongal/);
+    expect(done.brief!.overview).toMatch(/website/i);
+    expect(done.brief!.deliverables.map((d) => d.text).join(" ")).toMatch(/class timings.*WhatsApp/);
+    expect(done.facts.find((f) => f.topic === "deadline")!.status).toBe("unclear");
   });
 });
 

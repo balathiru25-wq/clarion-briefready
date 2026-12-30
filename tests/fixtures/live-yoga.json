@@ -1,0 +1,173 @@
+{
+ "title": "Yoga studio website Chennai",
+ "kind": "Website",
+ "details": [
+  {
+   "label": "Client",
+   "value": "Yoga studio",
+   "quote": "a small yoga studio"
+  },
+  {
+   "label": "Location",
+   "value": "Chennai",
+   "quote": "in Chennai"
+  }
+ ],
+ "reply": "I have set up the project based on your request. I need to clarify what 'simple' means to you and what content you have ready.",
+ "found": [
+  {
+   "topic": "website",
+   "category": "scope",
+   "text": "A website is required",
+   "status": "confirmed",
+   "quote": "a simple website",
+   "why": "",
+   "nature": "requirement",
+   "relation": "adds",
+   "impact": "",
+   "sameWords": []
+  },
+  {
+   "topic": "simple",
+   "category": "design",
+   "text": "The website should be simple",
+   "status": "unclear",
+   "quote": "simple",
+   "why": "Simple can mean anything from one page to a complex site with a clean look.",
+   "nature": "requirement",
+   "relation": "adds",
+   "impact": "Choosing a design approach without clarification might lead to unnecessary work.",
+   "sameWords": []
+  },
+  {
+   "topic": "class-timings",
+   "category": "content",
+   "text": "The website must show class timings",
+   "status": "confirmed",
+   "quote": "our class timings",
+   "why": "",
+   "nature": "requirement",
+   "relation": "adds",
+   "impact": "",
+   "sameWords": []
+  },
+  {
+   "topic": "whatsapp-button",
+   "category": "feature",
+   "text": "The website must have a WhatsApp button",
+   "status": "confirmed",
+   "quote": "a WhatsApp button",
+   "why": "",
+   "nature": "requirement",
+   "relation": "adds",
+   "impact": "",
+   "sameWords": []
+  },
+  {
+   "topic": "online-payments",
+   "category": "feature",
+   "text": "No online payments",
+   "status": "confirmed",
+   "quote": "No online payments",
+   "why": "",
+   "nature": "exclusion",
+   "relation": "adds",
+   "impact": "",
+   "sameWords": []
+  },
+  {
+   "topic": "deadline",
+   "category": "timeline",
+   "text": "The project must be finished before Pongal",
+   "status": "unclear",
+   "quote": "before Pongal",
+   "why": "The client asked whether this date is possible. Nothing is agreed yet.",
+   "nature": "requirement",
+   "relation": "adds",
+   "impact": "",
+   "sameWords": []
+  }
+ ],
+ "gaps": [
+  {
+   "topic": "content-supply",
+   "category": "content",
+   "text": "Who will supply the text and photos for the class timings and studio details?",
+   "importance": "important",
+   "why": "Without this, the project cannot be populated with the correct information."
+  },
+  {
+   "topic": "pages",
+   "category": "scope",
+   "text": "How many pages are needed? Should the class timings be on the home page or a separate page?",
+   "importance": "important",
+   "why": "This defines the structure and effort required for the site."
+  }
+ ],
+ "mismatches": [],
+ "matches": [],
+ "questions": [
+  {
+   "topic": "content-supply",
+   "question": "Do you have the class timings and photos ready to send, or do you need help writing the text?",
+   "why": "Helps define the scope of content work.",
+   "risk": "Assuming the client has content ready when they need help writing it.",
+   "importance": "important",
+   "options": []
+  },
+  {
+   "topic": "pages",
+   "question": "Would you prefer a single-page website where everything is listed, or would you like separate pages for different classes?",
+   "why": "Determines the navigation and structure.",
+   "risk": "Building a single page when they expect a multi-page site, or vice versa.",
+   "importance": "important",
+   "options": [
+    {
+     "label": "Single page",
+     "consequence": "Quicker to build, easier to maintain."
+    },
+    {
+     "label": "Multiple pages",
+     "consequence": "Allows for more detailed information per class."
+    }
+   ]
+  }
+ ],
+ "undecided": [],
+ "suggestions": [],
+ "next": {
+  "action": "ask_client",
+  "reason": "I need to clarify the scope of the content and structure (pages) to ensure I build what is expected."
+ },
+ "draft": {
+  "overview": "I am building a website for your yoga studio in Chennai to display your class timings and provide a WhatsApp contact button. The project will be completed before Pongal.",
+  "deliverables": [
+   {
+    "text": "Website with class timings",
+    "topics": [
+     "class-timings"
+    ]
+   },
+   {
+    "text": "WhatsApp contact button",
+    "topics": [
+     "whatsapp-button"
+    ]
+   }
+  ],
+  "acceptance": [
+   {
+    "text": "Check that the class timings are displayed correctly.",
+    "topics": [
+     "class-timings"
+    ]
+   },
+   {
+    "text": "Click the WhatsApp button to verify it opens the correct chat.",
+    "topics": [
+     "whatsapp-button"
+    ]
+   }
+  ]
+ }
+}
