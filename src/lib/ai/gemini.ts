@@ -2,7 +2,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { GoogleGenAI } from "@google/genai";
 import type { z } from "zod";
-import { count } from "./usage";
+import { callsLeft, count } from "./usage";
 
 const DEFAULT_MODEL = "gemini-3.1-flash-lite"; // 500 free requests a day
 const DEFAULT_PREVIEW_MODEL = "gemini-3.5-flash-lite"; // previews ask for the most, and get an allowance of their own
@@ -104,7 +104,12 @@ function parseAnswer<T>(model: string, { output_text: text = "", status }: { out
   return read.data;
 }
 
+/** The browser tests set GEMINI_TEST_ONLY. Then only a stand-in on this computer may be asked, so a wrong setting can never reach Google. */
+export const refusedByTestMode = (env: Record<string, string | undefined> = process.env) =>
+  env.GEMINI_TEST_ONLY === "1" && !/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/|$)/.test(env.GOOGLE_GEMINI_BASE_URL ?? "");
+
 export async function askModel<T>(model: string, req: JsonRequest<T>): Promise<T> {
+  if (refusedByTestMode()) throw new AiError("missing_key");
   const key = apiKey();
   if (!key) throw new AiError("missing_key");
   const timeout = Math.min(CALL_TIMEOUT_MS, req.deadline - Date.now());
@@ -157,6 +162,7 @@ function pace(model: string) {
 export async function generateJson<T>(req: JsonRequest<T>, tries = 3): Promise<T> {
   const { all } = models(req.task);
   const useless = new Set<string>(); // asking these again would give the same refusal
+  tries = callsLeft(tries);
   const signal = callerSignal.getStore();
   const asked = new Set<string>();
   let pause = BUSY_PAUSE_MS;

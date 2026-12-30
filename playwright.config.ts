@@ -32,6 +32,7 @@ export default defineConfig({
       timeout: 90_000,
       env: {
         // Set here so nothing from .env.local is used.
+        GEMINI_TEST_ONLY: "1", // the server refuses to ask anything but the stand-in
         GEMINI_API_KEY: "local-stand-in",
         GOOGLE_GEMINI_BASE_URL: `http://127.0.0.1:${GEMINI}`,
         GEMINI_MODEL: "main",

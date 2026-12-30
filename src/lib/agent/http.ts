@@ -17,6 +17,8 @@ const Around = z.object({
 export type Around = z.infer<typeof Around>;
 
 const MAX_BODY = 400_000;
+/** Lowers this request to one Gemini call at most. It can only ever save calls, so anyone may send it. */
+const SINGLE_CALL = "x-brief-ready-single-call";
 
 const LIMIT_MESSAGES = {
   minute: ["rate_limited", "Too many requests. Wait a minute and try again."],
@@ -25,7 +27,7 @@ const LIMIT_MESSAGES = {
 } as const;
 
 const AI_ERRORS: Record<AiErrorCode, [status: number, message: string]> = {
-  missing_key: [503, "Gemini is not connected yet. Add GEMINI_API_KEY to the server environment (.env.local on your computer) and restart."],
+  missing_key: [503, "The AI is not connected to this site yet. Your text is saved. The owner needs to add GEMINI_API_KEY to the server settings."],
   bad_key: [503, "Gemini rejected the API key. Check GEMINI_API_KEY in the server environment and restart the server."],
   model_missing: [503, "This API key cannot use the chosen Gemini model. Check GEMINI_MODEL and GEMINI_BACKUP_MODEL in the server environment, or remove them to use the defaults, and restart the server."],
   bad_request: [502, "Gemini did not accept this request. If it happens again, check GEMINI_MODEL in the server environment."],
@@ -83,7 +85,7 @@ export async function handleProject<T>(
   }
   const usage = noUsage();
   try {
-    return Response.json(await aiRun.run({ usage, again }, () => callerSignal.run(request.signal, () => run(project, preferences, question, around))), limit.cookie ? { headers: { "Set-Cookie": limit.cookie } } : undefined);
+    return Response.json(await aiRun.run({ usage, again, single: request.headers.get(SINGLE_CALL) === "1" }, () => callerSignal.run(request.signal, () => run(project, preferences, question, around))), limit.cookie ? { headers: { "Set-Cookie": limit.cookie } } : undefined);
   } catch (err) {
     if (err instanceof AiError) return fail(AI_ERRORS[err.code][0], err.code, AI_ERRORS[err.code][1]);
     console.error("[agent] unexpected failure", err instanceof Error ? err.name : "unknown");

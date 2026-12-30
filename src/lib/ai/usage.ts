@@ -12,7 +12,12 @@ export interface Usage {
 export const noUsage = (): Usage => ({ calls: 0, failed: 0, reused: 0, ms: 0, inputTokens: 0, outputTokens: 0 });
 
 /** Set for the length of one browser request. `again` means the freelancer asked for a new answer, so no earlier one is reused. */
-export const aiRun = new AsyncLocalStorage<{ usage: Usage; again: boolean }>();
+export const aiRun = new AsyncLocalStorage<{ usage: Usage; again: boolean; single?: boolean }>();
+/** How many calls this request may still make. `single` allows one in total, with no second model and no correction. It is used to check a deployment. */
+export const callsLeft = (tries: number) => {
+  const run = aiRun.getStore();
+  return run?.single ? Math.max(0, 1 - run.usage.calls) : tries;
+};
 
 const total = noUsage();
 export const totalUsage = (): Usage => ({ ...total });
