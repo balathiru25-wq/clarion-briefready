@@ -27,38 +27,38 @@
   --color-vague: var(--vague);
   --shadow-pop: var(--pop);
   --shadow-lift: var(--lift);
-  --color-coral: #ff6547;
-  --color-lavender: #c4b5fd;
-  --color-night: #101114;
-  --color-paper: #f5f1e8;
+  --color-pink: #ff5c9a;
+  --color-butter: #ffd84a;
+  --color-night: #08362a;
+  --color-paper: #f2f7ef;
   --ease-out: var(--ease);
 }
 
-/* Chaos becoming clarity. Lavender means one thing: the client's own words. Coral means something you can press, or a misunderstanding on the front page. */
+/* Bottle green, raspberry and butter. Butter is the highlighter: the client's own words. Raspberry is something you can press, or a misunderstanding on the front page. */
 :root {
   color-scheme: light;
-  --page: #f5f1e8;
-  --panel: #eae4d6;
-  --raised: #fffdf8;
-  --line: #dbd3c2;
-  --ink: #15161a;
-  --muted: #5e5950;
-  --accent: #ff6547;
-  --accent-hover: #ff7d63;
-  --on-accent: #15161a;
-  --accent-ink: #a5341a;
-  --accent-tint: #fde4db;
-  --good: #2c6432;
-  --good-tint: #e2efdc;
-  --warn: #855000;
-  --warn-tint: #fbebcb;
-  --bad: #a3163e;
-  --bad-tint: #fae1e6;
-  --mark: #d6caff;
-  --on-mark: #15161a;
+  --page: #f2f7ef;
+  --panel: #e2ecdd;
+  --raised: #fcfffa;
+  --line: #cbd9c6;
+  --ink: #06281f;
+  --muted: #4a6057;
+  --accent: #ff5c9a;
+  --accent-hover: #ff7cb0;
+  --on-accent: #06281f;
+  --accent-ink: #ad1457;
+  --accent-tint: #ffe0eb;
+  --good: #13693f;
+  --good-tint: #d2efdb;
+  --warn: #874500;
+  --warn-tint: #ffe6cc;
+  --bad: #b3261e;
+  --bad-tint: #fbe2de;
+  --mark: #ffe27a;
+  --on-mark: #06281f;
   --vague: #c26a00;
-  --pop: 0 1px 2px rgb(21 22 26 / 0.08), 0 14px 36px -10px rgb(21 22 26 / 0.26);
-  --lift: 0 1px 0 rgb(21 22 26 / 0.05), 0 2px 5px rgb(21 22 26 / 0.06), 0 22px 40px -18px rgb(21 22 26 / 0.3);
+  --pop: 0 1px 2px rgb(6 40 31 / 0.08), 0 14px 36px -10px rgb(6 40 31 / 0.26);
+  --lift: 0 1px 0 rgb(6 40 31 / 0.05), 0 2px 5px rgb(6 40 31 / 0.06), 0 22px 40px -18px rgb(6 40 31 / 0.3);
   /* One way of moving, everywhere. */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --quick: 160ms;
@@ -69,25 +69,25 @@
 /* .dark is the visitor's choice. .night is a dark scene inside a page of any theme. */
 .dark, .night {
   color-scheme: dark;
-  --page: #101114;
-  --panel: #26272f;
-  --raised: #191a20;
-  --line: #34353f;
-  --ink: #f5f1e8;
-  --muted: #b3ada1;
-  --accent: #ff6547;
-  --accent-hover: #ff8068;
-  --on-accent: #101114;
-  --accent-ink: #ff9c85;
-  --accent-tint: #3b231d;
-  --good: #9fd48f;
-  --good-tint: #1d2c1c;
+  --page: #08362a;
+  --panel: #1b5848;
+  --raised: #104638;
+  --line: #2f6d5a;
+  --ink: #f2f7ef;
+  --muted: #b4cbbf;
+  --accent: #ff5c9a;
+  --accent-hover: #ff7cb0;
+  --on-accent: #06281f;
+  --accent-ink: #ffadcc;
+  --accent-tint: #5a2342;
+  --good: #7fe0a8;
+  --good-tint: #0f4230;
   --warn: #f0bd63;
-  --warn-tint: #342814;
-  --bad: #ff9bb0;
-  --bad-tint: #3b1c25;
-  --mark: #4d4289;
-  --on-mark: #f3efff;
+  --warn-tint: #45311a;
+  --bad: #ffb0a5;
+  --bad-tint: #4b221d;
+  --mark: #6b5b10;
+  --on-mark: #fff4c2;
   --vague: #f0a94a;
   --pop: 0 1px 2px rgb(0 0 0 / 0.5), 0 16px 40px -8px rgb(0 0 0 / 0.7);
   --lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 44px -18px rgb(0 0 0 / 0.8);
@@ -95,12 +95,12 @@
 /* A light scene inside a dark page keeps its own colours: paper stays paper. */
 .day {
   color-scheme: light;
-  --page: #f5f1e8; --panel: #eae4d6; --raised: #fffdf8; --line: #dbd3c2; --ink: #15161a; --muted: #5e5950;
-  --accent: #ff6547; --accent-hover: #ff7d63; --on-accent: #15161a; --accent-ink: #a5341a; --accent-tint: #fde4db;
-  --good: #2c6432; --good-tint: #e2efdc; --warn: #855000; --warn-tint: #fbebcb; --bad: #a3163e; --bad-tint: #fae1e6;
-  --mark: #d6caff; --on-mark: #15161a; --vague: #c26a00;
-  --pop: 0 1px 2px rgb(21 22 26 / 0.08), 0 14px 36px -10px rgb(21 22 26 / 0.26);
-  --lift: 0 1px 0 rgb(21 22 26 / 0.05), 0 2px 5px rgb(21 22 26 / 0.06), 0 22px 40px -18px rgb(21 22 26 / 0.3);
+  --page: #f2f7ef; --panel: #e2ecdd; --raised: #fcfffa; --line: #cbd9c6; --ink: #06281f; --muted: #4a6057;
+  --accent: #ff5c9a; --accent-hover: #ff7cb0; --on-accent: #06281f; --accent-ink: #ad1457; --accent-tint: #ffe0eb;
+  --good: #13693f; --good-tint: #d2efdb; --warn: #874500; --warn-tint: #ffe6cc; --bad: #b3261e; --bad-tint: #fbe2de;
+  --mark: #ffe27a; --on-mark: #06281f; --vague: #c26a00;
+  --pop: 0 1px 2px rgb(6 40 31 / 0.08), 0 14px 36px -10px rgb(6 40 31 / 0.26);
+  --lift: 0 1px 0 rgb(6 40 31 / 0.05), 0 2px 5px rgb(6 40 31 / 0.06), 0 22px 40px -18px rgb(6 40 31 / 0.3);
 }
 .night, .day {
   background: var(--page);
@@ -237,16 +237,16 @@
     color-scheme: light;
     --page: #ffffff;
     --raised: #ffffff;
-    --ink: #15161a;
+    --ink: #06281f;
     --muted: #55504a;
     --line: #ddd5c6;
-    --mark: #e4dcff;
-    --on-mark: #15161a;
+    --mark: #ffefb0;
+    --on-mark: #06281f;
   }
 }
 
 /* A project on the desk. Its corner turns when you reach for it. */
-.doc { --fold: 1.35rem; position: relative; isolation: isolate; filter: drop-shadow(0 14px 14px rgb(21 22 26 / 0.22)); }
+.doc { --fold: 1.35rem; position: relative; isolation: isolate; filter: drop-shadow(0 14px 14px rgb(6 40 31 / 0.22)); }
 .doc::before, .doc::after { position: absolute; z-index: -1; content: ""; transition: --fold 0.3s var(--ease); }
 .doc::before { inset: 0; border-radius: 10px; background: linear-gradient(225deg, transparent calc(var(--fold) * 0.708), var(--raised) calc(var(--fold) * 0.708 + 0.5px)); }
 .doc::after { top: 0; right: 0; width: var(--fold); height: var(--fold); border-bottom-left-radius: 6px; background: linear-gradient(225deg, transparent 49.5%, color-mix(in srgb, var(--raised) 80%, var(--ink)) 50%); }
@@ -258,7 +258,7 @@
 .leaf {
   position: absolute;
   inset: 0;
-  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.16)) drop-shadow(0 18px 18px rgb(21 22 26 / 0.22));
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.16)) drop-shadow(0 18px 18px rgb(6 40 31 / 0.22));
   transition: transform var(--turn) var(--ease), opacity var(--turn) var(--ease);
 }
 .leaf-face {
@@ -277,11 +277,11 @@
   width: 3.75rem;
   height: 3.75rem;
   border-bottom-left-radius: 10px;
-  background: linear-gradient(225deg, transparent 49.5%, color-mix(in srgb, var(--leaf) 80%, #15161a) 50%);
+  background: linear-gradient(225deg, transparent 49.5%, color-mix(in srgb, var(--leaf) 80%, #06281f) 50%);
   content: "";
 }
-.leaf i, .leaf b { display: block; height: 0.6rem; flex: none; border-radius: 99px; background: rgb(21 22 26 / 0.22); }
-.leaf b { background: #c4b5fd; }
+.leaf i, .leaf b { display: block; height: 0.6rem; flex: none; border-radius: 99px; background: rgb(6 40 31 / 0.22); }
+.leaf b { background: #ffd84a; }
 .leaf-1 { transform: translateZ(60px) rotate(-2deg); }
 .leaf-2 { transform: translate3d(1.6rem, 0.4rem, 20px) rotate(6deg); }
 .leaf-3 { transform: translate3d(-1.5rem, 0.9rem, -20px) rotate(-9deg); }

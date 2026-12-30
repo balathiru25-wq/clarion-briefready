@@ -34,7 +34,7 @@ export function NotThat({ story }: { story: NotThatStory }) {
   return (
     <div className="mt-12 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div className="order-2 perspective-(--depth) lg:order-1">
-            <Tilt degrees={4} className="day overflow-hidden rounded-xl p-2 shadow-[0_50px_80px_-40px_rgb(21_22_26/0.7)] sm:p-3">
+            <Tilt degrees={4} className="day overflow-hidden rounded-xl p-2 shadow-[0_50px_80px_-40px_rgb(6_40_31/0.7)] sm:p-3">
               <BadVersion surface={story.surface} layout={view.layout} flaws={step === "done" ? [] : view.flaws.filter((f) => f.id === story.flaw.id)} activeId={step === "correct" ? story.flaw.id : null} onPick={step === "look" || step === "correct" ? () => go("correct") : undefined} />
             </Tilt>
           </div>
@@ -59,7 +59,7 @@ export function NotThat({ story }: { story: NotThatStory }) {
                   <div className="day sheet-paper mt-6 p-5">
                     <Status is="unapproved">Waiting for your approval</Status>
                     {outcome.waiting.map((w) => <p key={w} className="mt-1.5 text-xl font-semibold">{w}</p>)}
-                    <button type="button" onClick={() => go("done")} className="cta cta-coral mt-5"><Check className="mr-2 size-5" aria-hidden /> Approve</button>
+                    <button type="button" onClick={() => go("done")} className="cta cta-pink mt-5"><Check className="mr-2 size-5" aria-hidden /> Approve</button>
                   </div>
                 </>
               )}

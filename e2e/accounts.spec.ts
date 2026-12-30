@@ -29,7 +29,7 @@ async function signIn(page: Page, email: string, password = PASSWORD) {
   await page.goto("/sign-in#form");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
 }
 const mail = () => `${tag().toLowerCase()}@example.test`;
 const synced = (page: Page) => expect(page.getByLabel("Saved to your account")).toBeVisible({ timeout: 15_000 });
@@ -254,9 +254,9 @@ test("mistakes in the form are explained, and a double press creates one account
   await again.route("**/identitytoolkit.googleapis.com/**", (r) => r.abort());
   await again.getByLabel("Email").fill(email);
   await again.getByLabel("Password").fill(PASSWORD);
-  await again.getByRole("button", { name: "Sign in", exact: true }).click();
+  await again.getByRole("button", { name: "Log in", exact: true }).click();
   await expect(again.locator("main").getByRole("alert").filter({ hasText: /\w/ })).toContainText(/connection|reach|network/i, { timeout: 20_000 });
-  await expect(again.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
+  await expect(again.getByRole("button", { name: "Log in", exact: true })).toBeEnabled();
   await again.context().close();
 });
 

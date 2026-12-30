@@ -129,7 +129,7 @@ function Credentials({ mode, onUnsent }: { mode: "sign-in" | "sign-up"; onUnsent
 
   return (
     <>
-      <h1 className="display text-[2rem]">{creating ? "Create your account" : "Sign in"}</h1>
+      <h1 className="display text-[2rem]">{creating ? "Create your account" : "Log in"}</h1>
       <p className="mt-2 mb-7 text-base leading-relaxed text-muted">
         {creating ? "Your projects are saved to your account and open on any device." : "Projects you started as a guest come with you."}
       </p>
@@ -143,12 +143,12 @@ function Credentials({ mode, onUnsent }: { mode: "sign-in" | "sign-up"; onUnsent
         <Field label="Password" type="password" autoComplete={creating ? "new-password" : "current-password"} hint={creating ? "At least 8 characters" : undefined} {...field("password")} />
         <ErrorNote>{error}</ErrorNote>
         <Button type="submit" variant="primary" disabled={busy} className={fullButton}>
-          {busy ? (creating ? "Creating your account" : "Signing in") : creating ? "Create account" : "Sign in"}
+          {busy ? (creating ? "Creating your account" : "Logging in") : creating ? "Create account" : "Log in"}
         </Button>
       </form>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 text-sm">
         {creating ? (
-          <span className="text-muted">Have an account? <Link href="/sign-in" className={textLink}>Sign in</Link></span>
+          <span className="text-muted">Have an account? <Link href="/sign-in" className={textLink}>Log in</Link></span>
         ) : (
           <>
             <span className="text-muted">New here? <Link href="/sign-up" className={textLink}>Create an account</Link></span>
@@ -174,7 +174,7 @@ function Forgot() {
         <p role="status" className="mt-3 text-base leading-relaxed text-muted">
           If <span className="break-words text-ink">{sentTo}</span> has an account, a link to choose a new password is on its way. Look in spam too.
         </p>
-        <Link href="/sign-in" className={`${textLink} mt-4`}>Back to sign in</Link>
+        <Link href="/sign-in" className={`${textLink} mt-4`}>Back to log in</Link>
       </>
     );
   }
@@ -195,7 +195,7 @@ function Forgot() {
         <ErrorNote>{error}</ErrorNote>
         <Button type="submit" variant="primary" disabled={busy} className={fullButton}>{busy ? "Sending" : "Send reset link"}</Button>
       </form>
-      <Link href="/sign-in" className={`${textLink} mt-4 text-sm`}>Back to sign in</Link>
+      <Link href="/sign-in" className={`${textLink} mt-4 text-sm`}>Back to log in</Link>
     </>
   );
 }

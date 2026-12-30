@@ -32,7 +32,7 @@ export function Assemble() {
   const turn = useTransform(p, [0, 0.7], [-13, 0]);
   const marks = useTransform(p, [0.56, 0.74], [0, 1]);
   return (
-    <section ref={ref} data-tone="coral" aria-labelledby="assemble" className="pin relative z-10 h-[300svh] bg-coral text-night">
+    <section ref={ref} data-tone="pink" aria-labelledby="assemble" className="pin relative z-10 h-[300svh] bg-pink text-night">
       <div className="pin-stage sticky top-0 flex h-svh min-h-[620px] flex-col overflow-hidden px-5 pt-14 pb-24 sm:px-8 sm:pt-16 lg:px-12">
         <div className="relative z-10 mx-auto grid w-full max-w-[1320px] items-end gap-x-10 gap-y-2 md:grid-cols-[1.4fr_1fr]">
           <h2 id="assemble" className="display text-[clamp(2rem,5.2vw,4.6rem)] leading-[0.92]!">A message goes in. A brief comes out.</h2>

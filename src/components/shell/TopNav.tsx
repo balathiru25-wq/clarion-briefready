@@ -97,7 +97,7 @@ function Profile({ path }: { path: string }) {
           <div onClick={close}>
             <MoreLinks path={path} />
             {!member && account.status !== "off" && account.status !== "loading" && (
-              <Link href="/sign-in" className={menuItem}><LogIn className="size-4 text-muted" /> {account.status === "unverified" ? "Confirm your email" : "Sign in or create an account"}</Link>
+              <Link href="/sign-in" className={menuItem}><LogIn className="size-4 text-muted" /> {account.status === "unverified" ? "Confirm your email" : "Log in or create an account"}</Link>
             )}
           </div>
         </div>
