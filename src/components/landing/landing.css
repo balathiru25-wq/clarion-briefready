@@ -1,0 +1,149 @@
+/* The front page's own scenes. Everything moves with transform and opacity only. */
+.hero-title {
+  width: fit-content;
+  font-size: min(16.4vw, 24svh);
+  font-weight: 850;
+  line-height: 0.83;
+  letter-spacing: -0.055em;
+}
+.hero-line {
+  display: block;
+  width: fit-content;
+  transform-origin: 0 100%;
+  animation: settle 0.95s var(--ease) backwards;
+}
+/* Three voices that do not agree on how the sentence sounds. */
+.hero-wide { font-stretch: 118%; }
+.hero-tight { font-stretch: 70%; font-weight: 900; margin-left: 0.62em; animation-delay: 0.07s; --from: rotate(-5deg) scaleX(1.32); }
+.hero-plain { font-stretch: 100%; animation-delay: 0.14s; --from: rotate(3deg) scaleX(0.72); }
+@keyframes settle {
+  from { transform: var(--from, rotate(4deg) scaleX(0.8)); }
+}
+
+.cta {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  border-radius: 12px;
+  padding: 0 1.4rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  transition: translate var(--quick) var(--ease), background-color var(--quick), color var(--quick), box-shadow var(--quick);
+}
+.cta:hover { translate: 0 -2px; }
+.cta:active { translate: 0 1px; }
+.cta-coral { background: #ff6547; color: #101114; }
+.cta-coral:hover { background: #ff8068; }
+.cta-line { border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); background: var(--page); }
+.cta-line:hover { border-color: currentColor; }
+
+/* The first sheet of paper slides over the dark opening, at an angle that straightens itself. */
+.rise {
+  position: absolute;
+  z-index: 9;
+  inset: auto -6% 100%;
+  height: 22svh;
+  transform-origin: 100% 100%;
+  background: #f5f1e8;
+}
+
+.mock {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  text-align: left;
+  box-shadow: 0 2px 4px rgb(21 22 26 / 0.12), 0 40px 60px -30px rgb(21 22 26 / 0.55);
+  transition: transform var(--turn) var(--ease), opacity var(--turn);
+}
+.mock-label { position: absolute; left: 0; bottom: 0; padding: 0.5rem 0.9rem; border-top-right-radius: 10px; background: #15161a; color: #f5f1e8; font-size: 15px; font-weight: 600; }
+@media (min-width: 640px) {
+  .mock-dark { transform: translate3d(3%, 0, 0) rotateY(17deg) rotateZ(-2deg); }
+  .mock-warm { transform: translate3d(-3%, 5%, 60px) rotateY(-17deg) rotateZ(2deg); }
+  .mock-dark:hover { transform: translate3d(3%, -2%, 90px) rotateY(9deg) rotateZ(-1deg); }
+  .mock-warm:hover { transform: translate3d(-3%, 2%, 110px) rotateY(-9deg) rotateZ(1deg); }
+  .mock-dark.mock-picked { transform: translate3d(3%, 0, 90px) rotateY(3deg); }
+  .mock-warm.mock-picked { transform: translate3d(-3%, 0, 90px) rotateY(-3deg); }
+  .mock-dark.mock-left { transform: translate3d(-5%, 0, -160px) rotateY(34deg); }
+  .mock-warm.mock-left { transform: translate3d(5%, 0, -160px) rotateY(-34deg); }
+}
+.mock-left { opacity: 0.55; }
+
+.unfold {
+  transform-origin: 50% 0;
+  animation: unfold 0.6s var(--ease) backwards;
+}
+@keyframes unfold {
+  from { opacity: 0; transform: perspective(1200px) rotateX(-34deg) translateY(-20px); }
+}
+
+/* The engine: sheets seen from above and to the side. */
+
+.iso { --gap: 6.2svh; transform: rotateX(57deg) rotateZ(-40deg); transform-style: preserve-3d; }
+.layer {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgb(16 17 20 / 0.4), 4px 4px 0 rgb(0 0 0 / 0.5);
+  transition: transform 0.55s var(--ease);
+}
+/* The layers at rest lie in shadow. The one being explained slides out into the light. */
+.layer::after { position: absolute; inset: 0; background: #101114; opacity: 0.56; transition: opacity 0.4s; content: ""; }
+.layer.is-out { transform: translate(-26%, 26%); }
+.layer.is-out::after { opacity: 0; }
+
+/* Without motion the long scenes are ordinary sections and every piece is already in place. */
+@media (prefers-reduced-motion: reduce) {
+  .pin { height: auto !important; }
+  .pin-stage { position: static !important; height: auto !important; min-height: 0 !important; overflow: clip; padding-block: 5rem !important; }
+  .fly { transform: none !important; opacity: 1 !important; }
+  .caption { grid-row: auto; }
+  .rise { display: none; }
+}
+.engine-text { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--ease); }
+.engine-text > p { overflow: hidden; padding-bottom: 0; }
+.is-active > .engine-text { grid-template-rows: 1fr; }
+.is-active > .engine-text > p { padding-bottom: 1rem; }
+@media (min-width: 1024px) {
+  .iso { --gap: 10.5svh; }
+}
+@media (max-width: 1023px) {
+  .layer.is-out { transform: translate(-14%, 14%); }
+  .engine-step { visibility: hidden; opacity: 0; transition: opacity 0.3s; }
+  .engine-step.is-active { visibility: visible; opacity: 1; }
+  .engine-text { grid-template-rows: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .engine-text { grid-template-rows: 1fr; }
+  .engine-text > p { padding-bottom: 1rem; }
+  .engine-step { visibility: visible; opacity: 1; grid-row: auto; }
+  .engine-stage { min-height: 520px; }
+}
+.lab-word {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.02em 0.14em;
+  margin: 0 -0.06em;
+  text-align: left;
+  background: color-mix(in srgb, #c4b5fd 32%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color var(--quick);
+}
+.lab-word:hover { background: #d6caff; }
+.lab-word.is-on { background: #c4b5fd; }
+.screen {
+  overflow: hidden;
+  border: 1px solid #cfc6b4;
+  border-radius: 12px;
+  background: #fffdf8;
+  box-shadow: 0 50px 80px -40px rgb(21 22 26 / 0.55);
+  animation: turn-page 0.7s var(--ease) backwards;
+}
+@media (min-width: 1024px) {
+  .screen { transform: rotateY(-13deg) rotateX(4deg); transform-origin: 0 50%; }
+}
+@keyframes turn-page {
+  from { opacity: 0; transform: rotateY(-52deg) rotateX(4deg); transform-origin: 0 50%; }
+}

@@ -22,7 +22,7 @@ export function ReplyBox({ onText, onThread, ...composer }: Props) {
   };
   if (chat) {
     return (
-      <div className="rounded-xl border border-line bg-raised p-4">
+      <div className="sheet-paper p-4">
         <p className="font-medium">{chat.mail ? "This looks like an email with earlier messages in it. Who is the client?" : "This looks like a chat. Which one is the client?"}</p>
         <p className="mt-0.5 text-sm text-muted">Only the client&apos;s own lines count as evidence.</p>
         <div className="mt-3 flex flex-wrap gap-2">

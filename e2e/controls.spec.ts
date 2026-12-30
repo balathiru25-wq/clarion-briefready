@@ -150,7 +150,7 @@ test("projects: pin, rename, duplicate, archive, trash, delete for good, search 
   await page.getByLabel("Search projects").fill("no such words");
   await page.getByRole("button", { name: "Clear the search" }).click();
   await expect(page.getByLabel("Search projects")).toHaveValue("");
-  await page.getByRole("button", { name: "Show as cards" }).click();
+  await page.getByRole("button", { name: "Show as a list" }).click();
   await page.getByLabel("Sort by").selectOption("name");
   await page.reload();
   await expect(page.getByLabel("Sort by")).toHaveValue("name");

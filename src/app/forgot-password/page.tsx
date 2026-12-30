@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Reset your password | Brief Ready" }
 
 export default function ForgotPasswordPage() {
   return (
-    <AccountShell>
+    <AccountShell open>
       <AuthFlow mode="forgot" />
     </AccountShell>
   );

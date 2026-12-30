@@ -31,7 +31,7 @@ export function Approvals({ project }: { project: Project }) {
   if (all.length === 0) return null;
   const clear = clearAnswers(project);
   const list = (items: Proposal[]) => (
-    <ul className="divide-y divide-line rounded-lg border border-line bg-raised px-4 sm:px-5">
+    <ul className="divide-y divide-line sheet-paper px-4 sm:px-5">
       <AnimatePresence initial={false}>{items.map((x) => <ProposalItem key={x.id} project={project} proposal={x} />)}</AnimatePresence>
     </ul>
   );
@@ -39,7 +39,7 @@ export function Approvals({ project }: { project: Project }) {
     <section aria-labelledby="approvals">
       <Heading id="approvals" aside={<span className="text-sm text-muted">Nothing changes until you approve</span>}>Waiting for your approval</Heading>
       {clear.length > 1 && (
-        <details className="mb-3 rounded-lg border border-line bg-raised px-4 sm:px-5">
+        <details className="mb-3 sheet-paper px-4 sm:px-5">
           <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-accent-ink">Approve {clear.length} clear answers together</summary>
           <ul className="space-y-1.5 text-[15px]">{clear.map((x) => <li key={x.id} className="[overflow-wrap:anywhere]">{proposalHeading(x.fact)} <q className="text-sm text-muted">{x.fact.quote}</q></li>)}</ul>
           <p className="mt-2 text-sm text-muted">Changes to agreed points and new work are not in this list. They need their own approval.</p>

@@ -103,7 +103,7 @@ export function RequirementsView({ project, busy }: { project: Project; busy?: B
                     <section key={g.status}>
                       <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{g.title} <span className="font-normal text-muted tabular-nums">{g.count}</span></h2>
                       {g.note && <p className="mt-0.5 text-sm text-muted">{g.note}</p>}
-                      <ul className="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-raised">{g.body}</ul>
+                      <ul className="mt-2 divide-y divide-line overflow-hidden sheet-paper">{g.body}</ul>
                     </section>
                   ))}
                 </div>

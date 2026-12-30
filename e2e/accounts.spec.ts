@@ -8,7 +8,7 @@ type Code = { email: string; requestType: string; oobLink: string };
 const newest = async (email: string, type: string) => ((await (await fetch(`${AUTH}/emulator/v1/projects/demo-briefready/oobCodes`)).json()) as { oobCodes: Code[] }).oobCodes.filter((c) => c.email === email && c.requestType === type).at(-1)!.oobLink;
 
 async function join(page: Page, email: string) {
-  await page.goto("/sign-up");
+  await page.goto("/sign-up#form");
   await page.getByLabel("Full name").fill("Test Person");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
@@ -26,7 +26,7 @@ async function join(page: Page, email: string) {
   await page.waitForURL((u) => !u.pathname.startsWith("/sign"));
 }
 async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.goto("/sign-in");
+  await page.goto("/sign-in#form");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -71,7 +71,7 @@ test("the confirmation email can be sent again and again, and a refusal by Fireb
   await page.clock.install();
   const email = mail();
   const sent = async () => ((await (await fetch(`${AUTH}/emulator/v1/projects/demo-briefready/oobCodes`)).json()) as { oobCodes: Code[] }).oobCodes.filter((c) => c.email === email).length;
-  await page.goto("/sign-up");
+  await page.goto("/sign-up#form");
   await page.getByLabel("Full name").fill("Test Person");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
@@ -114,7 +114,7 @@ test("password reset", async ({ page }) => {
 });
 
 test("Google sign-in, with the emulator's own account window", async ({ page }) => {
-  await page.goto("/sign-in");
+  await page.goto("/sign-in#form");
   await page.waitForTimeout(1500); // the window's code is fetched ahead
   const [popup] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: "Continue with Google" }).click()]);
   await popup.waitForLoadState("load");
@@ -189,7 +189,7 @@ test("sign-in stays after a refresh, in a second tab and with Back, and ends in 
   await page.reload();
   await expect(page.getByRole("button", { name: "Profile and settings" })).not.toHaveText("Guest", { timeout: 15_000 });
   // A signed-in person has no use for the sign-in page, and Back does not loop.
-  await page.goto("/sign-in");
+  await page.goto("/sign-in#form");
   await expect(page).toHaveURL(/\/workspace$/, { timeout: 15_000 });
   await page.goto("/");
   await page.locator("main").getByRole("link", { name: "Open workspace" }).click();
@@ -228,7 +228,7 @@ test("the next person on the same browser sees nothing of the one before", async
 test("mistakes in the form are explained, and a double press creates one account", async ({ page }) => {
   test.setTimeout(90_000);
   const email = mail();
-  await page.goto("/sign-up");
+  await page.goto("/sign-up#form");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/sign-up/);
   let created = 0;
@@ -243,14 +243,14 @@ test("mistakes in the form are explained, and a double press creates one account
   await page.evaluate(() => localStorage.clear());
   await page.context().clearCookies();
   const again = await (await page.context().browser()!.newContext()).newPage();
-  await again.goto("/sign-up");
+  await again.goto("/sign-up#form");
   await again.getByLabel("Full name").fill("Test Person");
   await again.getByLabel("Email").fill(email);
   await again.getByLabel("Password").fill(PASSWORD);
   await again.getByRole("button", { name: "Create account" }).click();
   await expect(again.locator("main").getByRole("alert").filter({ hasText: /\w/ })).toContainText(/already/i);
   // No connection to the sign-in service: a plain message, and the form is usable again.
-  await again.goto("/sign-in");
+  await again.goto("/sign-in#form");
   await again.route("**/identitytoolkit.googleapis.com/**", (r) => r.abort());
   await again.getByLabel("Email").fill(email);
   await again.getByLabel("Password").fill(PASSWORD);
@@ -261,7 +261,7 @@ test("mistakes in the form are explained, and a double press creates one account
 });
 
 test("Google: a closed window and a blocked window leave a usable page", async ({ page }) => {
-  await page.goto("/sign-in");
+  await page.goto("/sign-in#form");
   await page.waitForTimeout(1500);
   const google = page.getByRole("button", { name: "Continue with Google" });
   const [popup] = await Promise.all([page.waitForEvent("popup"), google.click()]);

@@ -31,7 +31,7 @@ interface Live {
 }
 export type Ui = Saved & Live;
 
-const saved: Saved = { sidebar: true, opened: {}, view: "list", sort: "recent", read: [], muted: [], focus: false, quiet: { on: false, from: "20:00", to: "08:00" }, lastSeen: null, previousVisit: null };
+const saved: Saved = { sidebar: true, opened: {}, view: "cards", sort: "recent", read: [], muted: [], focus: false, quiet: { on: false, from: "20:00", to: "08:00" }, lastSeen: null, previousVisit: null };
 const initial: Ui = { ...saved, ready: false, assistant: false, palette: false, asking: "", selection: "", evidence: null, wide: false };
 let ui = initial;
 let started = false;

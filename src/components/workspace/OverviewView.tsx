@@ -52,7 +52,7 @@ export function OverviewView({ project, busy }: { project: Project; busy?: Busy 
 
       <div className="mt-8 grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-10">
-          {busy ? <div className="rounded-lg border border-line bg-raised p-4 sm:px-5"><Working projectId={project.id} busy={busy} /></div> : nextStep(project).step !== "approvals" && <NextStep project={project} />}
+          {busy ? <div className="sheet-paper p-4 sm:px-5"><Working projectId={project.id} busy={busy} /></div> : nextStep(project).step !== "approvals" && <NextStep project={project} />}
           <Approvals project={project} />
           {differences.length > 0 && nextStep(project).step !== "differences" && (
             <section aria-labelledby="differences">

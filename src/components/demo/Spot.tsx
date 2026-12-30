@@ -47,13 +47,13 @@ export function Spot({ project }: { project: Project }) {
           {settled.length > 0 && (
             <section aria-labelledby="now">
               <Heading id="now">Settled now</Heading>
-              <ul className="divide-y divide-line rounded-lg border border-line bg-raised">{settled.map((f) => <li key={f.id} className="px-4 py-3"><p className="font-medium">{f.text}</p>{f.quote && <Quote>{f.quote}</Quote>}</li>)}</ul>
+              <ul className="divide-y divide-line sheet-paper">{settled.map((f) => <li key={f.id} className="px-4 py-3"><p className="font-medium">{f.text}</p>{f.quote && <Quote>{f.quote}</Quote>}</li>)}</ul>
             </section>
           )}
           {live.length > 0 && (
             <section aria-labelledby="guesses">
               <Heading id="guesses">{live.length === 1 ? "1 guess" : `${live.length} guesses`} to check</Heading>
-              <ul className="divide-y divide-line rounded-lg border border-line bg-raised">
+              <ul className="divide-y divide-line sheet-paper">
                 {live.map((f) => (
                   <li key={f.id}>
                     <button type="button" onClick={() => setPicked(f.id)} className="block w-full px-4 py-3 text-left transition-colors hover:bg-page">

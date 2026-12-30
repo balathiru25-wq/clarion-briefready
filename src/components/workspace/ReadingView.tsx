@@ -56,7 +56,7 @@ export function ReadingView({ project, busy }: { project: Project; busy?: Busy }
         {busy && <Working projectId={project.id} busy={busy} />}
         {compared && open.length === 0 && <p className="flex items-center gap-2 text-[15px]"><CircleCheck className="size-4 text-good" aria-hidden /> No open differences. The client&apos;s words support what you wrote so far.</p>}
         {rows > 0 && (
-          <div className="mt-4 overflow-hidden rounded-lg border border-line bg-raised">
+          <div className="mt-4 overflow-hidden sheet-paper">
             <div className={`hidden border-b border-line px-5 py-2.5 text-sm font-medium @2xl:grid ${columns}`}><h2>You</h2><span /><h2>The client</h2></div>
             <ul className="divide-y divide-line">
               <AnimatePresence initial={false}>

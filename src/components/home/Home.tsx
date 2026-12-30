@@ -5,7 +5,9 @@ import { DemoLink } from "@/components/demo/DemoLink";
 import { ProposalItem } from "@/components/agent/Approvals";
 import { stepButton } from "@/components/agent/NextStep";
 import { Why } from "@/components/agent/Why";
-import { ProjectLine } from "@/components/projects/ProjectLine";
+import { ProjectSheet } from "@/components/projects/ProjectLine";
+import { PaperStack } from "@/components/art/PaperStack";
+import { Tilt } from "@/components/art/Tilt";
 import { NavLink, resumePath, sectionPath } from "@/components/shell/nav";
 import { buttonClass, Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Page";
@@ -31,11 +33,17 @@ export function Home() {
 function FirstVisit({ hasOld }: { hasOld: boolean }) {
   const { status } = useAccount();
   return (
-    <div className="mx-auto w-full max-w-[744px] px-4 pt-8 pb-14 sm:px-8 sm:pt-[9vh]">
-          <h1 className="text-[30px] leading-[1.12] font-semibold tracking-[-0.03em] sm:text-[42px]">What did your client ask for?</h1>
-          <p className="mt-3 mb-6 max-w-[54ch] text-base leading-relaxed text-muted sm:text-[17px]">
-            Paste their message. You get what they confirmed, what is vague, what to ask, and a brief where every line points back to their words.
-          </p>
+    <div>
+      <div className="night">
+        <div className="mx-auto grid max-w-[1120px] items-center gap-x-10 px-4 pt-10 pb-32 sm:px-8 sm:pt-16 sm:pb-40 md:grid-cols-[1fr_auto]">
+          <div>
+            <h1 className="display text-[clamp(2.7rem,7vw,5.6rem)] leading-[0.92]!">What did your client ask for?</h1>
+            <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-muted sm:text-lg">Paste their message. You get what they confirmed, what is vague, what to ask, and a brief where every line points back to their words.</p>
+          </div>
+          <div className="perspective-(--depth) max-md:hidden"><Tilt degrees={9} far className="transform-3d"><PaperStack className="mx-8 origin-center scale-90" /></Tilt></div>
+        </div>
+      </div>
+      <div className="mx-auto -mt-24 w-full max-w-[1120px] px-4 pb-14 sm:-mt-28 sm:px-8">
           <Recover />
           <NewRequest />
           <p className="mt-8 text-sm leading-relaxed text-muted">
@@ -44,6 +52,7 @@ function FirstVisit({ hasOld }: { hasOld: boolean }) {
             <Link href="/privacy" className="font-medium text-accent-ink underline-offset-4 hover:underline">What happens to client messages</Link>
           </p>
           <DemoLink plain newTab className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent-ink underline-offset-4 hover:underline" />
+      </div>
     </div>
   );
 }
@@ -54,7 +63,7 @@ function Recover() {
   const back = recovered.filter((p) => !projects.some((x) => x.id === p.id));
   if (back.length === 0) return null;
   return (
-    <section aria-label="Recovered projects" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised p-4">
+    <section aria-label="Recovered projects" className="mb-6 flex flex-wrap items-center justify-between gap-3 sheet-paper p-4">
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="font-semibold">{back.length === 1 ? "1 project can be restored" : `${back.length} projects can be restored`}</h2>
         <p className="mt-0.5 text-[15px] text-muted">An earlier version could not open {back.length === 1 ? "it" : "them"}: {back.map((p) => p.title).join(", ")}.</p>
@@ -88,17 +97,30 @@ function Desk({ projects }: { projects: Project[] }) {
   const waiting = approvals.length + steps.length;
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 pt-7 pb-16 sm:px-8 sm:pt-10">
-      <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.025em] sm:text-3xl">{member ? `${greeting()}${name ? `, ${name}` : ""}` : "Welcome back"}</h1>
-      <p className="mt-1.5 text-base text-muted">
+    <div>
+      <div className="night">
+        <div className="mx-auto max-w-[1240px] px-4 pt-9 pb-10 sm:px-8 sm:pt-14 sm:pb-14">
+      <h1 className="display text-[clamp(2.4rem,5.6vw,4.4rem)] leading-[0.95]!">{member ? `${greeting()}${name ? `, ${name}` : ""}` : "Welcome back"}</h1>
+      <p className="mt-3 text-base text-muted sm:text-lg">
         {projects.length === 0 ? "Paste a client's request to start your first project." : waiting === 0 ? "Nothing needs you right now." : approvals.length ? `${plural(approvals.length, "change")} ${approvals.length === 1 ? "is" : "are"} waiting for your approval${steps.length ? `, and ${plural(steps.length, "project")} ${steps.length === 1 ? "has" : "have"} a next step` : ""}.` : `${plural(steps.length, "project")} ${steps.length === 1 ? "has" : "have"} a next step for you.`}
       </p>
 
-      <div className="mt-7 grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          {recent.length > 0 && (
+            <section aria-labelledby="recent" className="mt-8 sm:mt-10">
+              <div className="mb-3 flex items-center justify-between gap-4"><h2 id="recent" className="text-base font-medium">Recent projects</h2><NavLink href="/projects" className="inline-flex min-h-11 items-center text-[15px] font-medium underline-offset-4 hover:underline">All projects</NavLink></div>
+              <ul className="day grid gap-3 bg-transparent! sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+                {recent.slice(0, 4).map((p, i) => <li key={p.id} className={`perspective-(--depth) ${i > 1 ? "max-sm:hidden" : ""}`}><Tilt degrees={6} className="h-full"><ProjectSheet project={p} /></Tilt></li>)}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+
+      <div className="mx-auto grid w-full max-w-[1240px] items-start gap-x-12 gap-y-10 px-4 pt-9 pb-16 sm:px-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-10">
           <Recover />
           {!member && last && (
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised p-4">
+            <section className="flex flex-wrap items-center justify-between gap-3 sheet-paper p-4">
               <div className="min-w-0 flex-1 basis-56">
                 <h2 className="truncate font-semibold">{last.title}</h2>
                 <p className="mt-0.5 text-[15px] text-muted">You last worked on this {ago(ui.opened[last.id]?.at ?? last.updatedAt)}.</p>
@@ -110,7 +132,7 @@ function Desk({ projects }: { projects: Project[] }) {
           {approvals.length > 0 && (
             <section aria-labelledby="queue">
               <Heading id="queue" aside={<span className="text-sm text-muted">Nothing changes until you approve</span>}>Waiting for your approval</Heading>
-              <ul className="divide-y divide-line rounded-lg border border-line bg-raised px-4 sm:px-5">
+              <ul className="divide-y divide-line sheet-paper px-4 sm:px-5">
                 {approvals.slice(0, SHOWN).map(({ project, proposal }) => <ProposalItem key={proposal.id} project={project} proposal={proposal} named />)}
               </ul>
               {approvals.length > SHOWN && <p className="mt-2 text-sm text-muted">{approvals.length - SHOWN} more, inside {[...new Set(approvals.slice(SHOWN).map((a) => a.project.title))].join(", ")}.</p>}
@@ -120,7 +142,7 @@ function Desk({ projects }: { projects: Project[] }) {
           {steps.length > 0 && (
             <section aria-labelledby="steps">
               <Heading id="steps">What to do next</Heading>
-              <ul className="divide-y divide-line rounded-lg border border-line bg-raised px-4 sm:px-5">
+              <ul className="divide-y divide-line sheet-paper px-4 sm:px-5">
                 {steps.slice(0, SHOWN + 1).map(({ project, next }) => {
                   const button = stepButton(next.step);
                   const serious = project.mismatches.find((m) => m.status === "open" && (m.kind === "contradiction" || m.kind === "client_conflict"));
@@ -173,14 +195,6 @@ function Desk({ projects }: { projects: Project[] }) {
                   )}
                 </div>
               )}
-            </section>
-          )}
-          {recent.length > 0 && (
-            <section aria-labelledby="recent">
-              <Heading id="recent" aside={<NavLink href="/projects" className="text-sm font-medium text-accent-ink hover:underline">All projects</NavLink>}>Recent projects</Heading>
-              <ul className="divide-y divide-line border-y border-line">
-                {recent.slice(0, 5).map((p) => <li key={p.id}><ProjectLine project={p} /></li>)}
-              </ul>
             </section>
           )}
           {!member && account.status === "guest" && (

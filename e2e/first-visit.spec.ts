@@ -10,14 +10,14 @@ const guest = (page: Page) => page.getByRole("link", { name: "Continue as Guest"
 const refuse = (page: Page, call: string, message: string, status = 400) => page.route(`**/accounts:${call}**`, (r) => r.fulfill({ status, json: { error: { code: status, message } } }));
 
 async function signUp(page: Page, email: string) {
-  await page.goto("/sign-up");
+  await page.goto("/sign-up#form");
   await page.getByLabel("Full name").fill("First Visitor");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
 }
 async function signIn(page: Page, email: string) {
-  await page.goto("/sign-in");
+  await page.goto("/sign-in#form");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -38,7 +38,7 @@ test("a late confirmation email does not stop anyone: they work as a guest, and 
   const project = new URL(page.url()).pathname;
   const { users } = await emulator("projects/demo-briefready/accounts:lookup", { email: [email] });
   await emulator("accounts:update", { localId: users[0].localId, emailVerified: true, targetProjectId: "demo-briefready" });
-  await page.goto("/sign-in");
+  await page.goto("/sign-in#form");
   const confirm = page.getByRole("button", { name: "I have confirmed it" });
   const skip = page.getByRole("button", { name: "Skip" });
   await expect(confirm.or(skip)).toBeVisible();
@@ -93,6 +93,6 @@ test("a sign-in that is no longer valid ends quietly in the guest view", async (
   await page.reload();
   await expect(page.getByRole("button", { name: "Profile and settings" }).filter({ hasText: "Guest" })).toBeVisible({ timeout: 15_000 });
   await expect(box(page)).toBeVisible();
-  await page.goto("/sign-in");
+  await page.goto("/sign-in#form");
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
 });

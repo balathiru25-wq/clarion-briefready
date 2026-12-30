@@ -2,10 +2,11 @@
 import { Suspense, useEffect, type ReactNode } from "react";
 import { MotionConfig } from "motion/react";
 import { useRouter } from "next/navigation";
-import { Activity, Briefcase, Ellipsis, FolderKanban, House, MessageSquareText, Minimize2, Settings, X } from "lucide-react";
+import { Activity, Briefcase, Ellipsis, FolderKanban, House, MessageSquareText, Minimize2, Settings, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { DemoLink } from "@/components/demo/DemoLink";
 import { Button, buttonClass, IconButton } from "@/components/ui/Button";
+import { Dock, DockIcon, dockItem } from "@/components/ui/Dock";
 import { menuItem, Popover } from "@/components/ui/Popover";
 import { Skeleton } from "@/components/ui/Working";
 import { comeBackHere, useAccount } from "@/lib/account/session";
@@ -35,7 +36,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <Suspense
       fallback={
         <div role="status" aria-label="Opening Brief Ready">
-          <div className="h-14 border-b border-line bg-raised" />
+          <div className="h-14 border-b border-line bg-page" />
           <div className="mx-auto max-w-[1120px] px-4 pt-10 sm:px-8"><Skeleton lines={6} /></div>
         </div>
       }
@@ -77,11 +78,11 @@ function Frame({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
       <a href="#main" className="sr-only z-50 rounded-lg bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to the page</a>
-      {!wide && <TopNav path={path} assistant={ui.assistant} />}
+      {!wide && <TopNav path={path} />}
       <Banners projectId={project?.id} />
       <div className="flex">
         {project && !wide && <ProjectNav project={project} />}
-        <main id="main" tabIndex={-1} data-askable className="@container min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none md:pb-0">
+        <main id="main" tabIndex={-1} data-askable className="@container min-w-0 flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none print:pb-0">
           <Boundary key={path} title="This page hit a problem">{children}</Boundary>
         </main>
         {ui.assistant && <Boundary title="The assistant hit a problem"><Assistant /></Boundary>}
@@ -91,7 +92,7 @@ function Frame({ children }: { children: ReactNode }) {
           <Minimize2 className="size-4" /> Exit full view
         </Button>
       )}
-      {!wide && <BottomNav path={path} assistant={ui.assistant} />}
+      {!wide && <Places path={path} assistant={ui.assistant} />}
       <SelectionMenu />
       <Alerts />
       {ui.palette && <Palette />}
@@ -99,28 +100,27 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-/** The same places as in the top bar, within reach of a thumb. Only on phones. */
-function BottomNav({ path, assistant }: { path: string; assistant: boolean }) {
-  const item = "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium";
-  const link = (p: (typeof PAGES)[number]) => (
-    <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={`${item} ${isCurrent(path, p.href) ? "text-accent-ink" : "text-muted"}`}>
-      <p.icon className="size-5" aria-hidden /> {p.label}
+/** The dock of the workspace. A phone keeps the places used less often under More. */
+function Places({ path, assistant }: { path: string; assistant: boolean }) {
+  const link = (p: { href: string; label: string; icon: LucideIcon }, className = "") => (
+    <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={`${dockItem(isCurrent(path, p.href))} ${className}`}>
+      <DockIcon icon={p.icon} /> {p.label}
     </NavLink>
   );
   return (
-    <nav aria-label="Main" className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-raised px-1 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden ${assistant ? "max-xl:hidden" : ""}`}>
-      <div className="flex">
-      {PAGES.slice(0, 2).map(link)}
-      <button type="button" aria-pressed={assistant} title="Ask AI (Ctrl /)" onClick={() => setUi({ assistant: !assistant })} className={`${item} ${assistant ? "text-accent-ink" : "text-muted"}`}>
-        <MessageSquareText className="size-5" aria-hidden /> Ask AI
+    <Dock label="Main" className={assistant ? "max-xl:hidden xl:left-[calc(50%-12rem)]" : ""}>
+      {PAGES.slice(0, 2).map((p) => link(p))}
+      <button type="button" aria-pressed={assistant} title="Ask AI (Ctrl /)" onClick={() => setUi({ assistant: !assistant })} className={dockItem(assistant)}>
+        <DockIcon icon={MessageSquareText} /> Ask AI
       </button>
-      <div className="min-w-0 flex-1 [&>div]:h-full">
-        <Popover label="More" className="top-auto! right-0 bottom-full mb-2 w-60 p-1.5" button={(p) => <button type="button" className={`${item} w-full ${isMore(path) ? "text-accent-ink" : "text-muted"}`} {...p}><Ellipsis className="size-5" aria-hidden /> More</button>}>
+      {PAGES.slice(2).map((p) => link(p, "max-md:hidden"))}
+      {link({ href: "/settings", label: "Settings", icon: Settings }, "max-md:hidden")}
+      <div className="md:hidden">
+        <Popover label="More" className="top-auto! right-0 bottom-full mb-3 w-60 p-1.5" button={(p) => <button type="button" className={dockItem(isMore(path))} {...p}><DockIcon icon={Ellipsis} /> More</button>}>
           {(close) => <div onClick={close}><MoreLinks path={path} /></div>}
         </Popover>
       </div>
-      </div>
-    </nav>
+    </Dock>
   );
 }
 

@@ -32,7 +32,7 @@ export function Clarify({ project, busy }: { project: Project; busy?: Busy }) {
           {settled.length > 0 && (
             <section aria-labelledby="changed">
               <Heading id="changed">What the reply changed</Heading>
-              <ul className="divide-y divide-line rounded-lg border border-line bg-raised">
+              <ul className="divide-y divide-line sheet-paper">
                 {settled.map((f) => <li key={f.id} className="px-4 py-3 sm:px-5"><p className="font-medium">{f.text} <span className={`ml-1 text-sm ${f.nature === "exclusion" ? "text-warn" : "text-good"}`}>{f.nature === "exclusion" ? "Not wanted" : f.status === "confirmed" ? "Confirmed" : "Still unclear"}</span></p>{f.quote && <Quote>{f.quote}</Quote>}</li>)}
               </ul>
               {pendingProposals(project).length === 0 && <p className="mt-3 text-[15px] text-muted">The requirements, the preview and the brief already follow these answers.</p>}
@@ -41,7 +41,7 @@ export function Clarify({ project, busy }: { project: Project; busy?: Busy }) {
           {open.length > 0 && (
             <section aria-labelledby="choose">
               <Heading id="choose" aside={<span className="text-sm text-muted">Up to {MOST} in one message</span>}>Open questions</Heading>
-              <ul className="mb-5 divide-y divide-line rounded-lg border border-line bg-raised">
+              <ul className="mb-5 divide-y divide-line sheet-paper">
                 {open.map((q) => {
                   const on = picked.includes(q.id);
                   return (
@@ -58,7 +58,7 @@ export function Clarify({ project, busy }: { project: Project; busy?: Busy }) {
             </section>
           )}
         </div>
-        <section aria-labelledby="conversation-title" className="min-w-0 rounded-lg border border-line bg-raised">
+        <section aria-labelledby="conversation-title" className="min-w-0 sheet-paper">
           <h2 id="conversation-title" className="border-b border-line px-4 py-3 text-[15px] font-semibold">Conversation</h2>
           <div className="px-4 py-4"><Messages messages={project.messages} /></div>
           {!reply && (

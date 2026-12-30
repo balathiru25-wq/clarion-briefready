@@ -46,7 +46,7 @@ export function ReviewSummary({ project }: { project: Project }) {
   const silent = review.open.filter((label) => !undecided.some((x) => x.flaw.label === label));
   const list = (items: Reviewed[]) => <ul className="divide-y divide-line">{items.map((x) => <Item key={x.flaw.id} x={x} />)}</ul>;
   return (
-    <section aria-labelledby="review-summary" className="mb-8 rounded-lg border border-line bg-raised p-4 text-[15px] sm:p-5">
+    <section aria-labelledby="review-summary" className="mb-8 sheet-paper p-4 text-[15px] sm:p-5">
       <Heading id="review-summary">What the client said about the preview</Heading>
       {review.old ? <p className="text-muted">Their last answers were about an earlier preview, so they are not matched to this one.</p> : (
         <div className="space-y-5">

@@ -36,7 +36,7 @@ export function QuickQuestions({ project }: { project: Project }) {
   const url = mayShare && made.key === key ? made.url : "";
   const full = linked && url ? `${text.trim()}\n\n${TAP_LINE}\n${url}` : text.trim();
   return (
-    <section aria-labelledby="quick" className="mb-6 space-y-3 rounded-lg border border-line bg-raised p-4 sm:p-5">
+    <section aria-labelledby="quick" className="mb-6 space-y-3 sheet-paper p-4 sm:p-5">
       <h3 id="quick" className="text-[17px] font-semibold tracking-[-0.01em]">{asked.length === 1 ? "Ask this now" : `Ask these ${asked.length} now`}</h3>
       <label htmlFor="quick-message" className="block text-sm font-medium">Message, change anything you like</label>
       <textarea id="quick-message" value={text} rows={5} maxLength={1500} onChange={(e) => setEdited({ from: standard, text: e.target.value })} className="field-sizing-content block w-full resize-none rounded-lg border border-line bg-page px-3 py-2 text-base leading-relaxed sm:text-[15px]" />

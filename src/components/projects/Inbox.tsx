@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Archive, ArchiveRestore, Copy, Ellipsis, LayoutGrid, List, Pencil, Pin, PinOff, Plus, Search, Trash2, Undo2 } from "lucide-react";
+import { Tilt } from "@/components/art/Tilt";
 import { NavLink, navigate, resumePath, sectionPath } from "@/components/shell/nav";
 import { Button, buttonClass, IconButton } from "@/components/ui/Button";
 import { Page } from "@/components/ui/Page";
@@ -96,7 +97,7 @@ export function Inbox() {
           {(query || kind) && <Button className="mt-4" onClick={() => { setQuery(""); setKind(""); }}>Clear the search</Button>}
         </div>
       ) : (
-        <ul className={ui.view === "cards" ? "mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-4 divide-y divide-line rounded-lg border border-line bg-raised"}>
+        <ul className={ui.view === "cards" ? "mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3" : "mt-4 divide-y divide-line sheet-paper"}>
           {list.map((p) => <Row key={p.id} project={p} card={ui.view === "cards"} opened={opened(p)} />)}
         </ul>
       )}
@@ -159,13 +160,15 @@ function Row({ project: p, card, opened }: { project: Project; card: boolean; op
 
   if (card) {
     return (
-      <li className="flex flex-col rounded-lg border border-line bg-raised p-4 transition-colors hover:border-muted/50">
+      <li className="relative perspective-(--depth) has-[[role=dialog]]:z-20">
+        <Tilt degrees={3} className="doc flex h-full min-h-44 flex-col p-5 pr-6">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1 pt-1.5">{gone ? title : <NavLink href={resumePath(p.id)} className="hover:text-accent-ink">{title}</NavLink>}</div>
           {menu}
         </div>
         <p className="mt-1 flex-1 text-[15px] text-muted">{doing}</p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">{!gone && <StateMark project={p} />}<span>{facts}</span></div>
+        </Tilt>
       </li>
     );
   }

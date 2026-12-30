@@ -33,7 +33,7 @@ function savedAnswers(code: string): Answers {
 const Centered = ({ children }: { children: ReactNode }) => <main className="mx-auto grid min-h-dvh max-w-lg content-center gap-5 px-5 py-10">{children}</main>;
 /** Moves focus to the new screen's heading, so screen readers announce it. */
 const Heading = ({ children }: { children: ReactNode }) => (
-  <h1 tabIndex={-1} ref={(el) => el?.focus()} className="text-2xl leading-tight font-semibold tracking-tight outline-none sm:text-3xl">
+  <h1 tabIndex={-1} ref={(el) => el?.focus()} className="display text-[clamp(2rem,6vw,3.2rem)] outline-none">
     {children}
   </h1>
 );
@@ -180,7 +180,7 @@ function Ask({ item, number, of, current, onAnswer, onSkip, onBack }: { item: As
     <Centered>
       {of > 1 && <p className="text-[15px] text-muted">Question {number} of {of}</p>}
       <Heading>{item.question}</Heading>
-      <div className="overflow-hidden rounded-lg border border-line bg-raised">
+      <div className="overflow-hidden sheet-paper">
         {item.options.map((o) => <button key={o} type="button" aria-pressed={current === o} onClick={() => onAnswer(o)} className={`${row} ${current === o ? "bg-accent-tint" : ""}`}>{o}</button>)}
         {item.options.length > 0 && <button type="button" aria-expanded={other} onClick={() => setOther(true)} className={row}>Other</button>}
         <button type="button" aria-pressed={current === null} onClick={() => onAnswer(null)} className={`${row} text-muted ${current === null ? "bg-accent-tint" : ""}`}>Not sure</button>
@@ -246,7 +246,7 @@ export function Sheet({ flaw, current, onAnswer, onClose }: { flaw: SharedFlaw; 
             <p className="stamp w-fit rounded-md bg-bad px-2.5 py-1 text-sm font-bold text-page">{stage === "own" ? "Your idea" : "Not that!"}</p>
             <h2 id="sheet-title" className="mt-3 text-xl leading-snug font-semibold">{flaw.ask}</h2>
             {stage === "instead" && (
-              <div className="mt-4 overflow-hidden rounded-lg border border-line bg-raised">
+              <div className="mt-4 overflow-hidden sheet-paper">
                 {flaw.options.map((o) => <button key={o} type="button" aria-pressed={current === o} onClick={() => say(o)} className={row(current === o)}>{o}</button>)}
                 <button type="button" onClick={() => setStage("own")} className={row(false)}>Something else</button>
                 <button type="button" aria-pressed={current === NOT_THIS} onClick={() => (current === NOT_THIS ? onClose() : say(NOT_THIS))} className={`${row(false)} text-muted`}>I&apos;m not sure what I&apos;d prefer</button>
@@ -321,7 +321,7 @@ function Send({ text, answered, total, note, onNote, onBack }: { text: string; a
   return (
     <Centered>
       <Heading>Your answers are ready. Now send them</Heading>
-      <ol role="status" className="divide-y divide-line rounded-lg border border-line bg-raised px-4">
+      <ol role="status" className="divide-y divide-line sheet-paper px-4">
         <Stage done={answered === total} title={`${answered} of ${total} answered`}>{answered < total && "You can send it like this. The rest stays open."}</Stage>
         <Stage done={Boolean(now?.ok)} title={now?.ok ? "Copied" : "Not copied yet"}>{now && !now.ok && "This browser blocked copying. Select the text below and copy it."}</Stage>
         <Stage title="Not sent by this page">{handed ? `${handed} was opened. Press send there, or your freelancer will not get it.` : now?.ok ? "Paste it into your chat or email with your freelancer, then press send." : "Your freelancer sees nothing until you send it to them yourself."}</Stage>

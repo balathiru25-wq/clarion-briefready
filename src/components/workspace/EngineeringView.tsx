@@ -40,7 +40,7 @@ export function EngineeringView({ project, busy }: { project: Project; busy?: Bu
           <section aria-labelledby="approved">
             <Heading id="approved" aside={<Status is="confirmed" />}>Agreed scope</Heading>
             {approved.length === 0 ? <p className="text-[15px] text-muted">The client has not confirmed how any of the work is done yet.</p> : (
-              <div className="grid overflow-hidden rounded-lg border border-line bg-raised @2xl:grid-cols-3 @2xl:divide-x @2xl:divide-line @max-2xl:divide-y @max-2xl:divide-line">
+              <div className="grid overflow-hidden sheet-paper @2xl:grid-cols-3 @2xl:divide-x @2xl:divide-line @max-2xl:divide-y @max-2xl:divide-line">
                 {AREAS.map((a) => {
                   const facts = approved.filter((f) => a.categories.includes(f.category));
                   return (
@@ -55,13 +55,13 @@ export function EngineeringView({ project, busy }: { project: Project; busy?: Bu
           </section>
           <section aria-labelledby="choices">
             <Heading id="choices" aside={<Status is="unclear">Not agreed</Status>}>Technical choices still open</Heading>
-            {points.length === 0 ? <p className="text-[15px] text-muted">None right now.</p> : <ul className="divide-y divide-line rounded-lg border border-line bg-raised px-4 sm:px-5">{points.map((x) => <Point key={x.fact.topic} project={project} point={x} busy={Boolean(busy)} />)}</ul>}
+            {points.length === 0 ? <p className="text-[15px] text-muted">None right now.</p> : <ul className="divide-y divide-line sheet-paper px-4 sm:px-5">{points.map((x) => <Point key={x.fact.topic} project={project} point={x} busy={Boolean(busy)} />)}</ul>}
           </section>
           {!looked && canInvestigate(project) && !busy && <p className="max-w-[65ch] text-[15px] leading-relaxed text-muted">Investigate to compare ways of delivering the vague parts, with their effort and what each one depends on.</p>}
           {others.length > 0 && (
             <section aria-labelledby="ways">
               <Heading id="ways">Agreed words that could still mean different work</Heading>
-              <ul className="divide-y divide-line rounded-lg border border-line bg-raised px-4 sm:px-5">{others.map((a) => <li key={a.topic} className="py-3.5"><h3 className="text-base font-semibold">{a.decision}</h3>{a.quote && <Evidence project={project} quote={a.quote} />}<Ways ways={a} /></li>)}</ul>
+              <ul className="divide-y divide-line sheet-paper px-4 sm:px-5">{others.map((a) => <li key={a.topic} className="py-3.5"><h3 className="text-base font-semibold">{a.decision}</h3>{a.quote && <Evidence project={project} quote={a.quote} />}<Ways ways={a} /></li>)}</ul>
             </section>
           )}
           <div className="grid gap-10 @2xl:grid-cols-2">

@@ -18,7 +18,7 @@ export function Details({ project }: { project: Project }) {
   const offers = details.filter((d) => d.offer && !waiting.some((q) => q && quotesOverlap(q, d.offer!.quote)));
   if (editing) return <Editor project={project} close={() => setEditing(false)} />;
   return (
-    <section aria-label="Project details" className="mt-5 rounded-lg border border-line bg-raised">
+    <section aria-label="Project details" className="mt-5 sheet-paper">
       <div className="flex items-start gap-3 p-4 sm:px-5">
         <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-3.5 @2xl:grid-cols-3 @4xl:grid-cols-4">
           <Line label="Kind of work">{project.kind || <span className="font-normal text-muted">Not set</span>}</Line>
@@ -64,7 +64,7 @@ function Editor({ project, close }: { project: Project; close: () => void }) {
   };
   const row = "grid gap-2 @2xl:grid-cols-[11rem_minmax(0,1fr)]";
   return (
-    <form className="mt-5 rounded-lg border border-line bg-raised p-4 sm:p-5" onKeyDown={(e) => e.key === "Escape" && close()} onSubmit={(e) => { e.preventDefault(); save(e.currentTarget); }}>
+    <form className="mt-5 sheet-paper p-4 sm:p-5" onKeyDown={(e) => e.key === "Escape" && close()} onSubmit={(e) => { e.preventDefault(); save(e.currentTarget); }}>
       <h2 className="font-semibold">Project details</h2>
       <p className="mt-0.5 mb-4 text-sm text-muted">Clear a value to remove it. What you change is marked as yours, and the requirements stay as they are.</p>
       <div className="space-y-4 @2xl:space-y-2">

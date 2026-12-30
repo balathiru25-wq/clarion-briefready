@@ -68,7 +68,7 @@ function Route() {
   if (!project || project.shelf.deletedAt) {
     return (
       <div className="mx-auto max-w-[560px] px-4 py-24 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{project ? "This project was deleted" : "This project is not here"}</h1>
+        <h1 className="display text-4xl">{project ? "This project was deleted" : "This project is not here"}</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-muted">{project ? "You can still restore it with everything in it." : "It may be in another account or another browser. Guest projects open only where they were made."}</p>
         <div className="mt-5 flex justify-center gap-2">
           {project && <Button variant="primary" onClick={() => actions.shelve(project.id, { deletedAt: null })}>Restore it</Button>}

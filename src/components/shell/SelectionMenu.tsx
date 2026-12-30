@@ -43,7 +43,7 @@ export function SelectionMenu() {
 
   if (!picked || !ready || picked.path !== path) return null;
   return (
-    <div role="toolbar" aria-label="Ask AI about the selected text" style={{ left: picked.x, top: picked.y }} className="fixed z-40 flex -translate-x-1/2 rounded-lg border border-line bg-raised p-0.5 shadow-pop print:hidden">
+    <div role="toolbar" aria-label="Ask AI about the selected text" style={{ left: picked.x, top: picked.y }} className="fixed z-40 flex -translate-x-1/2 sheet-paper p-0.5 shadow-pop print:hidden">
       {QUESTIONS.map((q) => (
         <button
           key={q.label}

@@ -174,7 +174,7 @@ export function Alerts() {
   }, [key, ready, ui.ready]);
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-4 z-40 flex justify-end sm:right-4 sm:left-auto print:hidden">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-4 z-40 flex justify-end sm:right-4 sm:left-auto print:hidden">
       <AnimatePresence>
         {shown && unread.some((n) => n.id === shown.id) && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ type: "spring", stiffness: 420, damping: 34 }} className="pointer-events-auto w-full max-w-sm rounded-xl border border-line bg-raised p-3 text-sm shadow-pop">

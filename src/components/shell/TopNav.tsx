@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Cloud, CloudOff, HardDrive, LogIn, MessageSquareText, Monitor, Moon, RefreshCw, Search, Sun, UserRound } from "lucide-react";
+import { Cloud, CloudOff, HardDrive, LogIn, Monitor, Moon, RefreshCw, Search, Sun, UserRound } from "lucide-react";
 import { StorageNote } from "@/components/account/AccountStatus";
 import { Avatar } from "@/components/account/Avatar";
 import { Brand } from "@/components/ui/Brand";
@@ -11,23 +11,17 @@ import { setTheme, THEMES, useTheme, type Theme } from "@/lib/store/theme";
 import { setUi } from "@/lib/store/ui";
 import { NavLink } from "./nav";
 import { Bell } from "./Notifications";
-import { isCurrent, MoreLinks, PAGES } from "./Shell";
+import { MoreLinks } from "./Shell";
 
-const place = "hidden min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors md:flex";
-const tone = (on: boolean) => (on ? "bg-accent-tint text-accent-ink" : "text-muted hover:bg-panel hover:text-ink");
-
-export function TopNav({ path, assistant }: { path: string; assistant: boolean }) {
+/** Search, notices and the account. The way around is the dock at the bottom. */
+export function TopNav({ path }: { path: string }) {
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-line bg-raised print:hidden">
+    <header className="sticky top-0 z-30 h-14 border-b border-line bg-page print:hidden">
       <div className="flex h-full items-center gap-1 px-3 sm:px-4">
         <NavLink href="/workspace" aria-label="Brief Ready, home" className="mr-1 rounded-md px-1 py-2 sm:mr-3"><Brand /></NavLink>
-        <nav aria-label="Pages" className="flex items-center gap-1">
-          {PAGES.slice(0, 2).map((p) => <NavLink key={p.href} href={p.href} aria-current={isCurrent(path, p.href) ? "page" : undefined} className={`${place} ${tone(isCurrent(path, p.href))}`}><p.icon className="size-4" aria-hidden /> {p.label}</NavLink>)}
-          <button type="button" aria-pressed={assistant} title="Ask AI (Ctrl /)" onClick={() => setUi({ assistant: !assistant })} className={`${place} ${tone(assistant)}`}><MessageSquareText className="size-4" aria-hidden /> Ask AI</button>
-        </nav>
         <div className="ml-auto flex items-center gap-1">
           <SyncState />
-          <button type="button" onClick={() => setUi({ palette: true })} aria-label="Search" className="flex size-11 items-center justify-center gap-2 rounded-lg text-sm text-muted transition-colors hover:bg-panel sm:size-9 lg:w-56 lg:justify-start lg:border lg:border-line lg:bg-page lg:px-3 lg:hover:border-muted/50">
+          <button type="button" onClick={() => setUi({ palette: true })} aria-label="Search" className="flex size-11 items-center justify-center gap-2 rounded-lg text-sm text-muted transition-colors hover:bg-panel sm:size-9 lg:w-56 lg:justify-start lg:border lg:border-line lg:bg-raised lg:px-3 lg:hover:border-muted/50">
             <Search className="size-4 shrink-0" />
             <span className="hidden lg:inline">Search</span>
             <kbd className="ml-auto hidden font-mono text-xs lg:inline">Ctrl K</kbd>

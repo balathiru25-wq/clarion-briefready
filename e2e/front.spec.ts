@@ -13,11 +13,11 @@ test("front page: says what it is, needs no account, and asks no AI", async ({ p
   const asked = aiRequests(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("“That’s not what I meant.”");
-  await expect(page.getByText("Every freelancer hates hearing it. BriefReady helps you catch misunderstandings before you build.")).toBeVisible();
+  await expect(page.getByText("Great work starts with clarity.")).toBeVisible();
   await expect(page.getByText("No account required.")).toBeVisible();
-  await expect(page.getByRole("listitem")).toHaveCount(3);
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const [name, href] of [["How it works", "#how-it-works"], ["Sign in", "/sign-in"], ["Get started", "/sign-up"]]) await expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
+  for (const [name, href] of [["How it works", "#how-it-works"], ["Intelligence", "#intelligence"], ["Demo", "/demo"], ["Get started", "/sign-up"]]) await expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
   await page.waitForTimeout(500);
   expect(asked).toEqual([]);
   await page.getByRole("link", { name: "Try as Guest" }).click();
@@ -31,7 +31,7 @@ test("front page: someone with work is offered the way back, and is not sent awa
   await analysed(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("not what I meant");
-  await page.locator("main").getByRole("link", { name: "Continue working" }).click();
+  await page.locator("main").getByRole("link", { name: "Continue working" }).first().click();
   await expect(page).toHaveURL(/\/workspace$/);
   await expect(page.getByRole("link", { name: /North Star/ }).first()).toBeVisible();
 });
@@ -41,8 +41,76 @@ test("front page: keyboard and reduced motion", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to the page" })).toBeFocused();
-  const time = await page.locator(".swept").evaluate((e) => parseFloat(getComputedStyle(e).animationDuration));
-  expect(time).toBeLessThan(0.05);
+  // Every piece of the long scenes is in its place, and the drawing stands still.
+  for (const text of ["A website for my bakery", "How customers pay"]) expect(await page.getByText(text, { exact: true }).evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+  await expect(page.locator("canvas").first()).not.toHaveAttribute("data-running", "true");
+});
+
+test("front page: the visitor guesses, takes a request apart and corrects a sample, with no AI", async ({ page }) => {
+  const asked = aiRequests(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /Black, gold/ }).click();
+  await expect(page.getByRole("heading", { name: "Neither was wrong. The request was ambiguous." })).toBeVisible();
+  await expect(page.getByText("Warm, like our shop.")).toBeVisible();
+  const lab = page.locator("#laboratory");
+  await lab.getByRole("button", { name: "affordable" }).first().focus();
+  await page.keyboard.press("Enter");
+  await expect(lab.locator("[aria-live] p").nth(0)).toHaveText("affordable");
+  await expect(lab.locator("[aria-live]")).toContainText("The question to send");
+  await lab.getByRole("button", { name: "No online payments" }).click();
+  await expect(lab.locator("[aria-live]")).toContainText("I don't want online payments");
+  await expect(lab.getByText("The source check dropped it")).toBeVisible();
+  const story = page.locator("#not-that");
+  await story.getByRole("button", { name: "That’s not what I meant" }).click();
+  await story.getByRole("button", { name: "No online payments", exact: true }).click();
+  await expect(story.getByRole("heading", { name: "Now you are the freelancer" })).toBeFocused();
+  await expect(story.getByText("Pay now").first()).toBeVisible(); // an answer alone changes nothing
+  await story.getByRole("button", { name: "Approve" }).click();
+  await expect(story.getByText("Pay now")).toHaveCount(0);
+  await expect(story.getByText("Not included")).toBeVisible();
+  expect(asked).toEqual([]);
+  expect(await saved(page)).toEqual([]);
+});
+
+test("front page: the dock follows the page and its icons answer the pointer", async ({ page }) => {
+  await page.goto("/");
+  const dock = page.getByRole("navigation", { name: "Main" });
+  await expect(dock.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "location");
+  const icon = dock.getByRole("link", { name: "Demo" }).locator("svg");
+  const small = (await icon.boundingBox())!.width;
+  await dock.getByRole("link", { name: "Demo" }).hover();
+  await expect.poll(async () => (await icon.boundingBox())!.width).toBeGreaterThan(small * 1.3);
+  await dock.getByRole("link", { name: "Intelligence" }).click();
+  await expect(dock.getByRole("link", { name: "Intelligence" })).toHaveAttribute("aria-current", "location");
+  await expect(page.getByRole("heading", { name: "Six steps between a guess and a brief" })).toBeInViewport();
+  // The drawing rests once nobody can see it.
+  await expect(page.locator("canvas").first()).not.toHaveAttribute("data-running", "true");
+});
+
+test("way in: the stack opens by keyboard, and stays open", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByLabel("Email")).toBeHidden();
+  await page.getByRole("button", { name: "Open your workspace" }).press("Enter");
+  await page.getByLabel("Email").fill("someone@example.com");
+  const at = () => page.getByLabel("Email").boundingBox();
+  await page.waitForTimeout(900);
+  const before = await at();
+  await page.mouse.move(40, 40);
+  await page.mouse.move(900, 500);
+  expect(await at()).toEqual(before); // the form never follows the pointer
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(page.getByLabel("Full name")).toBeVisible();
+});
+
+test("way in: reduced motion and the direct way skip the stack", async ({ page }) => {
+  await page.goto("/sign-up");
+  await page.getByRole("button", { name: "Go straight to the form" }).click();
+  await expect(page.getByLabel("Full name")).toBeVisible();
+  await page.evaluate(() => sessionStorage.clear());
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/sign-in");
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open your workspace" })).toHaveCount(0);
 });
 
 for (const path of ["/sign-in", "/sign-up"]) {

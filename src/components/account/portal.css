@@ -1,0 +1,37 @@
+/* The way in. Closed: a stack of paper that turns with the pointer. Open: the cover swings away and the form lies still. */
+.portal { position: relative; display: grid; place-items: center; }
+.portal > * { grid-area: 1 / 1; }
+.portal-door { display: grid; justify-items: center; gap: clamp(1.5rem, 5svh, 3.5rem); }
+.portal-open { display: grid; justify-items: center; perspective: 1200px; cursor: pointer; }
+.portal-stack { width: clamp(9.5rem, 26svh, 15rem); height: clamp(12.5rem, 34svh, 19.5rem); }
+.portal-stack .leaf-face { gap: 4.2%; padding: 9%; }
+.portal-open:hover .leaf-1 { transform: translate3d(-0.6rem, -0.8rem, 110px) rotate(-5deg); }
+.portal-open:hover .leaf-2 { transform: translate3d(2.6rem, 0.2rem, 40px) rotate(10deg); }
+.portal-open:hover .leaf-3 { transform: translate3d(-2.4rem, 0.8rem, -20px) rotate(-14deg); }
+
+.portal-inside { position: relative; width: 100%; max-width: 470px; perspective: 1600px; }
+.portal:not([data-open]) .portal-inside { visibility: hidden; height: 0; overflow: hidden; }
+.portal-sheet { position: relative; border-radius: 10px; background: var(--raised); padding: 1.75rem 1.25rem; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9); outline: none; }
+@media (min-width: 640px) { .portal-sheet { padding: 2.5rem 2.5rem 2rem; } }
+
+/* Two sheets of the stack stay behind the form. The cover is gone. */
+.portal-leaves { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; }
+.portal-leaves .stack.is-open { width: 100%; height: 88%; }
+.portal-leaves .is-open .leaf-1 { visibility: hidden; opacity: 0; transform: translate3d(-60%, -8%, 300px) rotateY(-150deg); transform-origin: 0 50%; }
+.portal-leaves .is-open .leaf-2 { transform: translate3d(9%, 0, -10px) rotate(5deg); }
+.portal-leaves .is-open .leaf-3 { transform: translate3d(-9%, 1%, -20px) rotate(-6deg); }
+
+[data-slowly] .leaf-1 { animation: cover-off 0.8s cubic-bezier(0.6, 0, 0.3, 1) backwards; }
+[data-slowly] .leaf-2, [data-slowly] .leaf-3 { animation: leaf-in 0.8s var(--ease) backwards; }
+[data-slowly] .portal-sheet { animation: sheet-up 0.8s var(--ease) backwards; }
+@keyframes cover-off {
+  from { visibility: visible; opacity: 1; transform: translateZ(60px) scale(0.62) rotate(-2deg); }
+  75% { opacity: 1; }
+  to { visibility: visible; opacity: 0; transform: translate3d(-60%, -8%, 300px) rotateY(-150deg); }
+}
+@keyframes leaf-in { from { transform: scale(0.6) rotate(0); } }
+@keyframes sheet-up { from { opacity: 0; transform: translateY(24px) scale(0.62) rotateX(38deg); } 35% { opacity: 1; } }
+@media (max-width: 639px) {
+  .portal-leaves .is-open .leaf-2 { transform: translate3d(2%, 0, -10px) rotate(2.500deg); }
+  .portal-leaves .is-open .leaf-3 { transform: translate3d(-2%, 1%, -20px) rotate(-3deg); }
+}

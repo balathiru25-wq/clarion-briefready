@@ -5,6 +5,7 @@ import { STATE_LABELS, stateOf, type ProjectState } from "@/lib/agent/events";
 import { WORKING } from "@/components/ui/Working";
 import { nextStep } from "@/lib/agent/workspace";
 import type { Project } from "@/lib/state/project";
+import { factsWith, openFacts } from "@/lib/export/text";
 import { useStore } from "@/lib/store/store";
 
 const STATE = { attention: { icon: CircleAlert, tone: "text-warn" }, waiting: { icon: Clock, tone: "text-accent-ink" }, ready: { icon: CircleCheck, tone: "text-good" } } satisfies Record<ProjectState, object>;
@@ -19,15 +20,15 @@ export function StateMark({ project, label = true }: { project: Project; label?:
   );
 }
 
-export function ProjectLine({ project }: { project: Project }) {
+/** A project as a sheet on the desk. The numbers are counted from the project itself. */
+export function ProjectSheet({ project }: { project: Project }) {
   const busy = useStore().busy[project.id];
+  const open = openFacts(project).length;
   return (
-    <NavLink href={resumePath(project.id)} className="group flex items-start gap-3 py-3">
-      <span className="mt-0.5"><StateMark project={project} label={false} /></span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5"><span className="truncate text-[15px] font-medium group-hover:text-accent-ink">{project.title}</span>{project.shelf.pinned && <Pin className="size-3 shrink-0 text-muted" aria-label="Pinned" />}</span>
-        <span className="mt-0.5 block truncate text-sm text-muted">{busy ? WORKING[busy] : nextStep(project).title}</span>
-      </span>
+    <NavLink href={resumePath(project.id)} className="doc flex h-full min-h-32 flex-col p-4 pr-7 text-ink active:scale-[0.99] sm:min-h-48 sm:p-5 sm:pr-8">
+      <span className="display line-clamp-3 text-xl [overflow-wrap:anywhere]">{project.title}{project.shelf.pinned && <Pin className="ml-1.5 inline size-3.5 text-muted" aria-label="Pinned" />}</span>
+      <span className="mt-2 line-clamp-2 text-[15px] leading-snug text-muted">{busy ? WORKING[busy] : nextStep(project).title}</span>
+      <span className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-4"><StateMark project={project} />{project.revision > 0 && <span className="text-[13px] text-muted">{factsWith(project, "confirmed").length} confirmed, {open} open</span>}</span>
     </NavLink>
   );
 }

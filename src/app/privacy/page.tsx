@@ -13,7 +13,7 @@ const PARTS = [
 export default function PrivacyPage() {
   return (
     <AccountShell wide>
-      <h1 className="text-[30px] leading-tight font-semibold tracking-[-0.025em]">What happens to client messages</h1>
+      <h1 className="display text-[clamp(2.2rem,6vw,3.6rem)]">What happens to client messages</h1>
       {PARTS.map(([title, text]) => (
         <section key={title} className="mt-8">
           <h2 className="text-lg font-semibold">{title}</h2>

@@ -41,7 +41,7 @@ export function OpenDecisions({ project, busy }: { project: Project; busy: boole
         {canInvestigate(project) && <Button disabled={busy} onClick={() => actions.investigate(project.id)}>{looked ? "Investigate again" : "Investigate"}</Button>}
       </div>
       {points.length > 0 && (
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-raised px-4 sm:px-5">
+        <ul className="mt-3 divide-y divide-line sheet-paper px-4 sm:px-5">
           {points.map((x) => (
             <Point key={x.fact.topic} project={project} point={x} busy={busy} />
           ))}

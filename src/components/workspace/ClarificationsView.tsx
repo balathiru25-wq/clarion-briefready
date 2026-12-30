@@ -37,7 +37,7 @@ export function ClarificationsView({ project, busy }: { project: Project; busy?:
       <ReviewSummary project={project} />
       <div className="grid items-start gap-x-10 gap-y-9 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,400px)] @4xl:grid-rows-[auto_1fr]">
         <div className="min-w-0"><MessagePlan project={project} busy={busy} /></div>
-        <section aria-labelledby="conversation" className="min-w-0 rounded-lg border border-line bg-raised @4xl:sticky @4xl:top-20 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:flex @4xl:max-h-[calc(100dvh-6.5rem)] @4xl:flex-col">
+        <section aria-labelledby="conversation" className="min-w-0 sheet-paper @4xl:sticky @4xl:top-20 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:flex @4xl:max-h-[calc(100dvh-6.5rem)] @4xl:flex-col">
           <h2 id="conversation" className="scroll-mt-28 border-b border-line px-4 py-3 text-[15px] font-semibold">Conversation</h2>
           <div className="px-4 py-4 @4xl:min-h-0 @4xl:flex-1 @4xl:overflow-y-auto">
             {earlier > 0 && !all && <Button variant="ghost" className="mb-3 -ml-3.5" onClick={() => setAll(true)}>Show {earlier} earlier</Button>}
@@ -89,7 +89,7 @@ function QuestionItem({ project, question: q, busy }: { project: Project; questi
           {q.options.length > 0 && (
             <fieldset disabled={busy}>
               <legend className="mb-2 text-sm font-medium">The client chose</legend>
-              <div className="overflow-hidden rounded-lg border border-line bg-raised">
+              <div className="overflow-hidden sheet-paper">
                 {q.options.map((o) => (
                   <button key={o.label} type="button" onClick={() => answer(o.label)} className="block w-full border-b border-line px-4 py-3 text-left transition-colors last:border-0 enabled:hover:bg-accent-tint">
                     <span className="block text-[15px] font-medium">{o.label}</span>

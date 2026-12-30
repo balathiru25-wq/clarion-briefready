@@ -29,7 +29,7 @@ export function AuthFlow({ mode }: { mode: AuthMode }) {
   if (account.status === "off") {
     return (
       <>
-        <h1 className="text-2xl font-semibold tracking-tight">Accounts are not set up yet</h1>
+        <h1 className="display text-[1.75rem]">Accounts are not set up yet</h1>
         <p className="mt-3 text-base leading-relaxed text-muted">
           This copy of Brief Ready has no Firebase settings. The steps are in <code className="text-ink">docs/FIREBASE_SETUP.md</code>. Until then you can use everything as a guest, and your projects stay in this browser.
         </p>
@@ -129,7 +129,7 @@ function Credentials({ mode, onUnsent }: { mode: "sign-in" | "sign-up"; onUnsent
 
   return (
     <>
-      <h1 className="text-[26px] leading-tight font-semibold tracking-tight">{creating ? "Create your account" : "Sign in"}</h1>
+      <h1 className="display text-[2rem]">{creating ? "Create your account" : "Sign in"}</h1>
       <p className="mt-2 mb-7 text-base leading-relaxed text-muted">
         {creating ? "Your projects are saved to your account and open on any device." : "Projects you started as a guest come with you."}
       </p>
@@ -170,7 +170,7 @@ function Forgot() {
   if (sentTo) {
     return (
       <>
-        <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
+        <h1 className="display text-[1.75rem]">Check your email</h1>
         <p role="status" className="mt-3 text-base leading-relaxed text-muted">
           If <span className="break-words text-ink">{sentTo}</span> has an account, a link to choose a new password is on its way. Look in spam too.
         </p>
@@ -180,7 +180,7 @@ function Forgot() {
   }
   return (
     <>
-      <h1 className="text-[26px] leading-tight font-semibold tracking-tight">Reset your password</h1>
+      <h1 className="display text-[2rem]">Reset your password</h1>
       <p className="mt-2 mb-7 text-base leading-relaxed text-muted">Enter your email and we will send you a link to choose a new one.</p>
       <form
         noValidate
@@ -223,7 +223,7 @@ function Verify({ uid, email, unsent, onSent }: { uid: string; email: string; un
   }, []);
   return (
     <>
-      <h1 className="text-[26px] leading-tight font-semibold tracking-tight">Confirm your email</h1>
+      <h1 className="display text-[2rem]">Confirm your email</h1>
       <p className="mt-2 mb-6 text-base leading-relaxed text-muted">
         {unsent ? "The email could not be sent. Press “Send the link again” when it is available. It goes to" : "Open the link sent to"} <span className="break-words text-ink">{email}</span>. It comes from <span className="break-words text-ink">noreply@{firebaseConfig.projectId}.firebaseapp.com</span> and often lands in spam.
       </p>
@@ -262,7 +262,7 @@ function Welcome({ account }: { account: Account }) {
   useEffect(() => heading.current?.focus(), []);
   return (
     <>
-      <h1 ref={heading} tabIndex={-1} className="text-[26px] leading-tight font-semibold tracking-tight outline-none">Welcome to Brief Ready</h1>
+      <h1 ref={heading} tabIndex={-1} className="display text-[2rem] outline-none">Welcome to Brief Ready</h1>
       <p className="mt-2 mb-7 text-base leading-relaxed text-muted">You are signed in as <span className="break-words text-ink">{account.user!.email}</span>.</p>
       <form
         className="space-y-4"

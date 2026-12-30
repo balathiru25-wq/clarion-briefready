@@ -45,7 +45,7 @@ export function NextStep({ project }: { project: Project }) {
   const next = nextStep(project);
   const button = stepButton(next.step);
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-raised p-4 sm:px-5">
+    <section className="flex flex-wrap items-center justify-between gap-4 sheet-paper p-4 sm:px-5">
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="text-lg font-semibold tracking-[-0.01em]">{next.title}</h2>
         <p className="mt-0.5 text-[15px] leading-relaxed text-muted [overflow-wrap:anywhere]">{next.reason}</p>

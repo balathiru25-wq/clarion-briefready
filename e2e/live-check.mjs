@@ -30,7 +30,7 @@ try {
     await p.getByRole("link", { name: "Try as Guest" }).click(); await p.waitForURL(/workspace/);
     await p.getByRole("button", { name: "Profile and settings" }).filter({ hasText: "Guest" }).waitFor(); ok("guest label");
     await p.goto(base + "/sign-in"); await p.getByText("Continue as Guest").click(); await p.waitForURL(/workspace/); ok("continue as guest");
-    await p.goto(base + "/sign-in"); await p.locator("h1").first().waitFor();
+    await p.goto(base + "/sign-in#form"); await p.locator("h1").first().waitFor();
     if (await p.getByText("Accounts are not set up yet").count()) console.log("skip Google button: this deployment has no Firebase settings"); else ok("Google button enabled", await p.getByRole("button", { name: "Continue with Google" }).isEnabled());
     await p.goto(base + "/demo#clarifications");
     await p.getByRole("button", { name: "Simulate this reply" }).click(); await p.getByRole("region", { name: "Waiting for your approval" }).waitFor(); ok("example reply waits for approval");

@@ -134,7 +134,7 @@ function Share({ surface, layout, flaws, reference }: { surface: Preview["surfac
   }, [surface, layout, flaws, reference]);
 
   return (
-    <section className="rounded-lg border border-line bg-raised p-4">
+    <section className="sheet-paper p-4">
       <h2 className="text-[17px] font-semibold">Send it to your client</h2>
       <label htmlFor="client-message" className="mt-3 mb-1.5 block text-sm font-medium">Message</label>
       <textarea id="client-message" value={message} onChange={(e) => setMessage(e.target.value)} rows={4} maxLength={600} className="field-sizing-content block w-full resize-none rounded-lg border border-line bg-raised px-3 py-2 text-base leading-relaxed sm:text-[15px]" />

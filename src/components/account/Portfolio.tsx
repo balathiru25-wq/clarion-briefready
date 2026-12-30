@@ -38,7 +38,7 @@ export function Portfolio() {
       {editing === "new" && <Editor busy={task.busy} onCancel={() => setEditing(null)} onSave={(w) => void save([...portfolio, w])} />}
       {portfolio.length === 0 && editing === null && <p className="py-6 text-[15px] text-muted">Nothing here yet. Add a project you are proud of.</p>}
       {portfolio.length > 0 && (
-        <ul className="divide-y divide-line rounded-lg border border-line bg-raised">
+        <ul className="divide-y divide-line sheet-paper">
           {portfolio.map((w, i) => (
             <li key={`${w.url}${i}`} className="px-4 py-3 sm:px-5">
               {editing === i ? <Editor work={w} busy={task.busy} onCancel={() => setEditing(null)} onSave={(next) => void save(portfolio.map((x, n) => (n === i ? next : x)))} /> : (

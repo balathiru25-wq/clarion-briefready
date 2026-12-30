@@ -69,7 +69,7 @@ export function BriefView({ project, busy }: { project: Project; busy?: Busy }) 
             ) : null}
           </div>
       </div>
-      <article className="space-y-9 rounded-lg border border-line bg-raised px-5 py-8 font-serif text-[17px] leading-relaxed sm:px-14 sm:py-12 print:border-0 print:p-0">
+      <article className="space-y-9 sheet-paper px-5 py-8 font-serif text-[17px] leading-relaxed sm:px-14 sm:py-12 print:border-0 print:p-0">
         <div>
           <TitleField project={project} className="text-[32px]" />
           <div role="status" className={`mt-3 rounded-md px-3 py-2 font-sans text-sm leading-relaxed print:border print:border-line print:bg-transparent print:text-ink ${status.kind === "outdated" ? "bg-warn-tint text-warn" : "bg-panel"}`}>

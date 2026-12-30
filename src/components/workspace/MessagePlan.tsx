@@ -26,7 +26,7 @@ export function MessagePlan({ project, busy }: { project: Project; busy?: Busy }
   if (waiting && !plan?.draft) return <Waiting project={project} busy={busy} text={waiting.text} />;
   if (!plan) {
     return openFacts(project).length === 0 ? null : (
-      <section className="rounded-lg border border-line bg-raised p-4 sm:p-5">
+      <section className="sheet-paper p-4 sm:p-5">
         <h2 className="text-[17px] font-semibold tracking-[-0.01em]">One message to the client</h2>
         <p className="mt-1 mb-4 max-w-[60ch] text-[15px] leading-relaxed text-muted">
           Sorts every open point into what you can decide, what to show and what only the client knows. You check it before it goes anywhere.
@@ -74,7 +74,7 @@ function Draft({ project, busy }: { project: Project; busy?: Busy }) {
   };
 
   return (
-    <section className="space-y-5 rounded-lg border border-line bg-raised p-4 sm:p-5">
+    <section className="space-y-5 sheet-paper p-4 sm:p-5">
       <div>
         <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{first ? "One message to the client" : plan.stage === "which" ? "Ask what they want changed" : "A short follow-up"}</h2>
         <p className="mt-1 max-w-[60ch] text-[15px] leading-relaxed text-muted">
@@ -186,7 +186,7 @@ function Item({ project, item: i, message }: { project: Project; item: PlanItem;
 
 function Waiting({ project, busy, text }: { project: Project; busy?: Busy; text: string }) {
   return (
-    <section className="space-y-4 rounded-lg border border-line bg-raised p-4 sm:p-5">
+    <section className="space-y-4 sheet-paper p-4 sm:p-5">
       <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Waiting for the client&apos;s reply</h2>
       <p className="rounded-lg bg-panel px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>
       <p className="text-[15px] text-muted">Add their reply under the conversation when it arrives.</p>
@@ -201,7 +201,7 @@ function Waiting({ project, busy, text }: { project: Project; busy?: Busy; text:
 function SafeStart({ project }: { project: Project }) {
   const { ready, wait } = safeStart(project);
   return (
-    <section className="space-y-4 rounded-lg border border-line bg-raised p-4 sm:p-5">
+    <section className="space-y-4 sheet-paper p-4 sm:p-5">
       <div>
         <h2 className="text-[17px] font-semibold tracking-[-0.01em]">No reply. Here is where that leaves you</h2>
         <p className="mt-1 max-w-[60ch] text-[15px] leading-relaxed text-muted">Silence confirms nothing. You have asked twice, so it is your call whether to start.</p>
