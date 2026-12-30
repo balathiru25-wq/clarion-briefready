@@ -62,11 +62,12 @@ function forgotten(project: Project, messages: Message[], seen: string[], raw: T
   }).slice(0, 4);
 }
 
-const VAGUE_WORD = /^(?:modern|simpl|clean|sleek|premium|profession|attract|nice|fanc|quick|soon|brand)/;
+const VAGUE_WORD = /^(?:modern|simpl|clean|sleek|premium|profession|attract|nice|fanc|quick|soon|brand|afford|cheap)/;
 const VAGUE: Record<Vague["kind"], { about: RegExp; topic: string; category: Fact["category"]; why: string; ask: (quote: string) => string; risk: string }> = {
   style: { about: /\b(?:style|look|design|feel)\b/i, topic: "look-and-feel", category: "design", why: "Two people would picture this differently.", ask: (q) => `You wrote “${q}”. What should it look or feel like, and is there an example you like?`, risk: "The design may have to be done again." },
   reference: { about: /\b(?:example|reference|like about|similar)\b/i, topic: "example-to-follow", category: "design", why: "They named an example, but not what they like about it.", ask: (q) => `You wrote “${q}”. What exactly do you like about it?`, risk: "You may copy the wrong part of the example." },
   hurry: { about: /\b(?:deadline|date|when|timeline|how soon)\b/i, topic: "how-soon", category: "timeline", why: "The client is in a hurry but gave no date.", ask: (q) => `You wrote “${q}”. Which date do you need it by?`, risk: "You and the client may have different dates in mind." },
+  price: { about: /\b(?:budget|price|cost|spend)\b/i, topic: "budget-range", category: "budget", why: "They care about the price but gave no amount.", ask: (q) => `You wrote “${q}”. What amount do you have in mind, even roughly?`, risk: "You could plan far more, or far less, than they can pay for." },
   scope: { about: /\bwhat (?:kind|sort|type)\b/i, topic: "what-kind", category: "scope", why: "They did not say which kind.", ask: (q) => `You wrote “${q}”. What should it do, in one or two sentences?`, risk: "You may build something they did not mean." },
 };
 type Question = TurnOutput["questions"][number];
@@ -75,7 +76,7 @@ function readPast(project: Project, messages: Message[], found: { quote: string;
   if (project.revision > 0) return { found: [], questions: [] };
   const open = found.filter((f) => f.status === "unclear").map((f) => f.quote);
   const missed = uniqueBy(messages.filter((m) => !m.notes).flatMap((m) => vagueParts(m.text)), (v) => v.kind)
-    .filter((v) => !open.some((q) => quotesOverlap(q, v.quote)) && !(v.kind === "hurry" && found.some((f) => f.category === "timeline")));
+    .filter((v) => !open.some((q) => quotesOverlap(q, v.quote)) && !(v.kind === "hurry" && found.some((f) => f.category === "timeline")) && !(v.kind === "price" && found.some((f) => f.category === "budget")));
   // The AI may already ask about it under a name of its own. Then the point takes that name.
   const asked = ({ kind, quote }: Vague) => raw.questions.find((q) => VAGUE[kind].about.test(`${q.topic.replaceAll("-", " ")} ${q.question}`) || keyWords(q.question).some((w) => VAGUE_WORD.test(w) && keyWords(quote).includes(w)));
   const topicOf = (v: Vague) => topicKey(asked(v)?.topic ?? "") || VAGUE[v.kind].topic;

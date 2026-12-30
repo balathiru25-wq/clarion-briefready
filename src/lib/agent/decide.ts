@@ -22,7 +22,7 @@ export const MOVES: Record<Move, Rule> = {
   compare: { action: "analyse", does: "compare your reading with the client's words", needs: "your own reading", stops: "when the reading has been compared once", worked: (p) => p.pending === null },
   investigate: { action: "investigate", does: "investigate the points that are new", needs: "an open point or a confirmed feature that has not been looked at", stops: "when every point has been looked at once", worked: (p) => fresh(p) === 0 },
   clarify: { action: "draft_message", does: "draft a message to the client", needs: "a decision only the client can make, asked fewer than twice", stops: "when a draft is ready for you to check", worked: (p) => Boolean(p.plan?.draft && planMessage(p).text) },
-  preview: { action: "generate_preview", does: "prepare a wrong version to show", needs: "a matter of taste, and your approval", stops: "when you decide", worked: (p) => Boolean(p.preview) },
+  preview: { action: "generate_preview", does: "prepare a preview to check for misunderstandings", needs: "a matter of taste, and your approval", stops: "when you decide", worked: (p) => Boolean(p.preview) },
   brief: { action: "draft_brief", does: "write a first draft of the brief", needs: "something to deliver that the client confirmed", stops: "after the first draft", worked: (p) => p.brief?.revision === p.revision && Boolean(p.brief.overview || p.brief.deliverables.length) },
   wait: { action: null, does: "wait", needs: "", stops: "when you or the client do something", worked: () => true },
 };

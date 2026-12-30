@@ -5,12 +5,16 @@ import { topicKey } from "@/lib/agent/check";
 import { reviewRef } from "@/lib/agent/interaction";
 import { clashes } from "@/lib/validation/money";
 import { isNegative } from "@/lib/validation/meaning";
+import { keyWords } from "@/lib/validation/claims";
 import type { Project } from "@/lib/state/project";
 import { answersOlderPreview, isPreviewReply, plain, replyLines, replyRef, spelledOut } from "./reply";
 
 const label = (topic: string) => topic.replace(/-/g, " ").replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 const YES_NO = /^(?:yes|no)\b/i;
 const refuses = (question: string, answer: string) => /^no$/i.test(answer) && !isNegative(question);
+
+/** "No online payments" in place of "Customers pay online" turns the thing itself down. */
+const turnsDown = (bad: string, option: string) => /^no\s+\S/i.test(option) && !isNegative(bad) && keyWords(option).some((w) => keyWords(bad).includes(w));
 
 /** The reply belongs to a link made for another project. */
 export const isForeign = (p: Project, text: string) => {
@@ -71,7 +75,8 @@ export function readAnswers(p: Project, text: string): TurnOutput | null {
       const choice = fine ? fine[2] : not![3];
       const option = fine ? choice : flaw.options.find((o) => plain(spelledOut(flaw.ask, o)) === plain(choice));
       if (!option || clashes(p, `${flaw.label} ${choice}`)) return null;
-      if (!fine && YES_NO.test(option)) add(flaw.topic, choice, choice, refuses(flaw.ask, option) ? "exclusion" : "requirement");
+      if (!fine && turnsDown(flaw.bad, option)) add(flaw.topic, option, option, "exclusion");
+      else if (!fine && YES_NO.test(option)) add(flaw.topic, choice, choice, refuses(flaw.ask, option) ? "exclusion" : "requirement");
       else add(flaw.topic, `${flaw.label}: ${choice}`, choice);
     } else {
       // Turning one version down does not say what they want, so the open point stays open.

@@ -22,7 +22,7 @@ export function nextStep(p: Project): { step: Step; title: string; reason: strin
   if (serious.length) return { step: "differences", title: "Settle what does not fit together", reason: serious[0].explanation };
   if (p.plan?.draft) return { step: "message", title: "Check the message to the client", reason: "It is a draft. Nothing is sent until you send it." };
   // Taste is easier to recognise than to describe, so a question about it would only bring back another vague word.
-  if (askable.length && askable.every((x) => x.handler === "demonstrate") && !p.preview?.flaws.some((f) => askable.some((x) => x.fact.topic === f.topic))) return { step: "preview", title: "Show the client a wrong version", reason: `This is a matter of taste, so seeing it tells more than asking: ${askable[0].fact.text}` };
+  if (askable.length && askable.every((x) => x.handler === "demonstrate") && !p.preview?.flaws.some((f) => askable.some((x) => x.fact.topic === f.topic))) return { step: "preview", title: "Check for misunderstandings with a preview", reason: `This is a matter of taste, so seeing it tells more than asking: ${askable[0].fact.text}` };
   if (askable.length) return { step: "plan", title: "Ask the client", reason: askable[0].reason || `This is still open: ${askable[0].fact.text}` };
   if (!p.interpretation && p.revision > 0) return { step: "reading", title: "Write down your own reading", reason: "Comparing it with the client's words shows what you may have assumed." };
   if (blocking.length) return { step: "decide", title: "Decide how to go on without an answer", reason: "You have already asked twice, so asking again is unlikely to help." };

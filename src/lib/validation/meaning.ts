@@ -123,13 +123,14 @@ const STYLE = /(?:\b(?:an?|the|some)\s+)?(?:\b(?:very|really|more|super|quite)\s
 const LIKE = /\b(?:something|anything|some|it|one|app|site|website|page|design|logo|look|looks|feel|feels)\s+(?:just\s+|exactly\s+|a bit\s+)?(?:like|similar to)\s+(?!(?:i|we|you|to|this|that)\b)[^.!?;,\n]+/i;
 const HURRIED = /\b(?:as soon as possible|asap|quickly|urgently|very soon|soon)\b(?:\s+(?:if possible|please|as possible))?/i;
 const SOME_KIND = /\bsome (?:kind|sort|type) of [^.!?;,\n]{3,40}?(?=\s+(?:that|which|they|we|so|for|to|and)\b|[.!?;,\n]|$)/i;
-export type Vague = { kind: "reference" | "style" | "hurry" | "scope"; quote: string };
+const PRICED = /\b(?:affordable|inexpensive|cheap|low[- ]cost|budget[- ]friendly|reasonably priced|(?:good|reasonable|fair) (?:price|rate|cost)s?)\b/i;
+export type Vague = { kind: "reference" | "style" | "hurry" | "scope" | "price"; quote: string };
 /** Words two people would read differently, in the client's own words. At most one of each kind. */
 export function vagueParts(source: string): Vague[] {
   const clauses = clausesOf(source);
   const all: Vague[] = [];
   let left = source;
-  for (const [kind, pattern] of [["reference", LIKE], ["style", STYLE], ["hurry", HURRIED], ["scope", SOME_KIND]] as const) {
+  for (const [kind, pattern] of [["reference", LIKE], ["style", STYLE], ["hurry", HURRIED], ["scope", SOME_KIND], ["price", PRICED]] as const) {
     for (const s of left.split(/(?<=[.!?;\n])\s+/)) {
       const quote = pattern.exec(s)?.[0].trim();
       if (!quote || holding(clauses, quote).some((c) => c.negative || c.other)) continue;
