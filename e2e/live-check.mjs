@@ -29,7 +29,8 @@ try {
     await p.goto(base + "/"); await p.waitForTimeout(1500); await p.screenshot({ path: `${out}/live-landing.png` });
     await p.getByRole("link", { name: "Try as Guest" }).click(); await p.waitForURL(/workspace/);
     await p.getByRole("button", { name: "Profile and settings" }).filter({ hasText: "Guest" }).waitFor(); ok("guest label");
-    await p.goto(base + "/sign-in"); await p.getByText("Continue as Guest").click(); await p.waitForURL(/workspace/); ok("continue as guest");
+    await p.goto(base + "/sign-in"); await p.getByRole("link", { name: "Continue as Guest" }).click(); await p.waitForURL(/workspace/); ok("continue as guest");
+    await p.goto(base + "/sign-in"); await p.getByRole("button", { name: "Open your workspace" }).click(); await p.getByLabel("Email").waitFor(); await p.waitForTimeout(900); await p.screenshot({ path: `${out}/live-sign-in.png` }); ok("paper sign-in opens the form");
     await p.goto(base + "/sign-in#form"); await p.locator("h1").first().waitFor();
     if (await p.getByText("Accounts are not set up yet").count()) console.log("skip Google button: this deployment has no Firebase settings"); else ok("Google button enabled", await p.getByRole("button", { name: "Continue with Google" }).isEnabled());
     await p.goto(base + "/demo#clarifications");
